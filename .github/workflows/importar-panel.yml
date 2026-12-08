@@ -1,0 +1,27 @@
+# Una sola vez: trae a los archivos lo publicado desde el panel (lee la clave pública del sitio publicado)
+name: Importar cambios del panel
+on:
+  push:
+    branches: [keystatic]
+    paths: [tools/importar-panel.js]
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Leer la configuración pública del sitio
+        run: |
+          curl -fsS https://sistemasunal.vercel.app/js/config.js -o /tmp/config.js
+          echo "SUPABASE_URL=$(grep -o 'url: *"[^"]*"' /tmp/config.js | cut -d'"' -f2)" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$(grep -o 'anonKey: *"[^"]*"' /tmp/config.js | cut -d'"' -f2)" >> "$GITHUB_ENV"
+      - run: node tools/importar-panel.js
+      - name: Guardar
+        run: |
+          git config user.name S3scobar
+          git config user.email santiagoescobararias2@gmail.com
+          git add public/data
+          git diff --cached --quiet && echo "Sin cambios" || (git commit -m "Datos: importar lo publicado desde el panel" && git push)
