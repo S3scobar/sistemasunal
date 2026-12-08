@@ -1,0 +1,51 @@
+---
+// Barra superior: se dibuja al compilar (antes la armaba comun.js al cargar, lo que hacía saltar la página).
+// comun.js sigue encargándose del menú móvil y de la animación de la navegación.
+interface Props { pagina: string }
+const { pagina } = Astro.props;
+const PAGINAS = [
+  { id: 'inicio', texto: 'Inicio', url: 'index.html' },
+  { id: 'avance', texto: 'Mi avance', url: 'avance.html' },
+  { id: 'malla', texto: 'Malla curricular', url: 'malla.html' },
+  { id: 'intercampus', texto: 'Rutas Intercampus', url: 'intercampus.html' },
+  { id: 'convenios', texto: 'Convenios', url: 'convenios.html' },
+  { id: 'minijuegos', texto: 'Minijuegos', url: 'minijuegos.html' },
+  { id: 'info', texto: 'Información general', url: 'info.html' },
+];
+---
+<header class="barra" id="encabezado-barra">
+  <div class="barra__bus-laser" aria-hidden="true"></div>
+  <div class="contenedor barra__contenido">
+    <a class="barra__marca" href="index.html" aria-label="Ingeniería de Sistemas e Informática, inicio">
+      <span class="barra__escudo">
+        <img src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática" class="barra__escudo-img" width="44" height="44" fetchpriority="high">
+        <span class="barra__nodo-led" title="Sistema online" aria-hidden="true"></span>
+      </span>
+      <span class="barra__texto">
+        <span class="barra__texto-titulo">Ingeniería de Sistemas e Informática</span>
+        <small class="barra__texto-sub"><span class="barra__prompt-sig">&gt;</span> UNAL · Sede Medellín</small>
+      </span>
+    </a>
+    <button class="barra__boton-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-navegacion" aria-label="Abrir menú de navegación">
+      <span class="barra__icono barra__icono--abrir" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </span>
+      <span class="barra__icono barra__icono--cerrar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </span>
+      <span class="barra__boton-texto">Menú</span>
+    </button>
+    <nav class="nav" id="menu-navegacion" aria-label="Módulos del sitio">
+      <div class="nav__bus-linea" aria-hidden="true"></div>
+      <div class="nav__glider" id="nav-glider" aria-hidden="true"></div>
+      <div class="nav__particulas" id="nav-particulas" aria-hidden="true"></div>
+      {PAGINAS.map((p) => (
+        <a href={p.url} data-id={p.id} aria-current={p.id === pagina ? 'page' : undefined}
+           class:list={['nav__enlace', { 'nav__enlace--avance': p.id === 'avance' }]}>
+          <span class="nav__label">{p.texto}</span>
+          {p.id === 'avance' && <span class="nav__chip-exp" aria-hidden="true">EXP</span>}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

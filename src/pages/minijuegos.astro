@@ -1,43 +1,15 @@
-<!doctype html>
-<!-- ==============================================================================
-   PORTAL WEB OFICIAL · INGENIERÍA DE SISTEMAS E INFORMÁTICA · UNAL SEDE MEDELLÍN
-   Arquitectura de software, maquetación y desarrollo integral por:
-   Santiago Escobar Arias · Representante Estudiantil de Sistemas e Informática
-   Facultad de Minas — Universidad Nacional de Colombia, Sede Medellín
-   Contacto: saescobara@unal.edu.co | Instagram: @s_escobar__ | WhatsApp: (+57) 312 377 2091
-   Firma de autoría: SEA-SIS-UNAL-2026-AUTH-F45123
-   Huella SHA-256: f45123e9c6328f942d84c447bcbfbc58f68513a98ed11862fca064413f831c2c
-   Todos los derechos reservados © 2026. Ver LICENSE.
-   ============================================================================== -->
-<html lang="es" data-author="Santiago Escobar Arias" data-developer="saescobara@unal.edu.co" data-auth-token="SEA-SIS-UNAL-2026-AUTH-F45123">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="author" content="Santiago Escobar Arias">
-  <meta name="developer" content="Santiago Escobar Arias · Representante de Sistemas · saescobara@unal.edu.co">
-  <meta name="signature" content="SEA-SIS-UNAL-2026-AUTH-F45123">
-  <meta name="copyright" content="Santiago Escobar Arias · Facultad de Minas · UNAL Sede Medellín · Todos los derechos reservados">
-  <title>Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín</title>
-  <meta name="description" content="Snake y Tetris en una consola retro para descansar entre parciales. Juego libre, sin registro ni puntajes.">
-  <link rel="icon" type="image/jpeg" href="img/logo-sistemas.jpg">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#122a46">
-  <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Sistemas UNAL">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Graduate&family=Press+Start+2P&display=swap">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/sistemas.css">
-  <link rel="stylesheet" href="css/minijuegos.css">
-  <link rel="stylesheet" href="css/sofia.css">
-</head>
-<body data-pagina="minijuegos">
-
-  <div id="barra"></div>
-
-  <!-- PORTADA -->
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  titulo={"Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín"}
+  pagina={"minijuegos"}
+  descripcion={"Snake y Tetris en una consola retro para descansar entre parciales. Juego libre, sin registro ni puntajes."}
+  css={["css/base.css", "css/sistemas.css", "css/minijuegos.css", "css/sofia.css"]}
+  scripts={["js/comun.js", {"src": "js/minijuegos/consola.js", "type": "module"}, "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  fuentes={"&family=Press+Start+2P"}
+>
+<!-- PORTADA -->
   <section class="portada portada--corta foto foto--entrada">
     <div class="portada__codigo" aria-hidden="true"></div>
     <div class="contenedor portada__contenido">
@@ -146,13 +118,4 @@
       </div>
     </section>
   </main>
-
-  <div id="pie"></div>
-
-  <script src="js/comun.js"></script>
-  <script type="module" src="js/minijuegos/consola.js"></script>
-  <script src="js/presencia.js"></script>
-  <script src="js/instalar.js"></script>
-  <script src="js/sofia.js" defer></script>
-</body>
-</html>
+</Base>

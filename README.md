@@ -10,7 +10,7 @@ Sitio web del programa de Ingeniería de Sistemas e Informática de la Facultad 
 | `malla.html` | Malla curricular interactiva (clic en una asignatura: prerrequisitos, créditos y componente) y catálogo de asignaturas por componente, con paginación |
 | `intercampus.html` | Rutas intercampus (Robledo ➔ El Volador, El Volador ➔ Robledo, Río ➔ El Volador), cálculo de próxima salida en tiempo real, guía explicativa y láminas oficiales |
 | `info.html` | Información general y guía estudiantil (P.A.P.A., bolsa de créditos, horas de corresponsabilidad, citas SIA, simulador interactivo y preguntas frecuentes) |
-| `avance.html` | Mi avance: se pega la historia académica del SIA (Ctrl+A, Ctrl+C), se procesa solo en el navegador y muestra nivel/XP, graduación estimada según tu ritmo, avance por componente y logros (se agregan en `data/logros.json`) |
+| `avance.html` | Mi avance: se pega la historia académica del SIA (Ctrl+A, Ctrl+C), se procesa solo en el navegador y muestra nivel/XP, graduación estimada según tu ritmo, avance por componente y logros (se agregan en `public/data/logros.json`) |
 | `convenios.html` | Convenios de la UNAL (Coursera, MATLAB, Microsoft 365) y beneficios para estudiantes (Autodesk, GitHub, JetBrains, Spotify): lista desplegable con quién puede usarlos, qué incluyen y cómo activarlos paso a paso |
 | `verificar.html` | Verificador de tarjetas del código de promoción (Math con Jean): se escribe el código y muestra el nombre, el correo (parcial) y el sello reales guardados en la base de datos |
 
@@ -48,23 +48,26 @@ Fuente de la malla: *Programa Curricular – Ingeniería de Sistemas e Informát
 
 ## Ver el sitio en local
 
-Los datos se piden con `fetch`, así que hay que servir la carpeta (no basta con abrir el HTML con doble clic):
+El sitio está hecho con [Astro](https://astro.build) (Node 22.23 o superior):
 
 ```bash
-python3 -m http.server 8000
-# abre http://localhost:8000
+npm install
+npm run dev        # abre http://localhost:4321
+npm run build      # genera dist/ (lo que publica Vercel)
 ```
 
-Para publicarlo, sirve cualquier hosting estático (por ejemplo GitHub Pages desde la rama `main`).
+`npm run dev` y `npm run build` generan `public/js/config.js` desde `.env` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
 
 ## Estructura
 
 ```
-index.html · malla.html · intercampus.html · avance.html · info.html
-css/   base.css (común) · inicio.css · malla.css · intercampus.css · info.css
-js/    comun.js (datos, barra y pie) · inicio.js · malla.js · intercampus.js · info.js
-img/
-data/
+src/layouts/Base.astro     cabecera común (metadatos, fuentes, scripts) de todas las páginas
+src/components/Barra.astro barra de navegación (se dibuja al compilar)
+src/pages/*.astro          una por página; salen como index.html, malla.html… (mismas URL de siempre)
+src/scripts/movimiento.js  scroll suave y apariciones (solo en páginas de lectura)
+src/styles/mejoras.css     cambio de página suave, respuesta al presionar, tipografía
+public/css · public/js     estilos y lógica de cada módulo (sin cambios de comportamiento)
+public/data · public/img   datos JSON e imágenes
 ```
 
 ---

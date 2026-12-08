@@ -50,6 +50,6 @@ window.CONFIG_SUPABASE = {
 };
 `;
 
-const outputPath = path.resolve(__dirname, '..', 'js', 'config.js');
+const outputPath = path.resolve(__dirname, '..', 'public', 'js', 'config.js');
 fs.writeFileSync(outputPath, contenido, 'utf8');
 console.log('✔ js/config.js generado exitosamente');
