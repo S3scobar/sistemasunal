@@ -47,9 +47,6 @@ import Base from '../layouts/Base.astro';
 
         <div class="admin__pestanas" role="tablist" aria-label="Secciones del panel">
           <button role="tab" id="tab-strikes" aria-controls="seccion-strikes" aria-selected="true" type="button" hidden>Strikes del grupo</button>
-          <button role="tab" id="tab-malla" aria-controls="seccion-malla" aria-selected="false" tabindex="-1" type="button" hidden>Malla</button>
-          <button role="tab" id="tab-calendario" aria-controls="seccion-calendario" aria-selected="false" tabindex="-1" type="button" hidden>Calendario</button>
-          <button role="tab" id="tab-convenios" aria-controls="seccion-convenios" aria-selected="false" tabindex="-1" type="button" hidden>Convenios</button>
           <button role="tab" id="tab-admins" aria-controls="seccion-admins" aria-selected="false" tabindex="-1" type="button" hidden>Administradores</button>
         </div>
 
@@ -89,53 +86,6 @@ import Base from '../layouts/Base.astro';
             <summary>Reglas del grupo</summary>
             <div class="admin__reglas-cuerpo" id="strikes-reglas"></div>
           </details>
-        </section>
-
-        <!-- Malla: prerrequisitos, materias que desbloquea y grupo de WhatsApp -->
-        <section id="seccion-malla" role="tabpanel" aria-labelledby="tab-malla" hidden>
-          <p class="admin__ayuda">Elige una materia. Los cambios se ven en la malla, en «Mi avance» y en la verificación apenas guardes.</p>
-          <div class="admin__herramientas">
-            <label class="admin__campo">
-              <span>Materia</span>
-              <input id="malla-buscar" type="search" placeholder="Nombre o código" autocomplete="off">
-            </label>
-            <label class="admin__campo">
-              <span>Mostrar</span>
-              <select id="malla-filtro">
-                <option value="todas">Todas</option>
-                <option value="sin-wpp">Sin grupo de WhatsApp</option>
-                <option value="editadas">Con cambios publicados</option>
-              </select>
-            </label>
-          </div>
-          <div class="admin__acciones admin__acciones--izq" id="malla-gestion" hidden>
-            <button class="admin__boton admin__boton--suave" id="malla-agregar" type="button">+ Agregar materia</button>
-          </div>
-          <ul class="admin__chips-lista" id="malla-sugeridas" aria-label="Materias"></ul>
-          <div class="admin__tarjeta admin__editor" id="malla-editor" hidden></div>
-          <details class="admin__eliminadas" id="malla-eliminadas" hidden>
-            <summary>Materias eliminadas <span id="malla-eliminadas-n"></span></summary>
-            <ul id="malla-eliminadas-lista"></ul>
-          </details>
-          <p class="admin__error" id="malla-error" role="alert" hidden></p>
-        </section>
-
-        <!-- Calendario académico -->
-        <section id="seccion-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
-          <p class="admin__ayuda">Fechas del calendario de <b>Información general</b>. Deja «inicio» vacío si la actividad solo tiene fecha límite.</p>
-          <div class="admin__tarjeta admin__editor" id="calendario-editor"></div>
-          <p class="admin__error" id="calendario-error" role="alert" hidden></p>
-        </section>
-
-        <!-- Convenios -->
-        <section id="seccion-convenios" role="tabpanel" aria-labelledby="tab-convenios" hidden>
-          <p class="admin__ayuda">Textos, listas y botones de cada convenio. Los enlaces deben empezar por <b>https://</b>.</p>
-          <label class="admin__campo admin__campo--solo">
-            <span>Qué editar</span>
-            <select id="convenios-elegir"></select>
-          </label>
-          <div class="admin__tarjeta admin__editor" id="convenios-editor"></div>
-          <p class="admin__error" id="convenios-error" role="alert" hidden></p>
         </section>
 
         <!-- Administradores -->
@@ -178,35 +128,6 @@ import Base from '../layouts/Base.astro';
       <div class="admin__acciones">
         <button class="admin__boton admin__boton--suave" value="cancel" formnovalidate type="submit">Cancelar</button>
         <button class="admin__boton admin__boton--peligro" id="dlg-confirmar" type="button">Aplicar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Agregar o eliminar una materia: siempre pide escribir CONFIRMO -->
-  <dialog class="admin__dialogo" id="dlg-materia" aria-labelledby="mat-titulo">
-    <form id="mat-form" method="dialog" novalidate>
-      <h2 id="mat-titulo"></h2>
-      <p class="admin__ayuda" id="mat-texto"></p>
-      <div id="mat-campos" class="admin__form-json" hidden>
-        <label class="admin__campo"><span>Código</span><input id="mat-codigo" type="text" maxlength="12" autocomplete="off" placeholder="3010999 o 1000999-M"></label>
-        <label class="admin__campo"><span>Nombre</span><input id="mat-nombre" type="text" maxlength="120" autocomplete="off"></label>
-        <div class="admin__objeto">
-          <label class="admin__campo"><span>Créditos</span><input id="mat-creditos" type="number" inputmode="numeric" min="1" max="12" value="3"></label>
-          <label class="admin__campo"><span>Tipo</span>
-            <select id="mat-tipo"><option value="optativa">Optativa</option><option value="obligatoria">Obligatoria</option></select></label>
-          <label class="admin__campo" id="mat-semestre-caja" hidden><span>Semestre</span><input id="mat-semestre" type="number" inputmode="numeric" min="1" max="10" value="1"></label>
-        </div>
-        <label class="admin__campo"><span>Agrupación</span><select id="mat-agrupacion"></select></label>
-        <p class="admin__ayuda">Después de crearla puedes ponerle prerrequisitos y grupo de WhatsApp desde su ficha.</p>
-      </div>
-      <label class="admin__campo">
-        <span>Para continuar, escribe <b>CONFIRMO</b></span>
-        <input id="mat-confirmo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      </label>
-      <p class="admin__error" id="mat-error" role="alert" hidden></p>
-      <div class="admin__acciones">
-        <button class="admin__boton admin__boton--suave" value="cancel" formnovalidate type="submit">Cancelar</button>
-        <button class="admin__boton" id="mat-ok" type="button" disabled>Confirmar</button>
       </div>
     </form>
   </dialog>

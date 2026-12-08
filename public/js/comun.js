@@ -145,23 +145,19 @@ const memoriaDatos = new Map();
 
 function cargarDatos(ruta) {
   if (!memoriaDatos.has(ruta)) {
-    const peticion = fetch(`data/${ruta}.json`).then((respuesta) => {
+    memoriaDatos.set(ruta, fetch(`data/${ruta}.json`).then((respuesta) => {
       if (!respuesta.ok) throw new Error(`No se pudo cargar data/${ruta}.json (${respuesta.status})`);
       return respuesta.json();
-    });
-    // El plan por semestres también depende de las materias agregadas o eliminadas en «malla/asignaturas»
-    memoriaDatos.set(ruta, Promise.all([peticion, cambiosPublicados(ruta === 'malla/plan' ? 'malla/asignaturas' : ruta)])
-      .then(([datos, cambios]) => aplicarCambios(ruta, normalizarCms(ruta, datos), cambios)));
+    }).then((datos) => normalizarCms(ruta, datos)));
   }
   return memoriaDatos.get(ruta);
 }
 
-// Cambios hechos desde el panel de administración (tabla «contenido» de Supabase).
-// Si Supabase no responde en 2,5 s o no está configurado, la página usa el archivo tal cual.
-const RUTAS_EDITABLES = /^(malla\/asignaturas|info|convenios\/[a-z0-9-]+)$/;
-// Los archivos que se editan en Keystatic (/keystatic) guardan todos los campos del formulario, también los vacíos.
+// Los archivos se editan en Keystatic (/keystatic), que guarda todos los campos del formulario, también los vacíos.
 // Un bloque opcional que nadie llenó (p. ej. un «enlaceExterno» con texto y URL vacíos) se quita para que no se dibuje vacío.
-const RUTAS_CMS = /^(programa|perfil|grupos|info|intercampus|convenios\/[a-z0-9-]+)$/;
+const RUTAS_CMS = /^(programa|perfil|grupos|info|intercampus|convenios\/[a-z0-9-]+|malla\/[a-z]+)$/;
+// Keystatic necesita un objeto en la raíz: estas listas se guardan envueltas ({ "grupos": [...] })
+const LISTAS_ENVUELTAS = { grupos: 'grupos', 'malla/asignaturas': 'asignaturas', 'malla/plan': 'semestres' };
 function normalizarCms(ruta, datos) {
   if (!RUTAS_CMS.test(ruta)) return datos;
   const vacio = (v) => v === '' || v === null || v === false || (Array.isArray(v) && !v.length)
@@ -177,63 +173,8 @@ function normalizarCms(ruta, datos) {
     return v;
   };
   limpiar(datos);
-  return ruta === 'grupos' && !Array.isArray(datos) ? datos.grupos : datos;   // Keystatic necesita un objeto en la raíz
-}
-
-// Archivo tal cual está en el repositorio, sin los cambios del panel (la verificación de la historia usa el catálogo oficial)
-const memoriaOriginales = new Map();
-function cargarDatosOriginales(ruta) {
-  if (!memoriaOriginales.has(ruta)) {
-    memoriaOriginales.set(ruta, fetch(`data/${ruta}.json`).then((r) => {
-      if (!r.ok) throw new Error(`No se pudo cargar data/${ruta}.json (${r.status})`);
-      return r.json();
-    }));
-  }
-  return memoriaOriginales.get(ruta);
-}
-
-function cambiosPublicados(ruta) {
-  const cfg = window.CONFIG_SUPABASE;
-  if (!cfg?.url || !cfg.anonKey || !RUTAS_EDITABLES.test(ruta)) return Promise.resolve([]);
-  return fetch(`${cfg.url}/rest/v1/contenido?select=seccion,datos&ruta=eq.${encodeURIComponent(ruta)}`, {
-    headers: { apikey: cfg.anonKey }, signal: AbortSignal.timeout?.(2500),
-  }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-}
-
-function aplicarCambios(ruta, datos, cambios) {
-  // «materias» (agregadas y eliminadas) va primero: las demás secciones se aplican sobre la lista resultante
-  cambios = [...cambios].sort((x, y) => (y.seccion === 'materias') - (x.seccion === 'materias'));
-  const quitadas = new Set((cambios.find((x) => x.seccion === 'materias')?.datos.eliminadas || []).map((e) => e.codigo));
-  for (const { seccion, datos: c } of cambios) {
-    if (seccion === 'documento') datos = c;
-    else if (ruta === 'malla/asignaturas' && seccion === 'materias') {
-      const nuevas = (c.agregadas || []).filter((n) => !datos.some((a) => a.codigo === n.codigo));
-      datos = datos.filter((a) => !quitadas.has(a.codigo)).concat(nuevas.map((n) => ({ ...n, prerrequisitos: [...(n.prerrequisitos || [])] })));
-    } else if (ruta === 'malla/plan' && seccion === 'materias') {
-      datos.forEach((s) => {
-        for (const i of s.items.filter((x) => x.tipo === 'asignatura' && quitadas.has(x.codigo))) {
-          s.creditos -= (c.eliminadas.find((e) => e.codigo === i.codigo)?.creditos) || 0;
-        }
-        s.items = s.items.filter((x) => !(x.tipo === 'asignatura' && quitadas.has(x.codigo)));
-      });
-      for (const n of c.agregadas || []) {
-        const s = n.obligatoria && datos.find((x) => x.semestre === n.semestre);
-        if (s && !s.items.some((x) => x.codigo === n.codigo)) { s.items.push({ tipo: 'asignatura', codigo: n.codigo }); s.creditos += n.creditos; }
-      }
-    } else if (ruta === 'malla/asignaturas') {
-      datos.forEach((a) => {
-        if (!(a.codigo in c)) return;
-        if (seccion === 'prerrequisitos') a.prerrequisitos = c[a.codigo];
-        else if (seccion === 'whatsapp') { if (c[a.codigo]) a.whatsapp = c[a.codigo]; else delete a.whatsapp; }
-      });
-    } else if (ruta === 'info' && seccion === 'calendario') {
-      const guia = datos.guias?.find((g) => g.id === 'calendario-academico');
-      if (guia) guia.calendario = c;
-    }
-  }
-  // Una materia eliminada deja de ser prerrequisito de las demás
-  if (ruta === 'malla/asignaturas' && quitadas.size) datos.forEach((a) => { a.prerrequisitos = a.prerrequisitos.filter((p) => !quitadas.has(p)); });
-  return datos;
+  const clave = LISTAS_ENVUELTAS[ruta];
+  return clave && !Array.isArray(datos) ? datos[clave] : datos;
 }
 
 // Mensaje amable cuando los datos no cargan (por ejemplo, al abrir el HTML con doble clic)

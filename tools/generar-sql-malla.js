@@ -16,7 +16,8 @@ const path = require('path');
 const { construirCatalogo } = require('../public/js/avance-lector.js');
 
 const leer = (ruta) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'public', ruta), 'utf8'));
-const asignaturas = leer('data/malla/asignaturas.json');
+const crudo = leer('data/malla/asignaturas.json');
+const asignaturas = Array.isArray(crudo) ? crudo : crudo.asignaturas;   // Keystatic la guarda envuelta
 const componentes = leer('data/malla/componentes.json');
 const verificacion = leer('data/malla/verificacion.json');
 

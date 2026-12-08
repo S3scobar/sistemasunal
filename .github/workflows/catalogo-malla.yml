@@ -1,0 +1,28 @@
+# Cuando cambia la malla (por ejemplo desde /keystatic), actualiza el catálogo que usa el servidor para verificar
+# historias académicas (códigos de Math con Jean). Necesita el secreto SUPABASE_DB_URL en GitHub
+# (Settings → Secrets and variables → Actions): la cadena de conexión de Supabase → Connect → «Session pooler».
+name: Catálogo de la malla en Supabase
+on:
+  push:
+    branches: [main]
+    paths: ['public/data/malla/**']
+  workflow_dispatch:
+jobs:
+  catalogo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/generar-sql-malla.js
+      - name: Aplicar en Supabase
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL: el catálogo del servidor no se actualizó."
+            exit 1
+          fi
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/catalogo-malla.sql
+          echo "✔ Catálogo actualizado"

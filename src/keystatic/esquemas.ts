@@ -125,7 +125,25 @@ export const singletons = {
               "desc": fields.text({ label: "Desc", multiline: true }),
             }), { label: "Pasos", itemLabel: (p) => String(p.fields["titulo"].value ?? "") || "(sin título)" }),
           "lugaresPago": fields.array(fields.text({ label: "Lugares pago", multiline: true }), { label: "Lugares pago", itemLabel: (p) => String(p.value ?? "") }),
-          "calendario": fields.ignored(),
+          "calendario": fields.object({
+            "periodo": fields.text({ label: "Periodo" }),
+            "grupos": fields.array(fields.object({
+                "id": fields.text({ label: "Identificador", description: "Interno: no lo cambies si ya existe" }),
+                "titulo": fields.text({ label: "Título" }),
+                "filas": fields.array(fields.object({
+                    "actividad": fields.text({ label: "Actividad" }),
+                    "aplica": fields.text({ label: "Aplica a" }),
+                    "inicio": fields.date({ label: "Inicio" }),
+                    "fin": fields.date({ label: "Fin" }),
+                    "nota": fields.text({ label: "Nota", multiline: true }),
+                  }), { label: "Fechas" }),
+              }), { label: "Grupos", itemLabel: (p) => String(p.fields["titulo"].value ?? "") || "(sin título)" }),
+            "nota": fields.text({ label: "Nota", multiline: true }),
+            "fuente": fields.object({
+              "texto": fields.text({ label: "Texto", multiline: true }),
+              "url": fields.text({ label: "Enlace (URL)" }),
+            }, { label: "Fuente" }),
+          }, { label: "Calendario" }),
           "tramitesComunes": fields.array(fields.object({
               "titulo": fields.text({ label: "Título" }),
               "desc": fields.text({ label: "Desc" }),
@@ -164,7 +182,7 @@ export const singletons = {
     format: { data: "json" },
     schema: {
       "_firmaDigital": fields.ignored(),
-      "semestre": fields.text({ label: "Semestre" }),
+      "semestre": fields.text({ label: "Semestre", description: "Solo para obligatorias; vacío si es optativa" }),
       "vigencia": fields.text({ label: "Vigencia" }),
       "conexionMetro": fields.text({ label: "Conexion metro" }),
       "pasos": fields.array(fields.object({
@@ -233,7 +251,7 @@ export const singletons = {
         "descuento": fields.object({
           "titulo": fields.text({ label: "Título" }),
           "texto": fields.text({ label: "Texto", multiline: true }),
-          "whatsapp": fields.text({ label: "WhatsApp" }),
+          "whatsapp": fields.text({ label: "WhatsApp", description: "Enlace de invitación del grupo: https://chat.whatsapp.com/…" }),
           "comoTitulo": fields.text({ label: "Como titulo" }),
           "pasos": fields.array(fields.object({
               "titulo": fields.text({ label: "Título" }),
@@ -261,6 +279,68 @@ export const singletons = {
           "color": fields.text({ label: "Color (hex)" }),
           "resumen": fields.text({ label: "Resumen", multiline: true }),
         }), { label: "Convenios", itemLabel: (p) => String(p.fields["nombre"].value ?? "") || "(sin nombre)" }),
+    },
+  }),
+  malla_asignaturas: singleton({
+    label: "Malla · Asignaturas",
+    path: "public/data/malla/asignaturas",
+    format: { data: "json" },
+    schema: {
+      "asignaturas": fields.array(fields.object({
+          "codigo": fields.text({ label: "Código" }),
+          "nombre": fields.text({ label: "Nombre" }),
+          "creditos": fields.integer({ label: "Créditos" }),
+          "obligatoria": fields.checkbox({ label: "Obligatoria" }),
+          "agrupacion": fields.select({ label: "Agrupación", options: [{ label: "Ciencias Básicas", value: "ciencias-basicas" }, { label: "Ciencias de la Computación", value: "ciencias-computacion" }, { label: "Ingeniería de Software", value: "ingenieria-software" }, { label: "Sistemas", value: "sistemas" }, { label: "Proyectos en Ingeniería", value: "proyectos" }, { label: "Tecnologías de Aplicación y Desarrollo Profesional", value: "tecnologias" }, { label: "Trabajo de Grado", value: "trabajo-grado" }, { label: "Libre elección", value: "libre-eleccion" }], defaultValue: "ciencias-basicas" }),
+          "semestre": fields.integer({ label: "Semestre", description: "Solo para obligatorias; vacío si es optativa" }),
+          "prerrequisitos": fields.array(fields.text({ label: "Prerrequisitos (códigos)", description: "Código de cada materia que hay que aprobar antes (p. ej. 1000004-M)" }), { label: "Prerrequisitos (códigos)", itemLabel: (p) => String(p.value ?? "") }),
+          "whatsapp": fields.text({ label: "WhatsApp", description: "Enlace de invitación del grupo: https://chat.whatsapp.com/…" }),
+          "porConfirmar": fields.text({ label: "Por confirmar", multiline: true }),
+          "requisitosAvance": fields.array(fields.object({
+              "componente": fields.select({ label: "Componente", options: [{ label: "Fundamentación", value: "fundamentacion" }, { label: "Formación disciplinar o profesional", value: "disciplinar" }, { label: "Libre elección", value: "libre-eleccion" }], defaultValue: "fundamentacion" }),
+              "porcentaje": fields.integer({ label: "Porcentaje" }),
+            }), { label: "Requisitos de avance" }),
+        }), { label: "Asignaturas", itemLabel: (p) => `${p.fields["nombre"].value || "(sin nombre)"} · ${p.fields["codigo"].value}` }),
+    },
+  }),
+  malla_plan: singleton({
+    label: "Malla · Plan por semestres (dónde va cada obligatoria)",
+    path: "public/data/malla/plan",
+    format: { data: "json" },
+    schema: {
+      "semestres": fields.array(fields.object({
+          "semestre": fields.integer({ label: "Semestre", description: "Solo para obligatorias; vacío si es optativa" }),
+          "creditos": fields.integer({ label: "Créditos" }),
+          "items": fields.array(fields.object({
+              "tipo": fields.select({ label: "Tipo", options: [{ label: "Asignatura", value: "asignatura" }, { label: "Casilla de optativa o libre elección", value: "bolsa" }], defaultValue: "asignatura" }),
+              "codigo": fields.text({ label: "Código" }),
+              "agrupacion": fields.text({ label: "Agrupación" }),
+              "creditos": fields.integer({ label: "Créditos" }),
+              "nombre": fields.text({ label: "Nombre" }),
+            }), { label: "Casillas", itemLabel: (p) => String(p.fields["codigo"].value || `${p.fields["nombre"].value} (${p.fields["creditos"].value} cr.)`) }),
+        }), { label: "Semestres", itemLabel: (p) => `Semestre ${p.fields["semestre"].value ?? ""}` }),
+    },
+  }),
+  malla_componentes: singleton({
+    label: "Malla · Componentes y agrupaciones",
+    path: "public/data/malla/componentes",
+    format: { data: "json" },
+    schema: {
+      "_firmaDigital": fields.ignored(),
+      "componentes": fields.array(fields.object({
+          "id": fields.text({ label: "Identificador", description: "Interno: no lo cambies si ya existe" }),
+          "nombre": fields.text({ label: "Nombre" }),
+          "color": fields.text({ label: "Color (hex)" }),
+          "descripcion": fields.text({ label: "Descripción", multiline: true }),
+        }), { label: "Componentes", itemLabel: (p) => String(p.fields["nombre"].value ?? "") || "(sin nombre)" }),
+      "agrupaciones": fields.array(fields.object({
+          "id": fields.text({ label: "Identificador", description: "Interno: no lo cambies si ya existe" }),
+          "componente": fields.text({ label: "Componente" }),
+          "nombre": fields.text({ label: "Nombre" }),
+          "exigidos": fields.integer({ label: "Exigidos" }),
+          "obligatorios": fields.integer({ label: "Obligatorios" }),
+          "optativos": fields.integer({ label: "Optativos" }),
+        }), { label: "Agrupaciones", itemLabel: (p) => String(p.fields["nombre"].value ?? "") || "(sin nombre)" }),
     },
   }),
   convenios_alianzas_estrategicas: singleton({

@@ -60,9 +60,9 @@ npm run build      # genera dist/ (lo que publica Vercel)
 
 ## Editar contenido (Keystatic)
 
-En `https://sistemasunal.vercel.app/keystatic` se editan las portadas, el programa, el perfil, los grupos, la información general, las rutas intercampus y los convenios. Entra quien tenga acceso de escritura al repositorio en GitHub; cada «Save» es un commit y Vercel publica en 1–2 minutos. En local (`npm run dev`) guarda directo en los archivos.
+En `https://sistemasunal.vercel.app/keystatic` se editan las portadas, el programa, el perfil, los grupos, la información general (con el calendario), las rutas intercampus, los convenios y la malla (asignaturas, plan por semestres y componentes). Entra quien tenga acceso de escritura al repositorio en GitHub; cada «Save» es un commit y Vercel publica en 1–2 minutos. En local (`npm run dev`) guarda directo en los archivos.
 
-Los formularios salen de `src/keystatic/esquemas.ts`, que se genera con `python3 tools/generar-esquemas-keystatic.py`; vuélvelo a generar si agregas campos nuevos a esos JSON. La malla, el calendario y los permisos siguen en el panel (`admin.html`).
+Los formularios salen de `src/keystatic/esquemas.ts`, que se genera con `python3 tools/generar-esquemas-keystatic.py`; vuélvelo a generar si agregas campos nuevos a esos JSON. El panel (`admin.html`) queda solo para strikes y faltas del grupo de WhatsApp y sus administradores. Cuando cambia la malla, la acción de GitHub «Catálogo de la malla en Supabase» actualiza el catálogo con el que el servidor verifica las historias (necesita el secreto `SUPABASE_DB_URL`).
 
 ## Estructura
 
