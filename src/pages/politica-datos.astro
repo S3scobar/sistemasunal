@@ -1,40 +1,15 @@
-<!doctype html>
-<!-- ==============================================================================
-   PORTAL WEB · INGENIERÍA DE SISTEMAS E INFORMÁTICA · UNAL SEDE MEDELLÍN
-   Política de Tratamiento de Datos Personales · versión 2026-11-09
-   Autoría: Santiago Escobar Arias · Representante Estudiantil de Sistemas e Informática
-   Contacto: saescobara@unal.edu.co
-   Todos los derechos reservados © 2026. Ver LICENSE.
-   ============================================================================== -->
-<html lang="es" data-author="Santiago Escobar Arias" data-developer="saescobara@unal.edu.co" data-auth-token="SEA-SIS-UNAL-2026-AUTH-F45123">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="author" content="Santiago Escobar Arias">
-  <meta name="developer" content="Santiago Escobar Arias · Representante de Sistemas · saescobara@unal.edu.co">
-  <meta name="signature" content="SEA-SIS-UNAL-2026-AUTH-F45123">
-  <meta name="copyright" content="Santiago Escobar Arias · Facultad de Minas · UNAL Sede Medellín · Todos los derechos reservados">
-  <title>Política de tratamiento de datos · Sistemas UNAL Medellín</title>
-  <meta name="description" content="Política de tratamiento de datos personales del portal estudiantil de Ingeniería de Sistemas e Informática (UNAL Medellín), conforme a la Ley 1581 de 2012.">
-  <link rel="icon" type="image/jpeg" href="img/logo-sistemas.jpg">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#122a46">
-  <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Sistemas UNAL">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate&display=swap">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/sistemas.css">
-  <link rel="stylesheet" href="css/legal.css">
-  <link rel="stylesheet" href="css/sofia.css">
-</head>
-<body data-pagina="legal">
-
-  <div id="barra"></div>
-
-  <section class="portada portada--corta foto foto--edificio">
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  titulo={"Política de tratamiento de datos · Sistemas UNAL Medellín"}
+  pagina={"legal"}
+  descripcion={"Política de tratamiento de datos personales del portal estudiantil de Ingeniería de Sistemas e Informática (UNAL Medellín), conforme a la Ley 1581 de 2012."}
+  css={["css/base.css", "css/sistemas.css", "css/legal.css", "css/sofia.css"]}
+  scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  movimiento={true}
+>
+<section class="portada portada--corta foto foto--edificio">
     <div class="portada__codigo" aria-hidden="true"></div>
     <div class="contenedor portada__contenido">
       <div class="portada__logo-wrap">
@@ -203,12 +178,4 @@
       </div>
     </section>
   </main>
-
-  <div id="pie"></div>
-
-  <script src="js/comun.js"></script>
-  <script src="js/presencia.js"></script>
-  <script src="js/instalar.js"></script>
-  <script src="js/sofia.js" defer></script>
-</body>
-</html>
+</Base>

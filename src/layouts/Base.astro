@@ -1,0 +1,67 @@
+---
+/* ==============================================================================
+   PORTAL WEB OFICIAL · INGENIERÍA DE SISTEMAS E INFORMÁTICA · UNAL SEDE MEDELLÍN
+   Arquitectura de software, maquetación y desarrollo integral por:
+   Santiago Escobar Arias · Representante Estudiantil de Sistemas e Informática
+   Firma de autoría: SEA-SIS-UNAL-2026-AUTH-F45123
+   Huella SHA-256: f45123e9c6328f942d84c447bcbfbc58f68513a98ed11862fca064413f831c2c
+   Todos los derechos reservados © 2026. Ver LICENSE.
+   ============================================================================== */
+import Barra from '../components/Barra.astro';
+import Movimiento from '../components/Movimiento.astro';
+import '../styles/mejoras.css';
+
+interface Script { src: string; type?: string; defer?: boolean }
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  pagina: string;
+  css?: string[];
+  scripts?: (string | Script)[];
+  robots?: string;
+  fuentes?: string;          // familias extra de Google Fonts (p. ej. «&family=Press+Start+2P»)
+  fuentesUrl?: string;       // hoja de fuentes propia (reemplaza la del sitio)
+  claseCuerpo?: string;
+  barra?: boolean;           // false en páginas sin navegación (descanso)
+  movimiento?: boolean;      // desplazamiento suave y apariciones al hacer scroll
+}
+const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, barra = true, movimiento = false, fuentesUrl } = Astro.props;
+const lista = scripts.map((s) => (typeof s === 'string' ? { src: s } : s));
+const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
+---
+<!doctype html>
+<html lang="es" data-author="Santiago Escobar Arias" data-developer="saescobara@unal.edu.co" data-auth-token="SEA-SIS-UNAL-2026-AUTH-F45123">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Santiago Escobar Arias">
+  <meta name="developer" content="Santiago Escobar Arias · Representante de Sistemas · saescobara@unal.edu.co">
+  <meta name="signature" content="SEA-SIS-UNAL-2026-AUTH-F45123">
+  <meta name="copyright" content="Santiago Escobar Arias · Facultad de Minas · UNAL Sede Medellín · Todos los derechos reservados">
+  <title>{titulo}</title>
+  {descripcion && <meta name="description" content={descripcion}>}
+  {robots && <meta name="robots" content={robots}>}
+  <meta property="og:title" content={titulo}>
+  {descripcion && <meta property="og:description" content={descripcion}>}
+  <meta property="og:image" content={new URL('img/logo-sistemas.jpg', Astro.site)}>
+  <meta property="og:locale" content="es_CO">
+  <link rel="icon" type="image/jpeg" href="img/logo-sistemas.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#122a46">
+  <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sistemas UNAL">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href={FUENTES}>
+  {css.map((h) => <link rel="stylesheet" href={h}>)}
+  <slot name="head" />
+</head>
+<body class={claseCuerpo} data-pagina={pagina}>
+  {barra && <Barra pagina={pagina} />}
+  <slot />
+  {barra && <div id="pie"></div>}
+  {lista.map((s) => <script is:inline src={s.src} type={s.type} defer={s.defer}></script>)}
+  {movimiento && <Movimiento />}
+</body>
+</html>

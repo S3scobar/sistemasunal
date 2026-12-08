@@ -1,0 +1,40 @@
+/* Mejoras de experiencia sobre el diseño de siempre (misma identidad: terminal, azul fósforo).
+   Todo es progresivo: un navegador que no lo soporte simplemente se queda como antes. */
+
+/* Cambio de página suave entre módulos (sin JavaScript). La barra se queda quieta y el contenido cruza. */
+@view-transition { navigation: auto; }
+.barra { view-transition-name: barra; }
+::view-transition-old(root) { animation: 160ms cubic-bezier(0.23, 1, 0.32, 1) both vt-salir; }
+::view-transition-new(root) { animation: 260ms cubic-bezier(0.23, 1, 0.32, 1) both vt-entrar; }
+@keyframes vt-salir { to { opacity: 0; } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Respuesta al presionar: el botón «se hunde» un poco. Se usa `scale` (no `transform`)
+   para no pisar los desplazamientos de hover que ya tiene cada botón. */
+:where(.boton, .info-cta-btn, .info-tab-btn, .instalar-btn, .auth-google-btn, .faq-controles-btn,
+       .calc-btn-secundario, .calc-btn-eliminar, .sofia-btn-enviar, .sofia-btn-accion, .sofia-chip,
+       .admin__boton, .barra__boton-menu, .btn-juego, .boton-juego) {
+  transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1);   /* solo donde el botón no tiene transición propia */
+}
+:where(.boton, .info-cta-btn, .info-tab-btn, .instalar-btn, .auth-google-btn, .faq-controles-btn,
+       .calc-btn-secundario, .calc-btn-eliminar, .sofia-btn-enviar, .sofia-btn-accion, .sofia-chip,
+       .admin__boton, .barra__boton-menu, .btn-juego, .boton-juego):active:not(:disabled) {
+  scale: 0.97;
+}
+
+/* Texto: títulos sin palabras huérfanas y párrafos con cortes más parejos */
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p, li) { text-wrap: pretty; }
+
+/* El scroll a anclas deja espacio para la barra fija */
+html { scroll-padding-top: 84px; }
+/* Lenis maneja la rueda; sin él, el navegador hace el scroll suave nativo */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Selección de texto con el color del sitio */
+::selection { background: rgba(47, 168, 255, 0.35); color: #fff; }

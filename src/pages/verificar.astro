@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  titulo={"Verificar tarjeta de promoción · Ingeniería de Sistemas e Informática UNAL Medellín"}
+  pagina={"verificar"}
+  descripcion={"Comprueba si el código de promoción de una tarjeta de estudiante de Ingeniería de Sistemas e Informática de la UNAL Medellín es auténtico."}
+  robots={"noindex"}
+  css={["css/base.css", "css/sistemas.css", "css/verificar.css"]}
+  scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", "js/sello.js", "js/verificar.js"]}
+>
+<main class="verificar">
+    <div class="contenedor verificar__contenedor">
+      <section class="verificar__caja" aria-labelledby="verificar-titulo">
+        <p class="verificar__etiqueta">~/sistemas/beneficios $ ./verificar</p>
+        <h1 id="verificar-titulo">Verificar tarjeta de promoción</h1>
+        <p class="verificar__texto">Escribe el código que aparece en la tarjeta que te enviaron. Aquí se comprueba en la base de datos del portal: una imagen retocada no puede cambiar lo que se ve en esta página.</p>
+
+        <form class="verificar__form" id="form-verificar" autocomplete="off" novalidate>
+          <label for="codigo">Código de la tarjeta</label>
+          <div class="verificar__campo">
+            <input id="codigo" name="codigo" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="19" placeholder="SIS-XXXX-XXXX-XXXX" required>
+            <button type="submit" class="verificar__boton" id="btn-verificar">Verificar</button>
+          </div>
+        </form>
+
+        <div class="verificar__resultado" id="resultado" aria-live="polite"></div>
+
+        <p class="verificar__aviso">Revisa que el <strong>nombre</strong>, el <strong>correo</strong> y el <strong>sello</strong> de esta página sean iguales a los de la tarjeta. Si algo no coincide, la tarjeta fue alterada y no se debe aplicar el descuento.</p>
+      </section>
+    </div>
+  </main>
+</Base>

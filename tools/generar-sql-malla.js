@@ -13,9 +13,9 @@
    ============================================================================== */
 const fs = require('fs');
 const path = require('path');
-const { construirCatalogo } = require('../js/avance-lector.js');
+const { construirCatalogo } = require('../public/js/avance-lector.js');
 
-const leer = (ruta) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', ruta), 'utf8'));
+const leer = (ruta) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'public', ruta), 'utf8'));
 const asignaturas = leer('data/malla/asignaturas.json');
 const componentes = leer('data/malla/componentes.json');
 const verificacion = leer('data/malla/verificacion.json');

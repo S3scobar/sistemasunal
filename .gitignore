@@ -2,4 +2,6 @@
 node_modules/
 *.log
 .env
-js/config.js
+public/js/config.js
+dist/
+.astro/
