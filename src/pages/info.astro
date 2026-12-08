@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
 ---
 <Base
   titulo={"Información General y Guía Estudiantil · Sistemas UNAL Medellín"}
@@ -10,20 +11,9 @@ import Base from '../layouts/Base.astro';
   movimiento={true}
 >
 <!-- PORTADA -->
-  <section class="portada portada--corta foto foto--edificio">
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Guía Académica y Vida Estudiantil · Facultad de Minas</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Información</span>
-        <span class="letras-varsity" data-texto="General">General</span>
-      </h1>
-      <p class="portada__texto">El ABC indispensable de la UNAL: qué es el P.A.P.A. y cómo calcularlo, cómo cuidar tu bolsa de créditos, cómo pagar tus horas de corresponsabilidad y respuestas a las dudas más frecuentes.</p>
+  <Portada pagina="info" foto="edificio" corta sinCodigo>
       <ul class="portada__cifras" id="info-cifras" aria-label="Cifras clave del estudiante UNAL"></ul>
-    </div>
-  </section>
+  </Portada>
 
   <main>
     <section class="seccion info" aria-label="Módulo de Información General">

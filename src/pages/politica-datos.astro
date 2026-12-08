@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
 ---
 <Base
   titulo={"Política de tratamiento de datos · Sistemas UNAL Medellín"}
@@ -9,21 +10,7 @@ import Base from '../layouts/Base.astro';
   scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
-<section class="portada portada--corta foto foto--edificio">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Privacidad y datos personales · UNAL Sede Medellín</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Tratamiento de</span>
-        <span class="letras-varsity" data-texto="Datos">Datos</span>
-      </h1>
-      <p class="portada__texto">Qué datos guardamos, para qué, quién los ve y cómo puedes consultarlos, corregirlos o pedir que los borremos.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/privacidad</span> <span class="portada__prompt-signo">$</span> cat politica.md<span class="cursor"></span></p>
-    </div>
-  </section>
+<Portada pagina="legal" foto="edificio" corta></Portada>
 
   <main>
     <section class="seccion legal" aria-label="Política de tratamiento de datos personales">

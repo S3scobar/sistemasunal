@@ -1,0 +1,9 @@
+{
+  "lugar": "Herramientas para tu carrera · UNAL Sede Medellín",
+  "antetitulo": "Nuestros",
+  "titulo": "Convenios",
+  "subtitulo": "",
+  "texto": "Cursos, software y servicios que puedes activar con tu correo institucional. Abre cada uno para ver quién puede usarlo y cómo activarlo, paso a paso.",
+  "ruta": "~/sistemas/convenios",
+  "comando": "./activar"
+}

@@ -160,7 +160,8 @@
     }
     const respuesta = await fetch(`data/${ruta}.json`);
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    return await respuesta.json();
+    const datos = await respuesta.json();
+    return ruta === 'grupos' && !Array.isArray(datos) ? datos.grupos : datos;
   }
 
   async function inicializarBaseConocimiento() {

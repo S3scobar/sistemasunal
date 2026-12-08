@@ -5,3 +5,4 @@ node_modules/
 public/js/config.js
 dist/
 .astro/
+.vercel/

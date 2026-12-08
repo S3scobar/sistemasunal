@@ -1,0 +1,8 @@
+{
+  "lugar": "Programa curricular 2026-2 · Facultad de Minas",
+  "antetitulo": "Malla",
+  "titulo": "Curricular",
+  "texto": "Pasa el cursor sobre cualquier asignatura para ver en colores sus prerrequisitos y las materias que te abre, o haz clic para abrir su ficha completa.",
+  "ruta": "~/sistemas/malla",
+  "comando": "./abrir"
+}

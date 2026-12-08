@@ -243,3 +243,4 @@ body[data-pagina="admin"] main {
 #mat-form .admin__form-json { margin-bottom: 14px; }
 #mat-form .admin__objeto { align-items: end; }
 #mat-form .admin__campo input, #mat-form .admin__campo select { min-height: 44px; }
+.admin__quien { margin-right: auto; }

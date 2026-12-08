@@ -1,0 +1,9 @@
+{
+  "lugar": "Facultad de Minas · Universidad Nacional de Colombia · Sede Medellín",
+  "antetitulo": "Ingeniería de",
+  "titulo": "Sistemas",
+  "subtitulo": "e Informática",
+  "texto": "",
+  "ruta": "~/sistemas",
+  "comando": "./explorar"
+}

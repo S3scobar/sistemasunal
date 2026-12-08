@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
 ---
 <Base
   titulo={"Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín"}
@@ -10,21 +11,7 @@ import Base from '../layouts/Base.astro';
   fuentes={"&family=Press+Start+2P"}
 >
 <!-- PORTADA -->
-  <section class="portada portada--corta foto foto--entrada">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Un descanso entre parciales · UNAL Sede Medellín</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Nuestros</span>
-        <span class="letras-varsity" data-texto="Minijuegos">Minijuegos</span>
-      </h1>
-      <p class="portada__texto">Snake y Tetris en una consola retro. Juego libre: sin registro y sin puntajes guardados.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/minijuegos</span> <span class="portada__prompt-signo">$</span> ./jugar<span class="cursor"></span></p>
-    </div>
-  </section>
+  <Portada pagina="minijuegos" foto="entrada" corta></Portada>
 
   <main>
     <section class="minijuegos" aria-label="Consola de minijuegos">

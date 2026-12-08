@@ -1,0 +1,9 @@
+{
+  "lugar": "Un descanso entre parciales · UNAL Sede Medellín",
+  "antetitulo": "Nuestros",
+  "titulo": "Minijuegos",
+  "subtitulo": "",
+  "texto": "Snake y Tetris en una consola retro. Juego libre: sin registro y sin puntajes guardados.",
+  "ruta": "~/sistemas/minijuegos",
+  "comando": "./jugar"
+}

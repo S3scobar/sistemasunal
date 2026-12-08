@@ -1,0 +1,9 @@
+{
+  "lugar": "Privacidad y datos personales · UNAL Sede Medellín",
+  "antetitulo": "Tratamiento de",
+  "titulo": "Datos",
+  "subtitulo": "",
+  "texto": "Qué datos guardamos, para qué, quién los ve y cómo puedes consultarlos, corregirlos o pedir que los borremos.",
+  "ruta": "~/sistemas/privacidad",
+  "comando": "cat politica.md"
+}

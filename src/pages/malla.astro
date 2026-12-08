@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
 ---
 <Base
   titulo={"Malla curricular · Ingeniería de Sistemas e Informática UNAL Medellín"}
@@ -9,21 +10,7 @@ import Base from '../layouts/Base.astro';
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/avance-lector.js", "js/comun.js", "js/malla.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
 >
 <!-- PORTADA -->
-  <section class="portada portada--corta foto foto--edificio">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Programa curricular 2026-2 · Facultad de Minas</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Malla</span>
-        <span class="letras-varsity" data-texto="Curricular">Curricular</span>
-      </h1>
-      <p class="portada__texto">Pasa el cursor sobre cualquier asignatura para ver en colores sus prerrequisitos y las materias que te abre, o haz clic para abrir su ficha completa.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/malla</span> <span class="portada__prompt-signo">$</span> ./abrir<span class="cursor"></span></p>
-    </div>
-  </section>
+  <Portada pagina="malla" foto="edificio" corta></Portada>
 
   <main>
 

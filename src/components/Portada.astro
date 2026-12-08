@@ -1,0 +1,25 @@
+---
+// Portada de cada página. Los textos están en src/content/portadas/<pagina>.json y se editan en /keystatic.
+interface Props { pagina: string; foto: 'entrada' | 'edificio'; corta?: boolean; sinCodigo?: boolean }
+const { pagina, foto, corta = false, sinCodigo = false } = Astro.props;
+const archivos = import.meta.glob<{ default: Record<string, string> }>('../content/portadas/*.json', { eager: true });
+const p = archivos[`../content/portadas/${pagina}.json`]?.default;
+if (!p) throw new Error(`Falta src/content/portadas/${pagina}.json`);
+---
+<section class:list={['portada', { 'portada--corta': corta }, 'foto', `foto--${foto}`]}>
+  {!sinCodigo && <div class="portada__codigo" aria-hidden="true"></div>}
+  <div class="contenedor portada__contenido">
+    <div class="portada__logo-wrap">
+      <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width={corta ? 115 : 125} height={corta ? 115 : 125} fetchpriority="high">
+    </div>
+    <p class="portada__lugar">{p.lugar}</p>
+    <h1 class="portada__titulo">
+      <span class="portada__antetitulo">{p.antetitulo}</span>
+      <span class="letras-varsity" data-texto={p.titulo}>{p.titulo}</span>
+      {p.subtitulo && <span class="letras-varsity letras-varsity--sub" data-texto={p.subtitulo}>{p.subtitulo}</span>}
+    </h1>
+    {p.texto && <p class="portada__texto">{p.texto}</p>}
+    <slot />
+    {p.ruta && <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">{p.ruta}</span> <span class="portada__prompt-signo">$</span> {p.comando}<span class="cursor"></span></p>}
+  </div>
+</section>

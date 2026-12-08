@@ -151,7 +151,7 @@ function cargarDatos(ruta) {
     });
     // El plan por semestres también depende de las materias agregadas o eliminadas en «malla/asignaturas»
     memoriaDatos.set(ruta, Promise.all([peticion, cambiosPublicados(ruta === 'malla/plan' ? 'malla/asignaturas' : ruta)])
-      .then(([datos, cambios]) => aplicarCambios(ruta, datos, cambios)));
+      .then(([datos, cambios]) => aplicarCambios(ruta, normalizarCms(ruta, datos), cambios)));
   }
   return memoriaDatos.get(ruta);
 }
@@ -159,6 +159,27 @@ function cargarDatos(ruta) {
 // Cambios hechos desde el panel de administración (tabla «contenido» de Supabase).
 // Si Supabase no responde en 2,5 s o no está configurado, la página usa el archivo tal cual.
 const RUTAS_EDITABLES = /^(malla\/asignaturas|info|convenios\/[a-z0-9-]+)$/;
+// Los archivos que se editan en Keystatic (/keystatic) guardan todos los campos del formulario, también los vacíos.
+// Un bloque opcional que nadie llenó (p. ej. un «enlaceExterno» con texto y URL vacíos) se quita para que no se dibuje vacío.
+const RUTAS_CMS = /^(programa|perfil|grupos|info|intercampus|convenios\/[a-z0-9-]+)$/;
+function normalizarCms(ruta, datos) {
+  if (!RUTAS_CMS.test(ruta)) return datos;
+  const vacio = (v) => v === '' || v === null || v === false || (Array.isArray(v) && !v.length)
+    || (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(vacio));
+  const limpiar = (v) => {
+    if (Array.isArray(v)) return v.map(limpiar);
+    if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if (x && typeof x === 'object' && !Array.isArray(x) && vacio(x)) delete v[k];
+        else limpiar(x);
+      }
+    }
+    return v;
+  };
+  limpiar(datos);
+  return ruta === 'grupos' && !Array.isArray(datos) ? datos.grupos : datos;   // Keystatic necesita un objeto en la raíz
+}
+
 // Archivo tal cual está en el repositorio, sin los cambios del panel (la verificación de la historia usa el catálogo oficial)
 const memoriaOriginales = new Map();
 function cargarDatosOriginales(ruta) {

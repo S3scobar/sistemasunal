@@ -58,11 +58,19 @@ npm run build      # genera dist/ (lo que publica Vercel)
 
 `npm run dev` y `npm run build` generan `public/js/config.js` desde `.env` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
 
+## Editar contenido (Keystatic)
+
+En `https://sistemasunal.vercel.app/keystatic` se editan las portadas, el programa, el perfil, los grupos, la información general, las rutas intercampus y los convenios. Entra quien tenga acceso de escritura al repositorio en GitHub; cada «Save» es un commit y Vercel publica en 1–2 minutos. En local (`npm run dev`) guarda directo en los archivos.
+
+Los formularios salen de `src/keystatic/esquemas.ts`, que se genera con `python3 tools/generar-esquemas-keystatic.py`; vuélvelo a generar si agregas campos nuevos a esos JSON. La malla, el calendario y los permisos siguen en el panel (`admin.html`).
+
 ## Estructura
 
 ```
 src/layouts/Base.astro     cabecera común (metadatos, fuentes, scripts) de todas las páginas
 src/components/Barra.astro barra de navegación (se dibuja al compilar)
+src/components/Portada.astro portada de cada página (textos en src/content/portadas/)
+keystatic.config.ts        editor de contenidos /keystatic
 src/pages/*.astro          una por página; salen como index.html, malla.html… (mismas URL de siempre)
 src/scripts/movimiento.js  scroll suave y apariciones (solo en páginas de lectura)
 src/styles/mejoras.css     cambio de página suave, respuesta al presionar, tipografía

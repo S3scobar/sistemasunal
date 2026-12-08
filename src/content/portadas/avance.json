@@ -1,0 +1,9 @@
+{
+  "lugar": "Tu progreso en la carrera · UNAL Sede Medellín",
+  "antetitulo": "Mi",
+  "titulo": "Avance",
+  "subtitulo": "",
+  "texto": "Portal exclusivo para estudiantes de Ingeniería de Sistemas e Informática. Consulta tu nivel, tu proyección de graduación y tus logros académicos.",
+  "ruta": "~/sistemas/avance",
+  "comando": "./jugar"
+}
