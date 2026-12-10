@@ -642,44 +642,51 @@ function enlaceWhatsAppPromo(codigo) {
 function pintarPromocionContenido() {
   const v = estado.verificacion;
   const p = estado.promo;
+  const panel = (html) => `<div class="panel promo"><p class="panel__titulo">Código especial de promoción · Math con Jean</p>${html}</div>`;
   if (v && !v.ok) {
-    return `
+    return panel(`
       <p class="promo__texto">Para darte el código tenemos que verificar que tu historia académica es de Ingeniería de Sistemas e Informática, y la que tienes guardada no pasó esa revisión:</p>
       <ul class="promo__motivos">${v.motivos.slice(0, 3).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-      <p class="promo__texto">Entra al SIA, abre <b>Historia Académica</b>, copia la página completa (<kbd>Ctrl</kbd> + <kbd>A</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd>) y pégala en «Actualizar o recargar mi historia académica».</p>`;
+      <p class="promo__texto">Entra al SIA, abre <b>Historia Académica</b>, copia la página completa (<kbd>Ctrl</kbd> + <kbd>A</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd>) y pégala en «Actualizar o recargar mi historia académica».</p>`);
   }
-  if (!p || p.estado === 'cargando') return '<p class="promo__texto promo__cargando" role="status">Preparando tu código…</p>';
+  if (!p || p.estado === 'cargando') return panel('<p class="promo__texto promo__cargando" role="status">Preparando tu código…</p>');
   if (p.estado === 'error') {
-    return `<p class="promo__texto">${esc(p.mensaje)}</p><button type="button" class="btn-juego btn-juego--mini" data-reintentar-promo>Reintentar</button>`;
+    return panel(`<p class="promo__texto">${esc(p.mensaje)}</p><button type="button" class="btn-juego btn-juego--mini" data-reintentar-promo>Reintentar</button>`);
   }
   const d = p.datos;
   const whatsapp = enlaceWhatsAppPromo(d.codigo);
+  // Tarjeta de membresía: se nota más que un recuadro de texto y se reconoce como Math con Jean
   return `
-    <div class="promo__cuerpo">
-      <div class="promo__ticket">
-        <span class="promo__etiqueta">TU CÓDIGO</span>
-        <b class="promo__codigo">${esc(d.codigo)}</b>
-        <span class="promo__quien">${esc(d.nombre)}</span>
-        <span class="promo__quien promo__quien--correo">${esc(d.correo)}</span>
-      </div>
-      <div class="promo__lado">
-        <p class="promo__texto">Es tu código personal de estudiante de Sistemas para el descuento de <b>Math con Jean</b>. Comparte la tarjeta por WhatsApp con ellos y confirman el código en el verificador del portal, así que una tarjeta retocada no pasa la revisión.</p>
-        <div class="promo__acciones">
-          <button type="button" class="btn-juego btn-juego--principal" data-compartir-promo>Compartir tarjeta</button>
-          ${whatsapp ? `<a class="btn-juego" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp de Math con Jean</a>` : ''}
-          <button type="button" class="btn-juego" data-copiar-codigo>Copiar código</button>
+    <div class="mcj">
+      <div class="mcj-tarjeta">
+        <div class="mcj-tarjeta__arriba">
+          <img class="mcj-tarjeta__logo" src="img/math-con-jean.png" alt="Math con Jean" width="62" height="62">
+          <p class="mcj-tarjeta__sello"><b>MIEMBRO</b><br>SISTEMAS · UNAL</p>
         </div>
-        <p class="promo__nota">Es personal e intransferible. No la publiques: quien la tenga puede usarla.</p>
+        <p class="mcj-tarjeta__medio"><span class="mcj-tarjeta__pct">20%</span><span class="mcj-tarjeta__pct-txt">DE<br>DESCUENTO</span></p>
+        <div class="mcj-tarjeta__abajo">
+          <div>
+            <button type="button" class="mcj-tarjeta__codigo" data-copiar-codigo aria-label="Copiar el código ${esc(d.codigo)}" title="Tocar para copiar">${esc(d.codigo)}</button>
+            <p class="mcj-tarjeta__nombre">${esc(d.nombre)}</p>
+          </div>
+          <p class="mcj-tarjeta__ok">✓ VERIFICABLE</p>
+        </div>
+      </div>
+      <div class="mcj__lado">
+        <p class="mcj__kicker"><i aria-hidden="true"></i>BENEFICIO DESBLOQUEADO</p>
+        <h2 class="mcj__titulo">Tienes <b>20&nbsp;%</b> de descuento en Math con Jean</h2>
+        <p class="mcj__texto">Envíales tu tarjeta por WhatsApp. Ellos la validan en el portal y te aplican el descuento.</p>
+        <div class="mcj__acciones">
+          ${whatsapp ? `<a class="mcj__btn mcj__btn--wpp" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Enviar a Math con Jean</a>` : ''}
+          <button type="button" class="mcj__btn" data-compartir-promo>Compartir tarjeta</button>
+        </div>
+        <p class="mcj__nota">Personal e intransferible: no la publiques. Toca el código para copiarlo.</p>
       </div>
     </div>`;
 }
 
 function pintarPromocion() {
-  return `
-    <section class="panel promo" id="codigo-promocion" aria-label="Código especial de promoción">
-      <p class="panel__titulo">Código especial de promoción · Math con Jean</p>
-      <div id="zona-promocion">${pintarPromocionContenido()}</div>
-    </section>`;
+  return `<section class="promo-zona" id="codigo-promocion" aria-label="Código especial de promoción de Math con Jean"><div id="zona-promocion">${pintarPromocionContenido()}</div></section>`;
 }
 
 function repintarPromocion() {
@@ -783,9 +790,9 @@ function dibujar() {
   juego.innerHTML = `
     ${estado.verificacion && !estado.verificacion.ok ? `<p class="aviso-juego">Ojo: esta historia no pasó la verificación de Ingeniería de Sistemas. ${esc(estado.verificacion.motivos[0] || '')} Copia la página completa del SIA y pégala de nuevo en «Actualizar o recargar mi historia académica».</p>` : ''}
     ${pintarJugador(avance, historia, puntos, estado.logros.length, desbloqueados.length)}
+    ${pintarPromocion()}
     ${pintarEstadisticas(avance, historia)}
     ${pintarGraduacion(avance)}
-    ${pintarPromocion()}
     <div class="pestanas-juego" role="tablist" aria-label="Secciones de Mi avance">
       ${PESTANAS.filter((t) => t.id !== 'misiones' || misiones).map((t) => `
         <button type="button" class="pestana-juego" role="tab" id="pest-${t.id}" data-pestana="${t.id}" aria-controls="panel-${t.id}">${t.texto}${t.id === 'logros' && estado.logros.length ? ` <span class="pestana-juego__cuenta">${desbloqueados.length}/${estado.logros.length}</span>` : ''}</button>`).join('')}
