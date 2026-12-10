@@ -542,55 +542,84 @@ const EXTRAS = (() => {
     ctx.restore();
   }
 
+  function cargarImagen(src) {
+    return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  }
+
+  // Imagen para compartir: la misma tarjeta de membresía de la página, más el sello y cómo comprobarla
   async function dibujarTarjetaPromo(c) {
     await esperarFuentes();
+    try { await document.fonts.load('58px Graduate'); } catch { /* fuente del sistema */ }
     const W = 1080; const H = 1350;
     const lienzo = document.createElement('canvas'); lienzo.width = W; lienzo.height = H;
     const ctx = lienzo.getContext('2d');
     fondoTarjeta(ctx, W, H, 'rgba(47,168,255,');
     microtexto(ctx, W, H, `SISTEMAS UNAL · ${c.codigo}`);
-    barraTerminal(ctx, W, '~/sistemas/beneficios $ ./promo');
+    barraTerminal(ctx, W, '~/sistemas/beneficios $ ./membresia');
+
     ctx.textAlign = 'center';
+    ctx.fillStyle = '#3ee089'; ctx.font = `700 28px ${MONO}`;
+    ctx.fillText('● BENEFICIO DESBLOQUEADO', W / 2, 196);
 
-    ctx.fillStyle = '#8fd2ff'; ctx.font = `700 33px ${MONO}`;
-    ctx.fillText('CÓDIGO ESPECIAL DE PROMOCIÓN', W / 2, 192);
-    ctx.fillStyle = '#d8ecff'; ctx.font = `500 33px ${TEXTO}`;
-    lineas(ctx, 'Math con Jean · descuento para estudiantes de Ingeniería de Sistemas e Informática', W / 2, 242, W - 200, 42, 2);
+    // tarjeta (proporción de tarjeta bancaria)
+    const tx = 110; const ty = 240; const tw = W - 220; const th = Math.round(tw / 1.586); const tr = 44;
+    ctx.save();
+    ctx.shadowColor = 'rgba(47,168,255,.55)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 30;
+    const fondo = ctx.createLinearGradient(tx, ty, tx + tw, ty + th);
+    fondo.addColorStop(0, '#13285a'); fondo.addColorStop(0.45, '#0b1838'); fondo.addColorStop(1, '#050c22');
+    ctx.fillStyle = fondo; rect(ctx, tx, ty, tw, th, tr); ctx.fill();
+    ctx.restore();
+    ctx.save(); rect(ctx, tx, ty, tw, th, tr); ctx.clip();
+    const halo = ctx.createRadialGradient(tx + tw, ty, 0, tx + tw, ty, tw * 0.8);
+    halo.addColorStop(0, 'rgba(47,168,255,.38)'); halo.addColorStop(1, 'rgba(47,168,255,0)');
+    ctx.fillStyle = halo; ctx.fillRect(tx, ty, tw, th);
+    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 4;      // trazos diagonales, como las líneas de la «M»
+    for (let x = tx - th; x < tx + tw + th; x += 30) { ctx.beginPath(); ctx.moveTo(x, ty + th); ctx.lineTo(x + th * 0.47, ty); ctx.stroke(); }
+    const brillo = ctx.createLinearGradient(tx, ty, tx + tw, ty + th * 0.4);
+    brillo.addColorStop(0.35, 'rgba(255,255,255,0)'); brillo.addColorStop(0.48, 'rgba(255,255,255,.14)');
+    brillo.addColorStop(0.52, 'rgba(143,210,255,.1)'); brillo.addColorStop(0.65, 'rgba(255,255,255,0)');
+    ctx.fillStyle = brillo; ctx.fillRect(tx, ty, tw, th);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; rect(ctx, tx, ty, tw, th, tr); ctx.stroke();
 
-    // escudo
-    const tam = 150; const ix = (W - tam) / 2; const iy = 330;
-    const gr = ctx.createLinearGradient(ix, iy, ix + tam, iy + tam); gr.addColorStop(0, '#8fd2ff'); gr.addColorStop(1, '#2fa8ff');
-    ctx.shadowColor = 'rgba(47,168,255,.7)'; ctx.shadowBlur = 50;
-    ctx.fillStyle = gr; rect(ctx, ix, iy, tam, tam, 38); ctx.fill();
+    const pad = 52;
+    const logo = await cargarImagen('img/math-con-jean.png');
+    if (logo) ctx.drawImage(logo, tx + pad, ty + pad - 6, 128, 128);
+    ctx.textAlign = 'right';
+    ctx.font = `700 22px ${MONO}`;
+    const anchoPill = ctx.measureText('MIEMBRO').width + 40;
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; rect(ctx, tx + tw - pad - anchoPill, ty + pad, anchoPill, 44, 22); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillText('MIEMBRO', tx + tw - pad - 20, ty + pad + 30);
+    ctx.fillStyle = '#bfe3ff'; ctx.font = `600 22px ${MONO}`; ctx.fillText('SISTEMAS · UNAL', tx + tw - pad, ty + pad + 84);
+
+    ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(47,168,255,.7)'; ctx.shadowBlur = 40;
+    ctx.fillStyle = '#ffffff'; ctx.font = `130px Graduate, ${TEXTO}`;
+    ctx.fillText('20%', tx + pad, ty + th * 0.62);
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; rect(ctx, ix, iy, tam, tam, 38); ctx.stroke();
-    const escudo = typeof ICONOS_LOGRO !== 'undefined' ? ICONOS_LOGRO['escudo-check'] : '';
-    const img = await cargarImagenSvg(escudo, '#04101f');
-    if (img) ctx.drawImage(img, ix + 30, iy + 30, tam - 60, tam - 60);
+    const anchoPct = ctx.measureText('20%').width;
+    ctx.fillStyle = '#bfe3ff'; ctx.font = `600 24px ${MONO}`;
+    ctx.fillText('DE', tx + pad + anchoPct + 26, ty + th * 0.62 - 34);
+    ctx.fillText('DESCUENTO', tx + pad + anchoPct + 26, ty + th * 0.62);
 
-    // persona
-    ctx.fillStyle = '#ffffff'; ctx.font = `700 56px ${MONO}`;
-    const finNombre = lineas(ctx, c.nombre, W / 2, 560, W - 160, 64, 2);
-    let tamCorreo = 34;
-    ctx.font = `600 ${tamCorreo}px ${MONO}`;
-    while (ctx.measureText(c.correo).width > W - 160 && tamCorreo > 20) { tamCorreo -= 2; ctx.font = `600 ${tamCorreo}px ${MONO}`; }
-    ctx.fillStyle = '#8fd2ff';
-    ctx.fillText(c.correo, W / 2, finNombre - 12);
+    let tamCodigo = 44; ctx.font = `700 ${tamCodigo}px ${MONO}`;
+    while (ctx.measureText(c.codigo).width > tw - pad * 2 - 230 && tamCodigo > 26) { tamCodigo -= 2; ctx.font = `700 ${tamCodigo}px ${MONO}`; }
+    ctx.fillStyle = '#ffffff'; ctx.fillText(c.codigo, tx + pad, ty + th - pad - 46);
+    ctx.fillStyle = '#bfe3ff'; ctx.font = `600 24px ${TEXTO}`;
+    let nombre = String(c.nombre || '').toUpperCase();
+    while (ctx.measureText(nombre).width > tw - pad * 2 - 250 && nombre.length > 4) nombre = nombre.slice(0, -2) + '…';
+    ctx.fillText(nombre, tx + pad, ty + th - pad);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#3ee089'; ctx.font = `700 22px ${MONO}`;
+    ctx.fillText('✓ VERIFICABLE', tx + tw - pad, ty + th - pad);
 
-    // código
-    const top = finNombre + 28; const alto = 180;
-    ctx.fillStyle = 'rgba(47,168,255,.1)'; rect(ctx, 90, top, W - 180, alto, 26); ctx.fill();
-    ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(143,210,255,.65)'; ctx.lineWidth = 3; rect(ctx, 90, top, W - 180, alto, 26); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#8fd2ff'; ctx.font = `700 24px ${MONO}`; ctx.fillText('TU CÓDIGO', W / 2, top + 44);
-    let tamCodigo = 78;
-    ctx.font = `700 ${tamCodigo}px ${MONO}`;
-    while (ctx.measureText(c.codigo).width > W - 260 && tamCodigo > 40) { tamCodigo -= 2; ctx.font = `700 ${tamCodigo}px ${MONO}`; }
-    ctx.fillStyle = '#ffffff'; ctx.fillText(c.codigo, W / 2, top + 116);
-    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 26px ${TEXTO}`;
-    ctx.fillText(c.emitido_en ? `Emitido el ${fechaCorta(c.emitido_en)}` : 'Código de estudiante de Sistemas', W / 2, top + 156);
+    // debajo: correo, sello y cómo comprobarla
+    ctx.textAlign = 'center';
+    let y = ty + th + 78;
+    let tamCorreo = 32; ctx.font = `600 ${tamCorreo}px ${MONO}`;
+    while (ctx.measureText(c.correo).width > W - 200 && tamCorreo > 20) { tamCorreo -= 2; ctx.font = `600 ${tamCorreo}px ${MONO}`; }
+    ctx.fillStyle = '#8fd2ff'; ctx.fillText(c.correo, W / 2, y);
 
-    // sello
-    const topSello = top + alto + 30;
+    const topSello = y + 40;
     SELLO.dibujar(ctx, c.sello, 110, topSello, 96);
     ctx.strokeStyle = 'rgba(143,210,255,.55)'; ctx.lineWidth = 2; ctx.strokeRect(110, topSello, 96, 96);
     ctx.textAlign = 'left';
@@ -598,18 +627,16 @@ const EXTRAS = (() => {
     ctx.fillStyle = '#ffffff'; ctx.font = `700 50px ${MONO}`; ctx.fillText(String(c.sello || '').toUpperCase(), 232, topSello + 84);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#d8ecff'; ctx.font = `600 27px ${TEXTO}`; ctx.fillText('Personal e intransferible', W - 110, topSello + 44);
-    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 25px ${TEXTO}`; ctx.fillText('Solo estudiantes de Sistemas', W - 110, topSello + 80);
+    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 25px ${TEXTO}`;
+    ctx.fillText(c.emitido_en ? `Emitido el ${fechaCorta(c.emitido_en)}` : 'Solo estudiantes de Sistemas', W - 110, topSello + 80);
 
-    // cómo comprobarla
     ctx.textAlign = 'center';
-    let y = topSello + 96 + 52;
+    y = topSello + 96 + 60;
     ctx.fillStyle = '#8fb3d6'; ctx.font = `500 28px ${TEXTO}`; ctx.fillText('Comprueba esta tarjeta en', W / 2, y);
     ctx.fillStyle = '#2fa8ff'; ctx.font = `700 31px ${MONO}`; ctx.fillText(`${URL_WEB}/verificar.html`, W / 2, y + 44);
-    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 26px ${TEXTO}`;
-    lineas(ctx, 'El nombre, el correo y el sello tienen que ser iguales a los de esa página. Si no lo son, la tarjeta fue alterada.', W / 2, y + 90, W - 220, 34, 3);
-
-    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 26px ${TEXTO}`;
-    ctx.fillText('Ingeniería de Sistemas e Informática · UNAL Medellín', W / 2, H - 76);
+    ctx.fillStyle = '#8fb3d6'; ctx.font = `500 25px ${TEXTO}`;
+    lineas(ctx, 'El nombre, el correo y el sello tienen que coincidir con esa página. Si no, la tarjeta fue alterada.', W / 2, y + 88, W - 220, 33, 2);
+    ctx.fillText('Ingeniería de Sistemas e Informática · UNAL Medellín', W / 2, H - 70);
     ctx.textAlign = 'left';
     return lienzo;
   }
