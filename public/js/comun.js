@@ -87,7 +87,7 @@ function marcaInvisible(texto = _SEA.marca) {
     abiertas = hay;
   }, 1200);
 })();
-/* ---------- Control de horario de descanso nocturno (12:00 a. m. a 6:00 a. m. Colombia) ---------- */
+/* ---------- Control de horario de descanso nocturno (2:00 a. m. a 6:00 a. m. Colombia) ---------- */
 (function verificarHorarioDescanso() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   try {
@@ -111,8 +111,8 @@ function marcaInvisible(texto = _SEA.marca) {
     for (const p of partes) {
       if (p.type === 'hour') h = parseInt(p.value, 10);
     }
-    // Formato 24h: 0 a 5 corresponden a las 12:00 a. m. hasta las 5:59 a. m.
-    const enDescanso = h >= 0 && h < 6;
+    // Formato 24h: 2 a 5 corresponden a las 2:00 a. m. hasta las 5:59 a. m.
+    const enDescanso = h >= 2 && h < 6;
 
     if (enDescanso && !esPaginaDescanso) {
       window.location.replace('descanso.html');

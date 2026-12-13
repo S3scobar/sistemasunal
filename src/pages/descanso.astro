@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"SYSTEM LOCKDOWN · Horario de Descanso · Sistemas UNAL"}
   pagina={"descanso"}
-  descripcion={"Protocolo de descanso y congelamiento nocturno de base de datos de 12:00 a. m. a 6:00 a. m. hora Colombia."}
+  descripcion={"Protocolo de descanso y congelamiento nocturno de base de datos de 2:00 a. m. a 6:00 a. m. hora Colombia."}
   css={["css/base.css", "css/descanso.css"]}
   claseCuerpo={"descanso-body"}
   barra={false}
@@ -33,7 +33,7 @@ import Base from '../layouts/Base.astro';
         <!-- Título con efecto Glitch de distorsión cromática -->
         <div class="glitch-wrapper">
           <h1 class="glitch-titulo" data-text="SYSTEM LOCKDOWN">SYSTEM LOCKDOWN</h1>
-          <p class="glitch-sub">&gt; BASE DE DATOS EN REPOSO PREVENTIVO [00:00 - 06:00 COT]</p>
+          <p class="glitch-sub">&gt; BASE DE DATOS EN REPOSO PREVENTIVO [02:00 - 06:00 COT]</p>
         </div>
 
         <!-- HUD con hora Colombia y cuenta regresiva -->
@@ -54,7 +54,7 @@ import Base from '../layouts/Base.astro';
           <p class="terminal-linea"><span class="term-tag term-tag--aviso">[DATABASE]</span> CANALES DE ESCRITURA/LECTURA DESCONECTADOS PREVENTIVAMENTE [LOCKED].</p>
           <p class="terminal-linea"><span class="term-tag term-tag--info">[INTEGRITY]</span> PROTECCIÓN DE DATOS ACTIVA: ACCESOS EXTERNOS BLOQUEADOS.</p>
           <p class="terminal-linea"><span class="term-tag term-tag--ok">[SECURITY]</span> REGISTRO DE EVENTOS Y PURGA DE TOKENS EN CURSO.</p>
-          <p class="terminal-linea"><span class="term-tag term-tag--info">[SCHEDULE]</span> VENTANA DE DESCANSO: 12:00 A. M. &mdash; 06:00 A. M. (HORA COLOMBIA).</p>
+          <p class="terminal-linea"><span class="term-tag term-tag--info">[SCHEDULE]</span> VENTANA DE DESCANSO: 2:00 A. M. &mdash; 06:00 A. M. (HORA COLOMBIA).</p>
           <p class="terminal-linea"><span class="term-tag term-tag--ok">[SYS-RESUME]</span> SERVICIOS REANUDAN NORMALMENTE A LAS 06:00:00 COT.</p>
           <p class="terminal-linea"><span class="term-tag term-tag--info">&gt;</span> <span id="log-dinamico">Esperando ciclo de apertura...</span><span class="term-cursor" aria-hidden="true"></span></p>
         </div>
@@ -120,8 +120,8 @@ import Base from '../layouts/Base.astro';
         const pad = (n) => String(n).padStart(2, '0');
         if (relojEl) relojEl.textContent = `${pad(h12)}:${pad(m)}:${pad(s)} ${ampm}`;
 
-        // 2. Si ya son las 6:00 a. m. o más (y antes de medianoche), abrir portal
-        if (h >= 6) {
+        // 2. Fuera de la ventana (antes de las 2:00 a. m. o desde las 6:00 a. m.), abrir portal
+        if (h >= 6 || h < 2) {
           if (cuentaEl) cuentaEl.textContent = '00h 00m 00s';
           if (logDinamico) logDinamico.textContent = '¡LOCKDOWN FINALIZADO! Redirigiendo...';
           setTimeout(() => { window.location.replace('index.html'); }, 1000);
