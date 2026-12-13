@@ -28,8 +28,11 @@ if (!reducir) {
 
   // Secciones que entran a la vista: suben 24 px y aparecen. El contenido llega después por JS,
   // así que se anima el bloque contenedor, no sus piezas.
+  // Inicio tiene su propia coreografía (pieza por pieza), así que ahí solo se anima el pie
+  const esInicio = document.body.dataset.pagina === 'inicio';
+  if (esInicio) import('./inicio-scroll.js');
   const alto = innerHeight;
-  const bloques = [...document.querySelectorAll('main > section, main > .contenedor > section, .pie')]
+  const bloques = [...document.querySelectorAll(esInicio ? '.pie' : 'main > section, main > .contenedor > section, .pie')]
     .filter((el) => el.getBoundingClientRect().top > alto * 0.92);
   gsap.set(bloques, { autoAlpha: 0, y: 24 });
   ScrollTrigger.batch(bloques, {

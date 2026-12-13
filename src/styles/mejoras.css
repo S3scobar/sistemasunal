@@ -38,3 +38,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Selección de texto con el color del sitio */
 ::selection { background: rgba(47, 168, 255, 0.35); color: #fff; }
+
+/* Barra de progreso de lectura (solo Inicio; la crea inicio-scroll.js) */
+.progreso-scroll {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000; pointer-events: none;
+  background: linear-gradient(90deg, #2fa8ff, #8fd2ff); box-shadow: 0 0 12px rgba(47, 168, 255, .8);
+  transform: scaleX(0); transform-origin: 0 50%;
+}
