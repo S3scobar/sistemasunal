@@ -430,3 +430,81 @@ body[data-pagina="herramientas"] {
   .unir__item { grid-template-columns: 22px minmax(0, 1fr); }
   .unir__mover { grid-column: 2; justify-content: flex-end; margin-top: -4px; }
 }
+
+/* =============================================================
+   CALCULADORA PAPA
+   ============================================================= */
+.papa__rejilla { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 20px; align-items: start; }
+.papa__base { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px 18px 0; }
+.papa__campo { display: grid; gap: 6px; min-width: 0; }
+.papa__campo > span, .papa__celda > span { font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c-suave); }
+.papa__campo small { font-size: 13px; color: #6f8fb2; }
+.papa input[type="number"], .papa input[type="text"] {
+  width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border-radius: 12px; outline: none; box-sizing: border-box;
+  font: 600 16px var(--mono); color: #fff; background: rgba(255, 255, 255, .05); border: 1px solid rgba(143, 210, 255, .22);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.papa input:focus-visible { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(47, 168, 255, .25); }
+.papa input:user-invalid { border-color: var(--c-mal); }
+.papa__subtitulo { margin: 22px 18px 2px; font: 700 15px var(--mono); color: var(--cian); }
+.papa__subtitulo::before { content: "# "; color: var(--neon); }
+.papa__ayuda { margin: 0 18px 12px; font-size: 13px; color: #6f8fb2; }
+.papa__lista { list-style: none; margin: 0 18px; padding: 0; display: grid; gap: 10px; }
+.papa__fila {
+  display: grid; grid-template-columns: minmax(0, 1fr) 78px 78px 40px; gap: 8px; align-items: end;
+  animation: corone-entra 280ms var(--ease-out) both;
+}
+.papa__celda { display: grid; gap: 4px; min-width: 0; }
+/* En escritorio las etiquetas solo las lee el lector de pantalla; la primera fila las muestra */
+.papa__celda > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.papa__fila:first-child .papa__celda > span { position: static; width: auto; height: auto; clip-path: none; font-size: 11px; }
+.papa__creditos, .papa__nota { text-align: center; padding: 0 6px !important; }
+.papa__quitar {
+  width: 40px; height: 46px; border: 0; border-radius: 10px; cursor: pointer; font: 700 20px var(--mono); line-height: 1;
+  color: var(--c-suave); background: transparent; transition: background-color 160ms ease, color 160ms ease, scale 140ms var(--ease-out);
+}
+.papa__quitar:active { scale: .94; }
+.papa__quitar:focus-visible { outline: 3px solid var(--cian); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .papa__quitar:hover { color: #fff; background: rgba(255, 107, 122, .24); } }
+.papa__acciones { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 18px 20px; }
+.papa__boton {
+  min-height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer; font: 700 14px var(--mono); color: var(--cian);
+  background: rgba(47, 168, 255, .12); border: 1px solid rgba(143, 210, 255, .35);
+  transition: background-color 160ms ease, border-color 160ms ease, scale 140ms var(--ease-out);
+}
+.papa__boton:active { scale: .97; }
+.papa__boton:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+.papa__boton:disabled { opacity: .4; cursor: not-allowed; }
+.papa__boton--quieto { color: var(--c-suave); background: transparent; border-color: rgba(143, 210, 255, .2); }
+@media (hover: hover) and (pointer: fine) { .papa__boton:not(:disabled):hover { background: rgba(47, 168, 255, .24); border-color: var(--neon); } }
+
+.papa__resultado { padding: 20px 20px 22px; display: grid; gap: 14px; }
+.papa__etiqueta { margin: 0; font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c-suave); }
+.papa__numero { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+.papa__numero span { font-family: var(--letra-titulo); font-size: clamp(52px, 7vw, 72px); line-height: 1; color: #fff; text-shadow: 0 0 26px rgba(47, 168, 255, .55); font-variant-numeric: tabular-nums; }
+.papa__numero b { padding: 4px 10px; border-radius: 99px; font: 700 14px var(--mono); }
+.papa__numero b[data-tono="sube"] { color: #052e16; background: var(--c-ok); }
+.papa__numero b[data-tono="baja"] { color: #3a0a12; background: var(--c-mal); }
+.papa__numero b[data-tono="igual"] { color: var(--c-suave); background: rgba(255, 255, 255, .1); }
+.papa__datos { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.papa__datos div { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(143, 210, 255, .12); }
+.papa__datos dt { font-size: 12px; color: var(--c-suave); }
+.papa__datos dd { margin: 2px 0 0; font: 700 18px var(--mono); color: #fff; font-variant-numeric: tabular-nums; }
+.papa__datos dd[data-tono="ok"] { color: var(--c-ok); }
+.papa__datos dd[data-tono="mal"] { color: var(--c-mal); }
+.papa__diag { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--c-luz); background: rgba(47, 168, 255, .1); border-left: 3px solid var(--neon); text-wrap: pretty; }
+@media (min-width: 901px) { .papa__salida { position: sticky; top: 90px; } }
+
+@media (prefers-reduced-motion: reduce) { .papa__fila { animation: none; } }
+@media (max-width: 900px) { .papa__rejilla { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .papa__base, .papa__acciones { padding-left: 14px; padding-right: 14px; }
+  .papa__subtitulo, .papa__ayuda, .papa__lista { margin-left: 14px; margin-right: 14px; }
+  .papa__lista { gap: 14px; }
+  .papa__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(143, 210, 255, .12); }
+  .papa__celda--nombre { grid-column: 1 / -1; }
+  /* En celular cada campo muestra su etiqueta */
+  .papa__celda > span { position: static; width: auto; height: auto; clip-path: none; font-size: 11px; }
+  .papa__quitar { align-self: end; }
+  .papa__resultado { padding: 16px 14px 18px; }
+}

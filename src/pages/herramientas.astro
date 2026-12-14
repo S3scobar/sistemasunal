@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"¿Coroné? y más herramientas · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"herramientas"}
-  descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia y Unir PDF junta tus archivos sin subirlos a ningún lado."}
+  descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia, la Calculadora PAPA proyecta tu promedio y Unir PDF junta tus archivos sin subirlos a ningún lado."}
   css={["css/base.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
   scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
@@ -97,14 +97,71 @@ import Base from '../layouts/Base.astro';
             </div>
           </details>
 
-          <!-- 02 · Unir PDF -->
+          <!-- 02 · Calculadora PAPA -->
+          <details class="herramienta" id="papa" data-herramienta="papa">
+            <summary class="herramienta__cabeza">
+              <span class="herramienta__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/><path d="M8.5 18h4"/></svg>
+              </span>
+              <span class="herramienta__textos">
+                <span class="herramienta__meta">02 · Notas</span>
+                <span class="herramienta__nombre">Calculadora PAPA</span>
+                <span class="herramienta__desc">Proyecta cómo quedará tu PAPA con las notas de este semestre.</span>
+              </span>
+              <span class="herramienta__abrir" aria-hidden="true"><i></i><b class="herramienta__abrir-si">abrir</b><b class="herramienta__abrir-no">cerrar</b></span>
+            </summary>
+            <div class="herramienta__cuerpo papa">
+              <div class="papa__rejilla">
+                <div class="unir__ventana">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>papa.py</span></div>
+                  <div class="papa__base">
+                    <label class="papa__campo">
+                      <span>PAPA actual</span>
+                      <input id="papa-actual" type="number" inputmode="decimal" min="0" max="5" step="0.01">
+                      <small>De 0.00 a 5.00</small>
+                    </label>
+                    <label class="papa__campo">
+                      <span>Créditos cursados</span>
+                      <input id="papa-creditos" type="number" inputmode="numeric" min="0" max="250" step="1">
+                      <small>Sin contar este semestre</small>
+                    </label>
+                  </div>
+                  <h3 class="papa__subtitulo">Materias de este semestre</h3>
+                  <p class="papa__ayuda">Los valores iniciales son un ejemplo: cámbialos por los tuyos.</p>
+                  <ol class="papa__lista" id="papa-lista" aria-label="Materias del semestre"></ol>
+                  <div class="papa__acciones">
+                    <button class="papa__boton" id="papa-agregar" type="button"><span aria-hidden="true">+</span> Agregar asignatura</button>
+                    <button class="papa__boton papa__boton--quieto" id="papa-reset" type="button">Restablecer ejemplo</button>
+                  </div>
+                </div>
+
+                <div class="unir__ventana papa__salida">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>resultado</span></div>
+                  <div class="papa__resultado" aria-live="polite" aria-atomic="true">
+                    <p class="papa__etiqueta">Nuevo PAPA proyectado</p>
+                    <p class="papa__numero"><span id="papa-res">0.00</span><b id="papa-diff" data-tono="igual">0.00 =</b></p>
+                    <dl class="papa__datos">
+                      <div><dt>PAPPI del periodo</dt><dd id="papa-pappi">0.00</dd></div>
+                      <div><dt>Créditos del semestre</dt><dd id="papa-csem">0</dd></div>
+                      <div><dt>Créditos totales</dt><dd id="papa-ctot">0</dd></div>
+                      <div><dt>Estado del cupo</dt><dd id="papa-cupo" data-tono="ok">Activo</dd></div>
+                    </dl>
+                    <p class="papa__diag" id="papa-diag"></p>
+                  </div>
+                </div>
+              </div>
+              <p class="corone__aviso">Es una proyección con las notas que escribas, no un resultado oficial. El PAPA oficial lo calcula la Universidad.</p>
+            </div>
+          </details>
+
+          <!-- 03 · Unir PDF -->
           <details class="herramienta" id="unir-pdf" data-herramienta="unir-pdf">
             <summary class="herramienta__cabeza">
               <span class="herramienta__icono" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M5 3.5h6l3 3V13"/><path d="M11 3.5v3h3"/><path d="M5 3.5v11"/><path d="M10 10.5h6l3 3v7H10z"/><path d="M16 10.5v3h3"/><path d="M5 17.5h2.5"/><path d="M6.5 16l1.5 1.5L6.5 19"/></svg>
               </span>
               <span class="herramienta__textos">
-                <span class="herramienta__meta">02 · Archivos</span>
+                <span class="herramienta__meta">03 · Archivos</span>
                 <span class="herramienta__nombre">Unir PDF</span>
                 <span class="herramienta__desc">Junta varios PDF en uno, en el orden que quieras. No se sube nada.</span>
               </span>
@@ -178,6 +235,7 @@ import Base from '../layouts/Base.astro';
       s.src = 'js/corone.js'; s.onload = ok; s.onerror = mal;
       document.body.append(s);
     }),
+    papa: () => import('../scripts/papa.js'),
     'unir-pdf': () => import('../scripts/unir-pdf.js'),
   };
   function alAbrir(d) {
