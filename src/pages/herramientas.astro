@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"¿Coroné? y más herramientas · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"herramientas"}
-  descripcion={"Herramientas para estudiantes de Sistemas. ¿Coroné?: calcula qué nota necesitas en lo que te falta para ganar la materia."}
+  descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia y Unir PDF junta tus archivos sin subirlos a ningún lado."}
   css={["css/base.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
-  scripts={["js/comun.js", "js/corone.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
 <!-- PORTADA -->
@@ -21,64 +21,178 @@ import Base from '../layouts/Base.astro';
         <span class="portada__antetitulo">Caja de</span>
         <span class="letras-varsity" data-texto="Herramientas">Herramientas</span>
       </h1>
-      <p class="portada__texto">Utilidades rápidas para la vida académica. Arrancamos con ¿Coroné?: calcula qué nota te hace falta para ganar la materia.</p>
+      <p class="portada__texto">Utilidades rápidas para la vida académica. Abre la que necesites: cada una carga solo cuando la usas.</p>
       <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/herramientas</span> <span class="portada__prompt-signo">$</span> ls<span class="cursor"></span></p>
     </div>
   </section>
 
   <main>
-    <section class="seccion corone" id="corone" aria-labelledby="corone-titulo">
+    <section class="seccion herramientas" aria-labelledby="herramientas-titulo">
       <div class="contenedor">
         <div class="seccion-titulo">
-          <p class="seccion-titulo__antetitulo">Herramienta 01 · Notas</p>
-          <h2 id="corone-titulo">¿Coroné?</h2>
-          <p class="seccion-titulo__intro">Escribe cada nota que ya tienes con su porcentaje. Te decimos cuánto necesitas en lo que falta para ganar.</p>
+          <p class="seccion-titulo__antetitulo">~/herramientas</p>
+          <h2 id="herramientas-titulo">Elige una herramienta</h2>
+          <p class="seccion-titulo__intro">Toca una tarjeta para abrirla. Todo corre en tu dispositivo.</p>
         </div>
 
-        <div class="corone__rejilla">
-          <!-- Editor: notas que ya tienes -->
-          <form class="corone__editor" id="corone-form" novalidate>
-            <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>notas.py</span></div>
-            <div class="corone__cabecera" aria-hidden="true">
-              <span>#</span><span>Porcentaje</span><span>Nota</span><span></span>
+        <div class="herramientas__lista">
+          <!-- 01 · ¿Coroné? -->
+          <details class="herramienta" id="corone" data-herramienta="corone">
+            <summary class="herramienta__cabeza">
+              <span class="herramienta__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.5-5"/><circle cx="12" cy="16" r="1.6"/><path d="M6.3 10.3l1 1M12 7.5V9M17.7 10.3l-1 1"/></svg>
+              </span>
+              <span class="herramienta__textos">
+                <span class="herramienta__meta">01 · Notas</span>
+                <span class="herramienta__nombre">¿Coroné?</span>
+                <span class="herramienta__desc">Calcula qué nota necesitas en lo que falta para ganar la materia.</span>
+              </span>
+              <span class="herramienta__abrir" aria-hidden="true"><i></i><b class="herramienta__abrir-si">abrir</b><b class="herramienta__abrir-no">cerrar</b></span>
+            </summary>
+            <div class="herramienta__cuerpo corone">
+              <div class="corone__rejilla">
+                <!-- Editor: notas que ya tienes -->
+                <form class="corone__editor" id="corone-form" novalidate>
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>notas.py</span></div>
+                  <div class="corone__cabecera" aria-hidden="true">
+                    <span>#</span><span>Porcentaje</span><span>Nota</span><span></span>
+                  </div>
+                  <ol class="corone__filas" id="corone-filas"></ol>
+                  <button class="corone__agregar" id="corone-agregar" type="button">+ Agregar nota</button>
+
+                  <div class="corone__medidor" aria-hidden="true"><div class="corone__medidor-relleno" id="corone-medidor"></div></div>
+                  <dl class="corone__resumen">
+                    <div><dt>Evaluado</dt><dd id="corone-evaluado">0 %</dd></div>
+                    <div><dt>Acumulado</dt><dd id="corone-acumulado">0.00</dd></div>
+                    <div><dt>Falta</dt><dd id="corone-falta">100 %</dd></div>
+                  </dl>
+
+                  <label class="corone__minima">
+                    <span>Para ganar necesito</span>
+                    <input id="corone-minima" type="text" inputmode="decimal" value="3.0" autocomplete="off" aria-describedby="corone-minima-ayuda">
+                    <small id="corone-minima-ayuda">En pregrado se gana con 3.0 (2.95 se aproxima a 3.0)</small>
+                  </label>
+
+                  <p class="corone__error" id="corone-error" role="alert" hidden></p>
+                  <button class="corone__calcular" id="corone-calcular" type="submit"><span aria-hidden="true">▶</span> Calcular</button>
+                </form>
+
+                <!-- Salida: consola + pingüino -->
+                <section class="corone__salida" id="corone-salida" aria-labelledby="corone-salida-titulo" data-estado="espera">
+                  <h3 class="corone__visualmente-oculto" id="corone-salida-titulo">Resultado</h3>
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
+                  <pre class="corone__consola" id="corone-consola" aria-hidden="true"><span class="corone__prompt">$</span> python3 corone.py<span class="cursor"></span></pre>
+                  <div class="corone__escena" aria-hidden="true">
+                    <div class="corone__chispas" id="corone-chispas"></div>
+                    <svg class="corone__pinguino" id="corone-pinguino" viewBox="0 0 16 18" shape-rendering="crispEdges"></svg>
+                  </div>
+                  <div class="corone__globo" id="corone-globo" aria-live="polite">
+                    <p class="corone__globo-nota" id="corone-nota"></p>
+                    <p class="corone__globo-texto" id="corone-texto">Llena tus notas y dale a <b>Calcular</b>.</p>
+                  </div>
+                </section>
+              </div>
+              <p class="corone__aviso">La definitiva se aproxima a un decimal (2.95 cuenta como 3.0) y la nota que te mostramos está redondeada hacia arriba para que no te quedes corto. Es una guía: la nota oficial la define tu docente según el programa de la asignatura.</p>
+              <p class="corone__aviso">La definitiva se aproxima a un decimal (2.95 cuenta como 3.0) y la nota que te mostramos está redondeada hacia arriba para que no te quedes corto. Es una guía: la nota oficial la define tu docente según el programa de la asignatura.</p>
             </div>
-            <ol class="corone__filas" id="corone-filas"></ol>
-            <button class="corone__agregar" id="corone-agregar" type="button">+ Agregar nota</button>
+          </details>
 
-            <div class="corone__medidor" aria-hidden="true"><div class="corone__medidor-relleno" id="corone-medidor"></div></div>
-            <dl class="corone__resumen">
-              <div><dt>Evaluado</dt><dd id="corone-evaluado">0 %</dd></div>
-              <div><dt>Acumulado</dt><dd id="corone-acumulado">0.00</dd></div>
-              <div><dt>Falta</dt><dd id="corone-falta">100 %</dd></div>
-            </dl>
+          <!-- 02 · Unir PDF -->
+          <details class="herramienta" id="unir-pdf" data-herramienta="unir-pdf">
+            <summary class="herramienta__cabeza">
+              <span class="herramienta__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 3.5h6l3 3V13"/><path d="M11 3.5v3h3"/><path d="M5 3.5v11"/><path d="M10 10.5h6l3 3v7H10z"/><path d="M16 10.5v3h3"/><path d="M5 17.5h2.5"/><path d="M6.5 16l1.5 1.5L6.5 19"/></svg>
+              </span>
+              <span class="herramienta__textos">
+                <span class="herramienta__meta">02 · Archivos</span>
+                <span class="herramienta__nombre">Unir PDF</span>
+                <span class="herramienta__desc">Junta varios PDF en uno, en el orden que quieras. No se sube nada.</span>
+              </span>
+              <span class="herramienta__abrir" aria-hidden="true"><i></i><b class="herramienta__abrir-si">abrir</b><b class="herramienta__abrir-no">cerrar</b></span>
+            </summary>
+            <div class="herramienta__cuerpo unir">
+              <div class="unir__rejilla">
+                <div class="unir__ventana">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>unir_pdf.sh</span></div>
 
-            <label class="corone__minima">
-              <span>Para ganar necesito</span>
-              <input id="corone-minima" type="text" inputmode="decimal" value="3.0" autocomplete="off" aria-describedby="corone-minima-ayuda">
-              <small id="corone-minima-ayuda">En pregrado se gana con 3.0 (2.95 se aproxima a 3.0)</small>
-            </label>
+                  <label class="unir__zona" id="unir-zona">
+                    <input class="corone__visualmente-oculto" id="unir-archivos" type="file" accept="application/pdf,.pdf" multiple>
+                    <svg class="unir__zona-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4.5h16V15"/></svg>
+                    <span class="unir__zona-titulo">Arrastra tus PDF aquí</span>
+                    <span class="unir__zona-sub">o <u>elige archivos</u> · hasta 30, máx. 30 MB cada uno</span>
+                  </label>
 
-            <p class="corone__error" id="corone-error" role="alert" hidden></p>
-            <button class="corone__calcular" id="corone-calcular" type="submit"><span aria-hidden="true">▶</span> Calcular</button>
-          </form>
+                  <ol class="unir__lista" id="unir-lista" aria-label="PDF en orden de unión"></ol>
+                  <p class="unir__vacio" id="unir-vacio">Aún no hay archivos. El orden de la lista es el orden del PDF final.</p>
 
-          <!-- Salida: consola + pingüino -->
-          <section class="corone__salida" id="corone-salida" aria-labelledby="corone-salida-titulo" data-estado="espera">
-            <h3 class="corone__visualmente-oculto" id="corone-salida-titulo">Resultado</h3>
-            <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
-            <pre class="corone__consola" id="corone-consola" aria-hidden="true"><span class="corone__prompt">$</span> python3 corone.py<span class="cursor"></span></pre>
-            <div class="corone__escena" aria-hidden="true">
-              <div class="corone__chispas" id="corone-chispas"></div>
-              <svg class="corone__pinguino" id="corone-pinguino" viewBox="0 0 16 18" shape-rendering="crispEdges"></svg>
+                  <div class="unir__acciones">
+                    <label class="unir__nombre">
+                      <span>Nombre del archivo</span>
+                      <span class="unir__nombre-campo"><input id="unir-nombre" type="text" value="unido" maxlength="80" autocomplete="off" spellcheck="false"><b>.pdf</b></span>
+                    </label>
+                    <button class="corone__calcular unir__boton" id="unir-boton" type="button" disabled><span aria-hidden="true">▶</span> <span id="unir-boton-texto">Unir PDF</span></button>
+                  </div>
+                </div>
+
+                <div class="unir__ventana unir__terminal">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
+                  <div class="unir__registro" id="unir-registro" role="log" aria-live="polite" aria-label="Registro de la herramienta">
+                    <p><span class="corone__prompt">$</span> ./unir_pdf.sh</p>
+                    <p class="unir__dim"># esperando archivos…</p>
+                  </div>
+                  <progress class="unir__progreso" id="unir-progreso" max="100" value="0" hidden>0 %</progress>
+                  <a class="unir__descargar" id="unir-descargar" hidden download>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>
+                    <span>Descargar <b id="unir-descargar-nombre"></b></span>
+                  </a>
+                  <ul class="unir__garantias">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Tus archivos nunca salen de tu dispositivo</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg>Solo acepta PDF reales: se revisa el archivo por dentro, no el nombre</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5"/></svg>Quita scripts y adjuntos ocultos del PDF final</li>
+                  </ul>
+                </div>
+              </div>
+              <dialog class="unir__dialogo" id="unir-dialogo" aria-labelledby="unir-dialogo-titulo">
+                <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>pinguino@unal: ~/pdf</span></div>
+                <div class="unir__dialogo-cuerpo">
+                  <svg class="unir__escena" id="unir-escena" aria-hidden="true"></svg>
+                  <h3 class="unir__dialogo-titulo" id="unir-dialogo-titulo">Uniendo tus PDF…</h3>
+                  <p class="unir__dialogo-paso" id="unir-dialogo-paso" role="status"><span class="corone__prompt">$</span> <span id="unir-dialogo-texto">preparando</span><span class="cursor"></span></p>
+                  <div class="unir__dialogo-barra" aria-hidden="true"><div id="unir-dialogo-relleno"></div></div>
+                  <p class="unir__dialogo-nota">Todo pasa en tu dispositivo. No cierres la pestaña.</p>
+                </div>
+              </dialog>
+              <p class="corone__aviso">Los PDF con contraseña no se pueden unir: quítasela primero. Al cerrar o recargar la página los archivos se borran de la memoria.</p>
             </div>
-            <div class="corone__globo" id="corone-globo" aria-live="polite">
-              <p class="corone__globo-nota" id="corone-nota"></p>
-              <p class="corone__globo-texto" id="corone-texto">Llena tus notas y dale a <b>Calcular</b>.</p>
-            </div>
-          </section>
+          </details>
         </div>
-        <p class="corone__aviso">La definitiva se aproxima a un decimal (2.95 cuenta como 3.0) y la nota que te mostramos está redondeada hacia arriba para que no te quedes corto. Es una guía: la nota oficial la define tu docente según el programa de la asignatura.</p>
       </div>
     </section>
   </main>
+<script>
+  // Cada herramienta carga su código la primera vez que se abre: la página no baja todo de golpe.
+  const cargadas = new Set();
+  const cargar = {
+    corone: () => new Promise((ok, mal) => {
+      const s = document.createElement('script');
+      s.src = 'js/corone.js'; s.onload = ok; s.onerror = mal;
+      document.body.append(s);
+    }),
+    'unir-pdf': () => import('../scripts/unir-pdf.js'),
+  };
+  function alAbrir(d) {
+    const id = d.dataset.herramienta;
+    if (!d.open || cargadas.has(id)) return;
+    cargadas.add(id);
+    cargar[id]?.().catch(() => cargadas.delete(id));
+  }
+  document.querySelectorAll('details.herramienta').forEach((d) => d.addEventListener('toggle', () => alAbrir(d)));
+  // Enlaces directos (herramientas.html#unir-pdf) abren su tarjeta
+  function desdeHash() {
+    const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d instanceof HTMLDetailsElement && d.classList.contains('herramienta')) { d.open = true; alAbrir(d); }
+  }
+  addEventListener('hashchange', desdeHash);
+  desdeHash();
+</script>
 </Base>
