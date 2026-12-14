@@ -1203,7 +1203,12 @@ a { color: var(--azul); }
   }
 }
 
-/* Con siete pestañas, de 1141px a 1300px la barra se aprieta un poco más (marca y enlaces) */
+/* Con ocho pestañas, en pantallas grandes la barra usa más ancho que el contenido para que todo quepa */
+@media (min-width: 1601px) {
+  .barra .contenedor { width: min(100% - 64px, 1760px); }
+}
+
+/* Con ocho pestañas, de 1141px a 1300px la barra se aprieta un poco más (marca y enlaces) */
 @media (min-width: 1141px) and (max-width: 1300px) {
   .barra__contenido { gap: 8px; }
   .barra__marca { gap: 8px; }
