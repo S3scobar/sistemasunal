@@ -1,6 +1,7 @@
 /* =============================================================
    ¿CORONÉ? · ¿cuánto necesito en lo que falta para ganar la materia?
-   necesitas = (nota mínima − Σ nota·peso) / peso restante
+   necesitas = (nota mínima − 0.05 − Σ nota·peso) / peso restante
+   La definitiva se aproxima a un decimal (2.95 → 3.0), por eso basta con llegar a la mínima menos 0.05.
    El resultado se redondea hacia arriba a un decimal para no quedarse corto.
    Las notas se guardan solo en este navegador (localStorage).
    ============================================================= */
@@ -120,15 +121,19 @@
   const arriba = (n) => Math.ceil(n * 10 - 1e-9) / 10;   // 1.02 → 1.1 (nunca te deja corto)
 
   /* ---------- Resultado ---------- */
+  // La definitiva se aproxima a un decimal: 2.95 cuenta como 3.0
+  const aproximar = (n) => Math.round(n * 10 + 1e-9) / 10;
+  const umbral = (minima) => minima - 0.05;
+
   function resultado({ peso, acumulado, minima }) {
     const falta = 100 - peso;
     if (falta < 0.0001) {
-      const final = acumulado;
+      const final = aproximar(acumulado);
       return final >= minima - 1e-9
-        ? { estado: 'fiesta', accesorio: 'gorro', nota: `Final: ${final.toFixed(2)}`, texto: `¡Coronaste! Ya tienes el 100 % evaluado y superas el ${minima.toFixed(1)}.` }
-        : { estado: 'triste', accesorio: 'lagrima', nota: `Final: ${final.toFixed(2)}`, texto: `Con todo evaluado quedas por debajo de ${minima.toFixed(1)}. Habla con tu docente sobre tus opciones.` };
+        ? { estado: 'fiesta', accesorio: 'gorro', nota: `Final: ${final.toFixed(1)}`, texto: `¡Coronaste! Ya tienes el 100 % evaluado: ${acumulado.toFixed(2)} se aproxima a ${final.toFixed(1)}.` }
+        : { estado: 'triste', accesorio: 'lagrima', nota: `Final: ${final.toFixed(1)}`, texto: `Con todo evaluado (${acumulado.toFixed(2)}) quedas por debajo de ${minima.toFixed(1)}. Habla con tu docente sobre tus opciones.` };
     }
-    const exacta = (minima - acumulado) / (falta / 100);
+    const exacta = (umbral(minima) - acumulado) / (falta / 100);
     const n = arriba(exacta);
     const enFalta = `en el ${redondear(falta, 1)} % que falta`;
   const queda = `Te queda el ${redondear(falta, 1)} %.`;
@@ -145,10 +150,11 @@
     return [
       `<span class="corone__prompt">$</span> python3 corone.py`,
       `<span class="c-gris">#</span> acumulado = ${terminos.join(' + ') || '0'}`,
+      `<span class="c-gris"># ${(d.minima - 0.05).toFixed(2)} ya se aproxima a ${d.minima.toFixed(1)}</span>`,
       `<span class="c-azul">acumulado</span> = <span class="c-num">${d.acumulado.toFixed(2)}</span>  <span class="c-gris"># ${redondear(d.peso, 1)} % evaluado</span>`,
       100 - d.peso > 0.0001
-        ? `<span class="c-azul">necesitas</span> = (${d.minima.toFixed(1)} − ${d.acumulado.toFixed(2)}) / ${+((100 - d.peso) / 100).toFixed(3)}`
-        : `<span class="c-azul">final</span> = <span class="c-num">${d.acumulado.toFixed(2)}</span>`,
+        ? `<span class="c-azul">necesitas</span> = (${(d.minima - 0.05).toFixed(2)} − ${d.acumulado.toFixed(2)}) / ${+((100 - d.peso) / 100).toFixed(3)}`
+        : `<span class="c-azul">final</span> = round(<span class="c-num">${d.acumulado.toFixed(2)}</span>, 1)`,
       `<span class="c-ok">&gt;&gt;&gt; ${r.nota}</span>`,
     ];
   }
