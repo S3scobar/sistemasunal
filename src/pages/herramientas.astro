@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  titulo={"¿Coroné? y más herramientas · Ingeniería de Sistemas e Informática UNAL Medellín"}
+  pagina={"herramientas"}
+  descripcion={"Herramientas para estudiantes de Sistemas. ¿Coroné?: calcula qué nota necesitas en lo que te falta para ganar la materia."}
+  css={["css/base.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
+  scripts={["js/comun.js", "js/corone.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  movimiento={true}
+>
+<!-- PORTADA -->
+  <section class="portada portada--corta foto foto--entrada">
+    <div class="portada__codigo" aria-hidden="true"></div>
+    <div class="contenedor portada__contenido">
+      <div class="portada__logo-wrap">
+        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
+      </div>
+      <p class="portada__lugar">Hechas por y para estudiantes de Sistemas</p>
+      <h1 class="portada__titulo">
+        <span class="portada__antetitulo">Caja de</span>
+        <span class="letras-varsity" data-texto="Herramientas">Herramientas</span>
+      </h1>
+      <p class="portada__texto">Utilidades rápidas para la vida académica. Arrancamos con ¿Coroné?: calcula qué nota te hace falta para ganar la materia.</p>
+      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/herramientas</span> <span class="portada__prompt-signo">$</span> ls<span class="cursor"></span></p>
+    </div>
+  </section>
+
+  <main>
+    <section class="seccion corone" id="corone" aria-labelledby="corone-titulo">
+      <div class="contenedor">
+        <div class="seccion-titulo">
+          <p class="seccion-titulo__antetitulo">Herramienta 01 · Notas</p>
+          <h2 id="corone-titulo">¿Coroné?</h2>
+          <p class="seccion-titulo__intro">Escribe cada nota que ya tienes con su porcentaje. Te decimos cuánto necesitas en lo que falta para ganar.</p>
+        </div>
+
+        <div class="corone__rejilla">
+          <!-- Editor: notas que ya tienes -->
+          <form class="corone__editor" id="corone-form" novalidate>
+            <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>notas.py</span></div>
+            <div class="corone__cabecera" aria-hidden="true">
+              <span>#</span><span>Porcentaje</span><span>Nota</span><span></span>
+            </div>
+            <ol class="corone__filas" id="corone-filas"></ol>
+            <button class="corone__agregar" id="corone-agregar" type="button">+ Agregar nota</button>
+
+            <div class="corone__medidor" aria-hidden="true"><div class="corone__medidor-relleno" id="corone-medidor"></div></div>
+            <dl class="corone__resumen">
+              <div><dt>Evaluado</dt><dd id="corone-evaluado">0 %</dd></div>
+              <div><dt>Acumulado</dt><dd id="corone-acumulado">0.00</dd></div>
+              <div><dt>Falta</dt><dd id="corone-falta">100 %</dd></div>
+            </dl>
+
+            <label class="corone__minima">
+              <span>Para ganar necesito</span>
+              <input id="corone-minima" type="text" inputmode="decimal" value="3.0" autocomplete="off" aria-describedby="corone-minima-ayuda">
+              <small id="corone-minima-ayuda">En pregrado se gana con 3.0</small>
+            </label>
+
+            <p class="corone__error" id="corone-error" role="alert" hidden></p>
+            <button class="corone__calcular" id="corone-calcular" type="submit"><span aria-hidden="true">▶</span> Calcular</button>
+          </form>
+
+          <!-- Salida: consola + pingüino -->
+          <section class="corone__salida" id="corone-salida" aria-labelledby="corone-salida-titulo" data-estado="espera">
+            <h3 class="corone__visualmente-oculto" id="corone-salida-titulo">Resultado</h3>
+            <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
+            <pre class="corone__consola" id="corone-consola" aria-hidden="true"><span class="corone__prompt">$</span> python3 corone.py<span class="cursor"></span></pre>
+            <div class="corone__escena" aria-hidden="true">
+              <div class="corone__chispas" id="corone-chispas"></div>
+              <svg class="corone__pinguino" id="corone-pinguino" viewBox="0 0 16 18" shape-rendering="crispEdges"></svg>
+            </div>
+            <div class="corone__globo" id="corone-globo" aria-live="polite">
+              <p class="corone__globo-nota" id="corone-nota"></p>
+              <p class="corone__globo-texto" id="corone-texto">Llena tus notas y dale a <b>Calcular</b>.</p>
+            </div>
+          </section>
+        </div>
+        <p class="corone__aviso">La nota que te mostramos está redondeada hacia arriba a un decimal para que no te quedes corto. Es una guía: la nota oficial la define tu docente según el programa de la asignatura.</p>
+      </div>
+    </section>
+  </main>
+</Base>
