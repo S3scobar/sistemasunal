@@ -3,7 +3,7 @@
    Los archivos viven solo en memoria mientras la pestaña está abierta.
 
    Un archivo entra a la lista solo si pasa TODO esto (falla cerrado):
-     1. Tamaño entre 1 byte y 50 MB, máximo 30 archivos y 300 MB en total.
+     1. Tamaño entre 1 byte y 30 MB, máximo 30 archivos y 100 MB en total.
      2. Firma real: "%PDF-1.x" o "%PDF-2.x" en los primeros 1024 bytes y "%%EOF" al final.
         No se confía en el nombre ni en el tipo que reporta el navegador (se pueden falsificar).
      3. pdf-lib lo puede leer como PDF, no está cifrado y tiene al menos una página.
@@ -18,7 +18,7 @@ import { crearEscena } from './pinguino-dev.js';
 const MB = 1024 * 1024;
 // Solo los mensajes de esta clase se muestran tal cual; cualquier otro error sale como uno genérico
 class RechazoPdf extends Error {}
-const LIMITE = Object.freeze({ porArchivo: 50 * MB, total: 300 * MB, archivos: 30 });
+const LIMITE = Object.freeze({ porArchivo: 30 * MB, total: 100 * MB, archivos: 30 });
 const ACCIONES_PELIGROSAS = new Set(['JavaScript', 'Launch', 'SubmitForm', 'ImportData', 'ResetForm', 'GoToE', 'GoToR', 'Rendition', 'Movie', 'Sound', 'RichMediaExecute']);
 const ANOTACIONES_PELIGROSAS = new Set(['FileAttachment', 'Movie', 'Sound', 'Screen', 'RichMedia', '3D']);
 
@@ -74,9 +74,9 @@ function buscar(bytes, texto, desde, hasta) {
 async function validar(archivo) {
   if (!(archivo instanceof File)) throw new RechazoPdf('no es un archivo');
   if (archivo.size === 0) throw new RechazoPdf('está vacío');
-  if (archivo.size > LIMITE.porArchivo) throw new RechazoPdf(`pesa ${peso(archivo.size)} (máximo 50 MB)`);
+  if (archivo.size > LIMITE.porArchivo) throw new RechazoPdf(`pesa ${peso(archivo.size)} (máximo 30 MB)`);
   if (archivos.length >= LIMITE.archivos) throw new RechazoPdf('ya hay 30 archivos en la lista');
-  if (totalBytes() + archivo.size > LIMITE.total) throw new RechazoPdf('se pasaría de 300 MB en total');
+  if (totalBytes() + archivo.size > LIMITE.total) throw new RechazoPdf('se pasaría de 100 MB en total');
 
   const bytes = new Uint8Array(await archivo.arrayBuffer());
   const inicio = buscar(bytes, '%PDF-', 0, 1024);
