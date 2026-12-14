@@ -13,7 +13,7 @@
    MÓDULO INFORMACIÓN GENERAL Y GUÍA ESTUDIANTIL
    - Carga de datos desde data/info.json
    - Citas de Inscripción (Nuevo modelo oficial DNINFOA)
-   - P.A.P.A. y Simulador interactivo integrado
+   - P.A.P.A. (la calculadora ahora está en Herramientas)
    - Bolsa de créditos, Horas de corresponsabilidad y Trámites
    - Búsqueda en vivo y filtrado instantáneo
    - Acordeón interactivo de Preguntas Frecuentes
@@ -22,18 +22,6 @@
 let datosInfo = null;
 let categoriaActiva = 'calendario';
 let terminoBusqueda = '';
-
-// Estado para la calculadora de P.A.P.A. (integrada en la sección P.A.P.A.)
-let calcEstado = {
-  papaActual: 3.85,
-  creditosAcumulados: 40,
-  materias: [
-    { nombre: 'Programación Orientada a Objetos', creditos: 4, nota: 4.2 },
-    { nombre: 'Estructuras de Datos', creditos: 3, nota: 4.0 },
-    { nombre: 'Cálculo Integral', creditos: 4, nota: 3.5 },
-    { nombre: 'Física de Oscilaciones y Ondas', creditos: 4, nota: 3.8 }
-  ]
-};
 
 // Iconos vectoriales (con dimensiones fijas para evitar distorsión)
 const ICONOS = {
@@ -196,9 +184,9 @@ function renderizarVista() {
   guiasFiltradas.forEach((guia) => {
     htmlPartes.push(generarHtmlGuia(guia));
 
-    // Si la guía es P.A.P.A., incrustamos la calculadora interactiva justo aquí
+    // Si la guía es P.A.P.A., dejamos aquí el enlace a la calculadora (vive en Herramientas)
     if (guia.categoria === 'papa' && categoriaActiva === 'papa') {
-      htmlPartes.push(generarHtmlCalculadora());
+      htmlPartes.push(generarHtmlEnlaceCalculadora());
     }
   });
 
@@ -217,7 +205,6 @@ function renderizarVista() {
   contenedor.innerHTML = htmlPartes.join('');
 
   activarEventosFaq();
-  activarEventosCalculadora();
 }
 
 /* ---------- 5. Filtros de datos ---------- */
@@ -502,235 +489,18 @@ function generarHtmlGlosario(glosario) {
   `;
 }
 
-/* ---------- 7. Calculadora Interactiva de P.A.P.A. ---------- */
+/* ---------- 7. Aviso: la calculadora de P.A.P.A. ahora vive en Herramientas ---------- */
 
-function calcularPAPAProyectado() {
-  const papaPrevio = Math.max(0, Math.min(5, Number(calcEstado.papaActual) || 0));
-  const credsPrevios = Math.max(0, Number(calcEstado.creditosAcumulados) || 0);
-
-  let puntosSemestre = 0;
-  let credsSemestre = 0;
-
-  calcEstado.materias.forEach((m) => {
-    const c = Math.max(0, Number(m.creditos) || 0);
-    const n = Math.max(0, Math.min(5, Number(m.nota) || 0));
-    puntosSemestre += c * n;
-    credsSemestre += c;
-  });
-
-  const puntosPrevios = papaPrevio * credsPrevios;
-  const credsTotales = credsPrevios + credsSemestre;
-  const nuevoPAPA = credsTotales > 0 ? (puntosPrevios + puntosSemestre) / credsTotales : 0;
-  const pappiSemestre = credsSemestre > 0 ? puntosSemestre / credsSemestre : 0;
-  const diff = nuevoPAPA - papaPrevio;
-
-  return {
-    nuevoPAPA: Number(nuevoPAPA.toFixed(2)),
-    pappi: Number(pappiSemestre.toFixed(2)),
-    credsTotales,
-    credsSemestre,
-    diff: Number(diff.toFixed(2))
-  };
-}
-
-function generarHtmlCalculadora() {
-  const res = calcularPAPAProyectado();
-  const diffSigno = res.diff > 0 ? `+${res.diff.toFixed(2)} ▲` : res.diff < 0 ? `${res.diff.toFixed(2)} ▼` : `0.00 =`;
-  const diffClase = res.diff > 0 ? 'calc-resultado__diff--sube' : res.diff < 0 ? 'calc-resultado__diff--baja' : 'calc-resultado__diff--igual';
-
-  let diagnostico = '';
-  if (res.nuevoPAPA >= 4.2) {
-    diagnostico = 'Excelente rendimiento. Un promedio alto te acerca al estímulo por mejores promedios (depende del ranking de tu programa, no de un PAPA fijo).';
-  } else if (res.nuevoPAPA >= 3.8) {
-    diagnostico = 'Muy buen promedio. Mantienes una trayectoria académica sólida y competitiva.';
-  } else if (res.nuevoPAPA >= 3.2) {
-    diagnostico = 'Zona segura de permanencia. Mantén el ritmo en las materias clave.';
-  } else if (res.nuevoPAPA >= 3.0) {
-    diagnostico = 'Alerta académica: Te encuentras cerca del límite de 3.00. Prioriza tus materias con mayor número de créditos.';
-  } else {
-    diagnostico = 'Riesgo de pérdida de cupo: El P.A.P.A. proyectado está por debajo del mínimo de 3.00.';
-  }
-
+function generarHtmlEnlaceCalculadora() {
   return `
-    <section class="calculadora-card" id="calculadora-papa">
-      <div class="calculadora-card__cabecera">
-        <h3 class="calculadora-card__titulo">Simulador de P.A.P.A. del Semestre</h3>
-        <p class="calculadora-card__intro">Calcula cómo impactarán las notas de este semestre en tu P.A.P.A. acumulado y proyecta tu PAPPI en tiempo real.</p>
-      </div>
-
-      <div class="calculadora-grid">
-        <div class="calculadora-inputs">
-          <div class="calculadora-inicial">
-            <div class="campo-calc">
-              <label for="calc-input-papa">P.A.P.A. Actual</label>
-              <input type="number" id="calc-input-papa" min="0" max="5" step="0.01" value="${calcEstado.papaActual}">
-              <small>De 0.00 a 5.00</small>
-            </div>
-            <div class="campo-calc">
-              <label for="calc-input-creditos">Créditos Cursados Acumulados</label>
-              <input type="number" id="calc-input-creditos" min="0" max="250" step="1" value="${calcEstado.creditosAcumulados}">
-              <small>Histórico sin contar este semestre</small>
-            </div>
-          </div>
-
-          <div class="calc-materias-titulo">
-            <h4>Materias de este semestre</h4>
-          </div>
-
-          <div class="calc-materias-lista" id="calc-materias-lista">
-            ${calcEstado.materias.map((m, idx) => `
-              <div class="calc-materia-fila" data-indice="${idx}">
-                <input type="text" class="calc-materia-nombre" value="${esc(m.nombre)}" placeholder="Nombre de asignatura">
-                <input type="number" class="calc-materia-creditos" min="1" max="8" value="${m.creditos}" title="Créditos">
-                <input type="number" class="calc-materia-nota" min="0" max="5" step="0.1" value="${m.nota}" title="Nota esperada">
-                <button type="button" class="calc-btn-eliminar" title="Eliminar fila" aria-label="Eliminar materia">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="calc-acciones-fila">
-            <button type="button" class="calc-btn-secundario" id="calc-btn-agregar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Agregar Asignatura
-            </button>
-            <button type="button" class="calc-btn-secundario" id="calc-btn-reset">
-              Restablecer valores
-            </button>
-          </div>
-        </div>
-
-        <div class="calc-panel-resultado">
-          <span class="calc-resultado__etiqueta">Nuevo P.A.P.A. Proyectado</span>
-          <div class="calc-resultado__numero-wrap">
-            <span class="calc-resultado__numero" id="calc-res-papa">${res.nuevoPAPA.toFixed(2)}</span>
-            <span class="calc-resultado__diff ${diffClase}" id="calc-res-diff">${diffSigno}</span>
-          </div>
-
-          <div class="calc-resultado__detalles">
-            <div class="calc-detalle-item">
-              <span>PAPPI Periodo</span>
-              <strong id="calc-res-pappi">${res.pappi.toFixed(2)}</strong>
-            </div>
-            <div class="calc-detalle-item">
-              <span>Créditos Semestre</span>
-              <strong id="calc-res-creds-sem">${res.credsSemestre}</strong>
-            </div>
-            <div class="calc-detalle-item">
-              <span>Total Créditos</span>
-              <strong id="calc-res-creds-totales">${res.credsTotales}</strong>
-            </div>
-            <div class="calc-detalle-item">
-              <span>Estado Cupo</span>
-              <strong style="color: ${res.nuevoPAPA >= 3.0 ? '#86efac' : '#fca5a5'};">${res.nuevoPAPA >= 3.0 ? 'Activo' : 'Riesgo'}</strong>
-            </div>
-          </div>
-
-          <div class="calc-resultado__diagnostico" id="calc-res-diagnostico">
-            ${diagnostico}
-          </div>
-        </div>
-      </div>
-    </section>
+    <a class="calculadora-enlace" href="herramientas.html#papa">
+      <span class="calculadora-enlace__texto">
+        <strong>Calculadora de P.A.P.A.</strong>
+        <span>Proyecta cómo cambiará tu promedio con las notas de este semestre. Ahora está en la pestaña Herramientas.</span>
+      </span>
+      <span class="calculadora-enlace__ir" aria-hidden="true">Abrir →</span>
+    </a>
   `;
-}
-
-function activarEventosCalculadora() {
-  const inputPapa = $('#calc-input-papa');
-  const inputCreds = $('#calc-input-creditos');
-  const btnAgregar = $('#calc-btn-agregar');
-  const btnReset = $('#calc-btn-reset');
-  const listaMaterias = $('#calc-materias-lista');
-
-  if (!inputPapa || !listaMaterias) return;
-
-  const recalcularYActualizarUI = () => {
-    const res = calcularPAPAProyectado();
-    const papaEl = $('#calc-res-papa');
-    const diffEl = $('#calc-res-diff');
-    const pappiEl = $('#calc-res-pappi');
-    const credsSemEl = $('#calc-res-creds-sem');
-    const credsTotEl = $('#calc-res-creds-totales');
-    const diagEl = $('#calc-res-diagnostico');
-
-    if (papaEl) papaEl.textContent = res.nuevoPAPA.toFixed(2);
-    if (diffEl) {
-      diffEl.textContent = res.diff > 0 ? `+${res.diff.toFixed(2)} ▲` : res.diff < 0 ? `${res.diff.toFixed(2)} ▼` : `0.00 =`;
-      diffEl.className = `calc-resultado__diff ${res.diff > 0 ? 'calc-resultado__diff--sube' : res.diff < 0 ? 'calc-resultado__diff--baja' : 'calc-resultado__diff--igual'}`;
-    }
-    if (pappiEl) pappiEl.textContent = res.pappi.toFixed(2);
-    if (credsSemEl) credsSemEl.textContent = res.credsSemestre;
-    if (credsTotEl) credsTotEl.textContent = res.credsTotales;
-
-    if (diagEl) {
-      if (res.nuevoPAPA >= 4.2) {
-        diagEl.textContent = 'Excelente rendimiento. Un promedio alto te acerca al estímulo por mejores promedios (depende del ranking de tu programa, no de un PAPA fijo).';
-      } else if (res.nuevoPAPA >= 3.8) {
-        diagEl.textContent = 'Muy buen promedio. Mantienes una trayectoria académica sólida y competitiva.';
-      } else if (res.nuevoPAPA >= 3.2) {
-        diagEl.textContent = 'Zona segura de permanencia. Mantén el ritmo en las materias clave.';
-      } else if (res.nuevoPAPA >= 3.0) {
-        diagEl.textContent = 'Alerta académica: Te encuentras cerca del límite de 3.00. Prioriza tus materias con mayor número de créditos.';
-      } else {
-        diagEl.textContent = 'Riesgo de pérdida de cupo: El P.A.P.A. proyectado está por debajo del mínimo de 3.00.';
-      }
-    }
-  };
-
-  inputPapa.addEventListener('input', () => {
-    calcEstado.papaActual = parseFloat(inputPapa.value) || 0;
-    recalcularYActualizarUI();
-  });
-
-  inputCreds.addEventListener('input', () => {
-    calcEstado.creditosAcumulados = parseInt(inputCreds.value, 10) || 0;
-    recalcularYActualizarUI();
-  });
-
-  listaMaterias.addEventListener('input', (e) => {
-    const fila = e.target.closest('.calc-materia-fila');
-    if (!fila) return;
-    const idx = parseInt(fila.dataset.indice, 10);
-    const nombre = fila.querySelector('.calc-materia-nombre').value;
-    const creditos = parseFloat(fila.querySelector('.calc-materia-creditos').value) || 0;
-    const nota = parseFloat(fila.querySelector('.calc-materia-nota').value) || 0;
-
-    calcEstado.materias[idx] = { nombre, creditos, nota };
-    recalcularYActualizarUI();
-  });
-
-  listaMaterias.addEventListener('click', (e) => {
-    const btnEliminar = e.target.closest('.calc-btn-eliminar');
-    if (!btnEliminar) return;
-    const fila = btnEliminar.closest('.calc-materia-fila');
-    const idx = parseInt(fila.dataset.indice, 10);
-    calcEstado.materias.splice(idx, 1);
-    renderizarVista();
-  });
-
-  btnAgregar?.addEventListener('click', () => {
-    calcEstado.materias.push({
-      nombre: `Nueva Asignatura ${calcEstado.materias.length + 1}`,
-      creditos: 3,
-      nota: 4.0
-    });
-    renderizarVista();
-  });
-
-  btnReset?.addEventListener('click', () => {
-    calcEstado = {
-      papaActual: 3.85,
-      creditosAcumulados: 40,
-      materias: [
-        { nombre: 'Programación Orientada a Objetos', creditos: 4, nota: 4.2 },
-        { nombre: 'Estructuras de Datos', creditos: 3, nota: 4.0 },
-        { nombre: 'Cálculo Integral', creditos: 4, nota: 3.5 },
-        { nombre: 'Física de Oscilaciones y Ondas', creditos: 4, nota: 3.8 }
-      ]
-    };
-    renderizarVista();
-  });
 }
 
 /* ---------- 8. Eventos de Preguntas Frecuentes ---------- */

@@ -20,7 +20,7 @@
       - Flujos / Pasos Visuales (1 -> 2 -> 3 -> 4)
       - Reglas y Listas con Check
       - Cajas de Fórmula y Tablas Comparativas
-   5. Calculadora Interactiva de P.A.P.A. (Integrada)
+   5. Aviso de la calculadora de P.A.P.A. (ahora en Herramientas)
    6. Preguntas Frecuentes (FAQ / Acordeón)
    7. Glosario de Términos UNAL
    8. Enlaces Oficiales y Responsividad
@@ -692,271 +692,28 @@
 }
 
 
-/* ---------- 6. Calculadora Interactiva de P.A.P.A. ---------- */
+/* ---------- 6. Aviso: calculadora de P.A.P.A. (ahora en Herramientas) ---------- */
 
-.calculadora-card {
-  background: #fff;
-  border-radius: 24px;
-  border: 2px solid #bcdbfb;
-  box-shadow: 0 12px 36px -12px rgba(10, 44, 82, .18);
-  padding: 32px 36px;
-  animation: aparecer .3s ease forwards;
-}
-
-.calculadora-card__cabecera {
-  margin-bottom: 22px;
-}
-
-.calculadora-card__titulo {
-  font-family: var(--letra-titulo);
-  font-size: clamp(22px, 3.2vw, 30px);
-  color: var(--azul-marino);
-  margin-bottom: 6px;
-}
-
-.calculadora-card__intro {
-  font-size: 15.5px;
-  color: var(--tinta-suave);
-  line-height: 1.5;
-}
-
-.calculadora-grid {
-  display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 30px;
-  align-items: start;
-}
-
-.calculadora-inicial {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding: 16px 18px;
-  background: #f4f8fd;
-  border-radius: 14px;
-  border: 1px solid #d4e5f7;
-}
-
-.campo-calc label {
-  display: block;
-  font-family: var(--letra-universidad);
-  font-size: 12px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--azul-marino);
-  margin-bottom: 6px;
-}
-
-.campo-calc input {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: 9px;
-  border: 1px solid #bcdbfb;
-  background: #fff;
-  font-family: var(--letra-texto);
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--azul-marino);
-  outline: none;
-  transition: border-color .2s, box-shadow .2s;
-}
-
-.campo-calc input:focus {
-  border-color: var(--azul);
-  box-shadow: 0 0 0 3px rgba(37, 128, 218, .15);
-}
-
-.campo-calc small {
-  display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--gris);
-}
-
-.calc-materias-titulo {
+.calculadora-enlace {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.calc-materias-titulo h4 {
-  font-family: var(--letra-universidad);
-  font-size: 13.5px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--azul-marino);
-}
-
-.calc-materias-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.calc-materia-fila {
-  display: grid;
-  grid-template-columns: 1.8fr 85px 95px 34px;
-  gap: 8px;
-  align-items: center;
-  background: #fbfdff;
-  border: 1px solid #e1ecf8;
-  padding: 8px 10px;
-  border-radius: 10px;
-}
-
-.calc-materia-fila input {
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid #d0e1f3;
-  font-size: 14px;
-  outline: none;
-}
-
-.calc-materia-fila input:focus {
-  border-color: var(--azul);
-}
-
-.calc-btn-eliminar {
-  background: #fee2e2;
-  border: none;
-  color: #b91c1c;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: background .2s;
-}
-
-.calc-btn-eliminar:hover {
-  background: #fca5a5;
-}
-
-.calc-btn-eliminar svg {
-  width: 15px;
-  height: 15px;
-}
-
-.calc-acciones-fila {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.calc-btn-secundario {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1.5px solid var(--azul);
-  background: #fff;
-  color: var(--azul);
-  font-family: var(--letra-universidad);
-  font-size: 12px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  transition: all .2s ease;
-}
-
-.calc-btn-secundario:hover {
-  background: #f0f6ff;
-  transform: translateY(-1px);
-}
-
-.calc-btn-secundario svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* Panel de Resultados de la Calculadora */
-.calc-panel-resultado {
-  background: linear-gradient(135deg, var(--azul-marino) 0%, #0d3868 100%);
+  gap: 16px;
+  padding: 18px 22px;
   border-radius: 18px;
-  padding: 24px 22px;
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, .15);
-  box-shadow: 0 12px 30px -8px rgba(10, 44, 82, .5);
-  position: sticky;
-  top: 90px;
+  border: 2px solid #bcdbfb;
+  background: #f4f9ff;
+  color: var(--azul);
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease, transform .16s ease;
 }
-
-.calc-resultado__etiqueta {
-  font-family: var(--letra-universidad);
-  font-size: 11px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: #a9d1ff;
-  display: block;
-  margin-bottom: 4px;
-}
-
-.calc-resultado__numero-wrap {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.calc-resultado__numero {
-  font-family: var(--letra-titulo);
-  font-size: clamp(44px, 5.5vw, 58px);
-  line-height: 1;
-  color: #fff;
-}
-
-.calc-resultado__diff {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-family: var(--letra-universidad);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.calc-resultado__diff--sube { background: #dcfce7; color: #15803d; }
-.calc-resultado__diff--baja { background: #fee2e2; color: #b91c1c; }
-.calc-resultado__diff--igual { background: #e2e8f0; color: #475569; }
-
-.calc-resultado__detalles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 16px 0;
-  padding: 12px 0;
-  border-top: 1px solid rgba(255, 255, 255, .15);
-  border-bottom: 1px solid rgba(255, 255, 255, .15);
-}
-
-.calc-detalle-item span {
-  display: block;
-  font-size: 10.5px;
-  font-family: var(--letra-universidad);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #a9d1ff;
-}
-
-.calc-detalle-item strong {
-  font-size: 17px;
-  font-family: var(--letra-universidad);
-  color: #fff;
-}
-
-.calc-resultado__diagnostico {
-  font-size: 13px;
-  line-height: 1.45;
-  color: #dbeafe;
-  border-radius: 10px;
-  padding: 9px 12px;
-  background: rgba(255, 255, 255, .08);
-}
+.calculadora-enlace__texto { display: grid; gap: 4px; font-size: 15px; line-height: 1.45; color: #3d5a7a; }
+.calculadora-enlace__texto strong { font-size: 17px; color: var(--azul); }
+.calculadora-enlace__ir { flex: none; font-weight: 700; white-space: nowrap; }
+.calculadora-enlace:active { transform: scale(.985); }
+.calculadora-enlace:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .calculadora-enlace:hover { border-color: var(--azul); background: #eaf4ff; } }
+@media (max-width: 560px) { .calculadora-enlace { flex-direction: column; align-items: flex-start; } }
 
 
 /* ---------- 7. Preguntas Frecuentes (FAQ / Acordeón) ---------- */
@@ -1254,29 +1011,12 @@
   text-transform: uppercase;
 }
 
-@media (max-width: 860px) {
-  .calculadora-grid {
-    grid-template-columns: 1fr;
-  }
-  .calc-panel-resultado {
-    position: static;
-  }
-}
-
 @media (max-width: 680px) {
   .info-tarjeta,
-  .calculadora-card,
   .faq-seccion,
   .glosario-seccion {
     padding: 22px 18px;
     border-radius: 18px;
-  }
-  .calculadora-inicial {
-    grid-template-columns: 1fr;
-  }
-  .calc-materia-fila {
-    grid-template-columns: 1fr 65px 75px 32px;
-    gap: 6px;
   }
   .info-tab-btn {
     padding: 8px 14px;
@@ -1303,14 +1043,6 @@
 .info-chip-card a { color: inherit; }
 .info-tabla-wrap { max-width: 100%; overflow-x: auto; }
 @media (max-width: 640px) { .info-tabla th, .info-tabla td { padding: 8px 10px; font-size: 14px; } }
-.calculadora-inicial > *, .calculadora-inputs > *, .campo-calc { min-width: 0; }
-.campo-calc input { max-width: 100%; box-sizing: border-box; }
-@media (max-width: 640px) { .calculadora-inputs { grid-template-columns: 1fr; } }
-.calculadora-grid > * { min-width: 0; }
-@media (max-width: 640px) { .calculadora-grid { grid-template-columns: minmax(0, 1fr); } }
-.calc-materia-fila > * { min-width: 0; }
-.calc-materia-fila input { width: 100%; box-sizing: border-box; }
-@media (max-width: 640px) { .calc-materia-fila { grid-template-columns: minmax(0, 1fr) 60px 64px 32px; } }
 
 /* ---------- Calendario académico ---------- */
 .cal-proximos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
