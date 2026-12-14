@@ -374,6 +374,42 @@ body[data-pagina="herramientas"] {
 .unir__garantias li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.4; color: var(--c-suave); }
 .unir__garantias svg { width: 20px; height: 20px; fill: none; stroke: var(--c-ok); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+
+/* ---------- Ventana del pingüino mientras se unen los PDF ---------- */
+.unir__dialogo {
+  width: min(440px, calc(100vw - 32px)); padding: 0; border-radius: 20px; overflow: hidden; color: var(--c-luz);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(47, 168, 255, .2), transparent 60%), var(--c-fondo);
+  border: 1px solid rgba(47, 168, 255, .55);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(47, 168, 255, .12), 0 0 60px -10px rgba(47, 168, 255, .45);
+}
+.unir__dialogo::backdrop { background: rgba(3, 12, 28, .62); backdrop-filter: blur(4px); }
+.unir__dialogo-cuerpo { display: grid; justify-items: center; gap: 12px; padding: 22px 24px 24px; text-align: center; }
+.unir__escena {
+  width: 100%; max-width: 340px; height: auto; image-rendering: pixelated; border-radius: 12px;
+  background: radial-gradient(60% 70% at 25% 35%, rgba(143, 210, 255, .35), transparent 70%), linear-gradient(180deg, #2b62a3 0%, #1f4d86 77%, transparent 77%);
+  /* Brillo de la pantalla sobre la escena */
+  filter: drop-shadow(0 0 14px rgba(47, 168, 255, .28));
+}
+.unir__dialogo-titulo { margin: 4px 0 0; font-family: var(--letra-titulo); font-weight: 400; font-size: 26px; line-height: 1.1; color: #fff; }
+.unir__dialogo-paso { margin: 0; max-width: 100%; font: 14px/1.5 var(--mono); color: var(--cian); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unir__dialogo-barra { width: 100%; height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+.unir__dialogo-barra div {
+  height: 100%; transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--neon), var(--electric)); box-shadow: 0 0 12px rgba(47, 168, 255, .8);
+  transition: transform 420ms var(--ease-out);
+}
+.unir__dialogo-nota { margin: 0; font-size: 13px; color: var(--c-suave); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .unir__dialogo[open] { animation: unir-dialogo-entra 320ms var(--ease-out) both; }
+  .unir__dialogo[open]::backdrop { animation: unir-fondo-entra 320ms ease both; }
+  .unir__dialogo--saliendo[open] { animation: unir-dialogo-sale 200ms ease-in both; }
+  .unir__dialogo--saliendo[open]::backdrop { animation: unir-fondo-entra 200ms ease reverse both; }
+}
+@keyframes unir-dialogo-entra { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes unir-dialogo-sale { to { opacity: 0; transform: scale(.97); } }
+@keyframes unir-fondo-entra { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .unir__item, .unir__registro p:last-child, .unir__descargar, .unir__zona--encima .unir__zona-icono { animation: none; }
 }

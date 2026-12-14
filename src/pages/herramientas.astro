@@ -152,6 +152,16 @@ import Base from '../layouts/Base.astro';
                   </ul>
                 </div>
               </div>
+              <dialog class="unir__dialogo" id="unir-dialogo" aria-labelledby="unir-dialogo-titulo">
+                <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>pinguino@unal: ~/pdf</span></div>
+                <div class="unir__dialogo-cuerpo">
+                  <svg class="unir__escena" id="unir-escena" aria-hidden="true"></svg>
+                  <h3 class="unir__dialogo-titulo" id="unir-dialogo-titulo">Uniendo tus PDF…</h3>
+                  <p class="unir__dialogo-paso" id="unir-dialogo-paso" role="status"><span class="corone__prompt">$</span> <span id="unir-dialogo-texto">preparando</span><span class="cursor"></span></p>
+                  <div class="unir__dialogo-barra" aria-hidden="true"><div id="unir-dialogo-relleno"></div></div>
+                  <p class="unir__dialogo-nota">Todo pasa en tu dispositivo. No cierres la pestaña.</p>
+                </div>
+              </dialog>
               <p class="corone__aviso">Los PDF con contraseña no se pueden unir: quítasela primero. Al cerrar o recargar la página los archivos se borran de la memoria.</p>
             </div>
           </details>

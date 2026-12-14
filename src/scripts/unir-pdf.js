@@ -13,6 +13,7 @@
    a leer para confirmar que es un PDF válido con el número de páginas esperado.
    ============================================================= */
 import { PDFDocument, PDFName, PDFDict, PDFArray } from 'pdf-lib';
+import { crearEscena } from './pinguino-dev.js';
 
 const MB = 1024 * 1024;
 // Solo los mensajes de esta clase se muestran tal cual; cualquier otro error sale como uno genérico
@@ -32,6 +33,11 @@ const botonTexto = $('#unir-boton-texto');
 const progreso = $('#unir-progreso');
 const descargar = $('#unir-descargar');
 const nombre = $('#unir-nombre');
+const dialogo = $('#unir-dialogo');
+const dialogoTexto = $('#unir-dialogo-texto');
+const dialogoRelleno = $('#unir-dialogo-relleno');
+const escena = crearEscena($('#unir-escena'));
+const MINIMO_MS = 2200;   // aunque los archivos sean pequeños, el pingüino alcanza a trabajar un rato
 
 /** @type {{id:number, nombre:string, bytes:Uint8Array, paginas:number, tamano:number}[]} */
 let archivos = [];
@@ -199,6 +205,28 @@ function sanear(pagina, salida) {
   nodo.set(PDFName.of('Annots'), salida.context.obj(quedan));
 }
 
+/* ---------- Ventana del pingüino ---------- */
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+function avance(texto, pct) {
+  dialogoTexto.textContent = texto;
+  dialogoRelleno.style.transform = `scaleX(${pct / 100})`;
+  progreso.value = pct;
+}
+function abrirDialogo() {
+  avance('preparando', 2);
+  escena.iniciar();
+  dialogo.showModal();
+}
+async function cerrarDialogo() {
+  dialogo.classList.add('unir__dialogo--saliendo');
+  await esperar(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+  dialogo.close();
+  dialogo.classList.remove('unir__dialogo--saliendo');
+  escena.detener();
+}
+// Mientras trabaja no se puede cerrar con Esc: el resultado quedaría a medias
+dialogo.addEventListener('cancel', (e) => { if (ocupado) e.preventDefault(); });
+
 /* ---------- Unir ---------- */
 function limpiarSalida() {
   if (urlSalida) URL.revokeObjectURL(urlSalida);
@@ -215,40 +243,53 @@ boton.addEventListener('click', async () => {
   progreso.hidden = false;
   progreso.value = 0;
   linea(`$ unir ${archivos.length} archivos`, 'dim');
+  const inicio = performance.now();
+  abrirDialogo();
+  await esperar(350);
+  let listo = false;
   try {
     const salida = await PDFDocument.create();
     let esperadas = 0;
     for (const [i, a] of archivos.entries()) {
+      avance(`cat ${a.nombre.length > 28 ? a.nombre.slice(0, 27) + '…' : a.nombre}  (${i + 1}/${archivos.length})`, 5 + Math.round((i / archivos.length) * 70));
       const origen = await PDFDocument.load(a.bytes, { updateMetadata: false, throwOnInvalidObject: false });
       const paginas = await salida.copyPages(origen, origen.getPageIndices());
       paginas.forEach((p) => { sanear(p, salida); salida.addPage(p); });
       esperadas += paginas.length;
-      progreso.value = Math.round(((i + 1) / archivos.length) * 90);
       await new Promise(requestAnimationFrame);        // deja respirar la interfaz entre archivos
+      await esperar(Math.max(0, MINIMO_MS * 0.55 / archivos.length - 60));
     }
     const titulo = limpiarNombre(nombre.value);
     salida.setTitle(titulo);
     salida.setProducer('Sistemas UNAL · Unir PDF');
     salida.setCreator('sistemasunal.vercel.app/herramientas');
+    avance('limpiando scripts y adjuntos', 80);
+    await esperar(250);
     const bytes = await salida.save({ useObjectStreams: true });
+    avance('verificando el resultado', 90);
 
     // Verificación final: lo que se descarga es un PDF que se puede leer y tiene las páginas esperadas
     const firma = String.fromCharCode(...bytes.subarray(0, 5));
     const control = await PDFDocument.load(bytes, { updateMetadata: false });
     if (firma !== '%PDF-' || control.getPageCount() !== esperadas) throw new Error('el resultado no pasó la verificación');
 
+    const falta = MINIMO_MS - (performance.now() - inicio);
+    if (falta > 0) await esperar(falta);
+    avance(`listo ✓ ${esperadas} páginas`, 100);
+    await esperar(550);
+    listo = true;
     urlSalida = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     descargar.href = urlSalida;
     descargar.download = `${titulo}.pdf`;
     $('#unir-descargar-nombre').textContent = `${titulo}.pdf`;
     descargar.hidden = false;
-    progreso.value = 100;
     linea(`✓ listo: ${titulo}.pdf · ${esperadas} pág. · ${peso(bytes.length)}`, 'ok');
-    descargar.focus();
   } catch (e) {
     linea('✗ no se pudo unir los archivos. Revisa que sigan siendo PDF válidos e inténtalo de nuevo.', 'mal');
   } finally {
     ocupado = false;
+    if (dialogo.open) await cerrarDialogo();
+    if (listo) descargar.focus();
     setTimeout(() => { progreso.hidden = true; }, 600);
     pintarBoton();
   }
