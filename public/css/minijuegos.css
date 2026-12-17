@@ -540,3 +540,172 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
 /* El título del letrero muestra el nombre del juego */
 .console__title { min-width: 0; }
 .console__nombre-juego { margin: 0; }
+
+/* =========================================================
+   RANKING · vistas que se alternan en las pantallas de inicio y fin
+   ========================================================= */
+.overlay__vista { display: contents; }
+.overlay[data-vista="juego"] .overlay__vista--ranking,
+.overlay[data-vista="ranking"] .overlay__vista--juego,
+.overlay[data-vista="ranking"] .overlay__help { display: none; }
+.overlay[data-vista="ranking"] { background: rgba(6, 10, 22, .94); }
+.overlay__vista--ranking {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(4px, 1.4cqw, 10px);
+  width: min(86%, 460px);
+}
+.overlay[data-vista="ranking"] .overlay__vista--ranking { animation: rank-entra .32s steps(4) both; }
+.overlay[data-vista="juego"] .overlay__vista--juego > * { animation: rank-entra .32s steps(4) both; }
+@keyframes rank-entra { from { opacity: 0; clip-path: inset(0 0 100% 0); } }
+
+.rank__titulo {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: .8em;
+  margin: 0 0 clamp(2px, .8cqw, 6px);
+  font-size: clamp(13px, 4.6cqw, 28px);
+  color: #ffd23f;
+  text-shadow: .45cqw .45cqw 0 #b5370f, 0 0 2cqw rgba(255, 210, 63, .4);
+}
+.rank__juego { font-size: .5em; color: #7ee081; text-shadow: 0 0 1.4cqw rgba(126, 224, 129, .5); }
+.rank { display: grid; gap: clamp(3px, 1cqw, 7px); margin: 0; padding: 0; list-style: none; }
+.rank__fila, .rank__tu {
+  --tono: #c9d2dc;
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9em;
+  margin: 0;
+  padding: .55em .8em .5em;
+  font-size: clamp(7px, 2.05cqw, 13px);
+  line-height: 1;
+  color: var(--tono);
+  background: rgba(255, 255, 255, .04);
+  box-shadow: inset 2px 0 0 var(--tono);
+}
+.rank__fila--1 { --tono: #ffd23f; background: rgba(255, 210, 63, .1); }
+.rank__fila--2 { --tono: #dfe7f5; }
+.rank__fila--3 { --tono: #ef9a5a; }
+.rank__fila--vacia { --tono: #3b4867; color: #4f5b78; }
+.rank__fila--mia { background: rgba(126, 224, 129, .14); box-shadow: inset 2px 0 0 var(--tono), inset 0 0 0 1px rgba(126, 224, 129, .55); }
+.rank__puesto { text-align: right; }
+.rank__nombre { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: #fff; }
+.rank__fila--vacia .rank__nombre { color: inherit; }
+.rank__pts { font-variant-numeric: tabular-nums; }
+/* Tu fila, separada por una línea punteada */
+.rank__tu {
+  --tono: #7ee081;
+  margin-top: clamp(3px, 1cqw, 7px);
+  border-top: 2px dashed #2a3a5c;
+  padding-top: .9em;
+  background: none;
+  box-shadow: none;
+  color: var(--tono);
+}
+.rank__tu .rank__nombre { color: var(--tono); }
+.rank__tu--invitado { --tono: #7d8bb0; }
+.rank__nota {
+  min-height: 1.2em;
+  margin: 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(11px, 2.4cqw, 15px);
+  line-height: 1.2;
+  text-transform: none;
+  color: #ffd23f;
+}
+.rank__nota:empty { display: none; }
+
+/* ◀ ● ● ▶: cuál de las dos vistas se ve */
+.overlay__pager {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.4cqw, 9px);
+  margin: 0;
+  font-size: clamp(6px, 1.5cqw, 9px);
+  color: #4f5b78;
+}
+.overlay__pager b { font-weight: 400; }
+.overlay__pager i { width: clamp(5px, 1.2cqw, 8px); aspect-ratio: 1; background: #2a3a5c; }
+.overlay[data-vista="juego"] .overlay__pager i:first-of-type,
+.overlay[data-vista="ranking"] .overlay__pager i:last-of-type { background: #ffd23f; box-shadow: 0 0 6px rgba(255, 210, 63, .7); }
+
+/* Bajo la consola: estado de la sesión y del ranking */
+.minijuegos__cuenta { max-width: 640px; margin: 22px auto 0; }
+.minijuegos__cuenta p {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #1f3a63;
+  background: rgba(10, 23, 48, .7);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #b9cde4;
+}
+.minijuegos__cuenta b { color: #ffd23f; }
+.minijuegos__cuenta a { color: #8fd2ff; text-underline-offset: 3px; }
+.minijuegos__cuenta + .minijuegos__nota { margin-top: 12px; }
+
+/* =========================================================
+   CONSOLA · retoques: rótulo con LED, brillo del vidrio y fósforo
+   ========================================================= */
+.console__rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 2px 10px;
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #5d6886;
+}
+.console__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a1414;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .6);
+  transition: background .2s, box-shadow .2s;
+}
+/* Encendida: roja como las consolas de antes; jugando, verde; en pausa, parpadea */
+.console[data-state] .console__led { background: #ff4d4d; box-shadow: 0 0 6px 1px rgba(255, 77, 77, .7), inset 0 -1px 1px rgba(0, 0, 0, .3); }
+.console[data-state="playing"] .console__led { background: #6dff7a; box-shadow: 0 0 8px 2px rgba(109, 255, 122, .6); }
+.console[data-state="paused"] .console__led { animation: blink 1s steps(1) infinite; }
+.console__rotulo-linea { flex: 1; height: 2px; background: linear-gradient(90deg, #2c3550, #2c3550 60%, transparent); border-radius: 2px; }
+.console__rotulo-linea:last-child { background: linear-gradient(90deg, transparent, #2c3550 40%); }
+.console__rotulo-marca { color: #8c97b8; font-style: italic; }
+.console__rotulo-marca b { margin-left: .3em; color: #e5484d; font-style: normal; }
+
+/* Reflejo diagonal en el vidrio y halo de fósforo verde */
+.console__screen { box-shadow: 0 0 0 2px #04060c, 0 0 32px rgba(126, 224, 129, .1), inset 0 0 40px rgba(0, 0, 0, .55); }
+.console__screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .03) 22%, transparent 23%, transparent 70%, rgba(255, 255, 255, .025) 100%);
+}
+.console__bezel { position: relative; }
+/* Botones con más volumen: brillo arriba y el borde de plástico */
+.console__button { background-image: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .35), transparent 45%); }
+.console__speaker span { box-shadow: inset 0 2px 2px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay[data-vista] .overlay__vista--ranking,
+  .overlay[data-vista="juego"] .overlay__vista--juego > * { animation: none; }
+}
+@media (max-width: 420px) {
+  .console__rotulo { font-size: 9px; letter-spacing: .14em; gap: 6px; }
+  /* En pantallas angostas la rejilla del parlante chocaba con el botón B */
+  .console__controls { gap: 10px; }
+  .console__speaker { gap: 5px; }
+  .console__speaker span { width: 4px; height: 34px; }
+  .console__speaker span:nth-child(n + 4) { display: none; }
+}

@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"minijuegos"}
-  descripcion={"Snake y Tetris en una consola retro para descansar entre parciales. Juego libre, sin registro ni puntajes."}
+  descripcion={"Snake y Tetris en una consola retro para descansar entre parciales, con ranking: top 5 de cada juego y tu puesto."}
   css={["css/base.css", "css/sistemas.css", "css/minijuegos.css", "css/sofia.css"]}
-  scripts={["js/comun.js", {"src": "js/minijuegos/consola.js", "type": "module"}, "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", {"src": "js/minijuegos/consola.js", "type": "module"}, "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   fuentes={"&family=Press+Start+2P"}
 >
 <!-- PORTADA -->
@@ -21,7 +21,7 @@ import Base from '../layouts/Base.astro';
         <span class="portada__antetitulo">Nuestros</span>
         <span class="letras-varsity" data-texto="Minijuegos">Minijuegos</span>
       </h1>
-      <p class="portada__texto">Snake y Tetris en una consola retro. Juego libre: sin registro y sin puntajes guardados.</p>
+      <p class="portada__texto">Snake y Tetris en una consola retro. Juega libre y, si inicias sesión, entra al top 5.</p>
       <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/minijuegos</span> <span class="portada__prompt-signo">$</span> ./jugar<span class="cursor"></span></p>
     </div>
   </section>
@@ -39,6 +39,12 @@ import Base from '../layouts/Base.astro';
 
           <!-- Marco negro alrededor de la pantalla -->
           <div class="console__bezel">
+            <div class="console__rotulo" aria-hidden="true">
+              <span class="console__led"></span><span>Power</span>
+              <span class="console__rotulo-linea"></span>
+              <span class="console__rotulo-marca">Sistemas · UNAL <b>8-bit</b></span>
+              <span class="console__rotulo-linea"></span>
+            </div>
             <div class="console__screen" id="console-screen" tabindex="0"
               aria-label="Pantalla del juego. Espacio para empezar, P para pausar.">
               <div class="console__hud" aria-hidden="true">
@@ -49,13 +55,17 @@ import Base from '../layouts/Base.astro';
               <div class="console__board">
                 <canvas class="console__canvas" id="console-canvas" width="160" height="120" role="img" aria-label="Pantalla del juego"></canvas>
 
-                <div class="overlay overlay--start">
-                  <p class="overlay__title">¡A jugar!</p>
-                  <p class="overlay__text" id="start-text"></p>
-                  <div class="overlay__items" id="start-items"></div>
-                  <p class="overlay__status overlay__status--notice" id="start-notice" role="alert" hidden></p>
+                <div class="overlay overlay--start" data-vista="juego">
+                  <div class="overlay__vista overlay__vista--juego">
+                    <p class="overlay__title">¡A jugar!</p>
+                    <p class="overlay__text" id="start-text"></p>
+                    <div class="overlay__items" id="start-items"></div>
+                    <p class="overlay__status overlay__status--notice" id="start-notice" role="alert" hidden></p>
+                  </div>
+                  <div class="overlay__vista overlay__vista--ranking" data-ranking></div>
                   <p class="overlay__blink"><span class="keyboard-only">Clic o Espacio</span><span class="touch-only">Presiona A</span></p>
                   <p class="overlay__help"><span class="keyboard-only" id="keyboard-help"></span><span class="touch-only" id="touch-help"></span></p>
+                  <p class="overlay__pager" aria-hidden="true"><b>◀</b><i></i><i></i><b>▶</b></p>
                 </div>
 
                 <div class="overlay overlay--loading" role="status">
@@ -69,12 +79,16 @@ import Base from '../layouts/Base.astro';
                   <p class="overlay__blink"><span class="keyboard-only">Espacio para seguir</span><span class="touch-only">A para seguir</span></p>
                 </div>
 
-                <div class="overlay overlay--over">
-                  <p class="overlay__title overlay__title--over" id="end-title">Fin del juego</p>
-                  <p class="overlay__score"><span>Puntaje</span> <strong id="end-score">0000</strong></p>
-                  <p class="overlay__detail" id="end-detail" hidden></p>
-                  <p class="overlay__status" id="end-status" role="status" aria-live="polite"></p>
+                <div class="overlay overlay--over" data-vista="juego">
+                  <div class="overlay__vista overlay__vista--juego">
+                    <p class="overlay__title overlay__title--over" id="end-title">Fin del juego</p>
+                    <p class="overlay__score"><span>Puntaje</span> <strong id="end-score">0000</strong></p>
+                    <p class="overlay__detail" id="end-detail" hidden></p>
+                    <p class="overlay__status" id="end-status" role="status" aria-live="polite"></p>
+                  </div>
+                  <div class="overlay__vista overlay__vista--ranking" data-ranking></div>
                   <p class="overlay__blink"><span class="keyboard-only">Espacio para otra</span><span class="touch-only">A para otra</span></p>
+                  <p class="overlay__pager" aria-hidden="true"><b>◀</b><i></i><i></i><b>▶</b></p>
                 </div>
               </div>
             </div>
@@ -114,7 +128,8 @@ import Base from '../layouts/Base.astro';
           </div>
 
         </div>
-        <p class="minijuegos__nota"><b>Juego libre.</b> No se guarda ningún puntaje. Teclado: flechas, Espacio y P para pausar.</p>
+        <div class="minijuegos__cuenta" id="minijuegos-cuenta" aria-live="polite"></div>
+        <p class="minijuegos__nota">Teclado: flechas, Espacio y P para pausar. En las pantallas de inicio y fin, ◀ ▶ cambia entre el juego y el ranking.</p>
       </div>
     </section>
   </main>

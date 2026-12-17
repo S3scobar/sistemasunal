@@ -2,19 +2,21 @@
    MINIJUEGOS · consola retro con Snake y Tetris
    La consola no sabe de qué trata el juego: pone la pantalla, los controles (teclado, cruceta, botones y
    deslizar el dedo) y el sonido. Cada juego trae su cartucho (snake.js, defrag.js).
-   Juego libre: no se guardan puntajes ni récords, ni en el navegador ni en el servidor.
+   Ranking: ranking.js guarda tu mejor puntaje en el dispositivo y lo sube al top 5 (ver sus reglas).
+   En las pantallas de inicio y fin se alternan dos vistas: el juego (o tu resultado) y el TOP 5.
    ============================================================= */
 
 import { SNAKE_CARTRIDGE } from './snake.js';
 import { DEFRAG_CARTRIDGE } from './defrag.js';
+import * as ranking from './ranking.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // Los juegos, en orden. "nombre" es lo que se ve en la pestaña y en el letrero.
 const JUEGOS = [
-  { ...SNAKE_CARTRIDGE, nombre: 'Snake', numero: 1 },
-  { ...DEFRAG_CARTRIDGE, nombre: 'Tetris', numero: 2 },
+  { ...SNAKE_CARTRIDGE, nombre: 'Snake', numero: 1, clave: 'snake' },
+  { ...DEFRAG_CARTRIDGE, nombre: 'Tetris', numero: 2, clave: 'tetris' },
 ];
 
 const consola = $('#console');
@@ -100,7 +102,7 @@ function crearRun(juego) {
 }
 
 function pintarEstado() { consola.dataset.state = run.state; }
-function avisar(m) { const n = $('#start-notice'); n.textContent = m; n.hidden = !m; }
+function avisar(m) { const n = $('#start-notice'); n.textContent = m; n.hidden = !m; if (m) ponerVista('juego'); }
 
 let terminoEn = 0;
 const retardoFin = () => cartucho.endDelay ?? 900;
@@ -138,10 +140,115 @@ function terminar(puntos, detalle = '', gano = true) {
   $('#end-score').textContent = pad(puntos);
   $('#end-detail').textContent = detalle;
   $('#end-detail').hidden = !detalle;
-  $('#end-status').textContent = puntos <= 0
-    ? (perdio?.status || cartucho.end?.noPoints || 'Sin puntos esta vez. ¡Otra!')
-    : 'Juego libre: no se guarda el puntaje.';
+  ponerVista('juego');
+  const estado = $('#end-status');
+  estado.classList.remove('overlay__status--record');
+  if (puntos <= 0) {
+    estado.textContent = perdio?.status || cartucho.end?.noPoints || 'Sin puntos esta vez. ¡Otra!';
+    return;
+  }
+  estado.textContent = 'Guardando…';
+  const juego = cartucho;
+  const partida = terminoEn;
+  ranking.registrar(juego.clave, puntos).then((r) => {
+    if (cartucho !== juego || terminoEn !== partida) return;   // ya cambiaste de juego o empezaste otra
+    estado.textContent = mensajeFinal(r);
+    if (r.tipo === 'top') { estado.classList.add('overlay__status--record'); sonido.play('record'); }
+  });
 }
+
+const horas = (ms) => (ms < 60 * 60 * 1000 ? 'menos de 1 h' : `${Math.ceil(ms / 3600000)} h`);
+function mensajeFinal(r) {
+  switch (r.tipo) {
+    case 'top': return `¡Entraste al top 5! Puesto #${r.puesto}`;
+    case 'subido': return `Récord personal guardado${r.puesto ? ` · puesto #${r.puesto}` : ''}`;
+    case 'pendiente': return `¡Nuevo récord! Sube al ranking en ${horas(r.falta)}`;
+    case 'local-sin-sesion': return 'Récord guardado en este dispositivo. Inicia sesión para entrar al ranking.';
+    case 'sin-verificar': return 'Récord guardado aquí. Verifica tu cuenta en Mi avance para entrar al ranking.';
+    default: return `Tu mejor: ${pad(r.mejor)}`;
+  }
+}
+
+/* ---------- Ranking en pantalla ---------- */
+// La fuente de píxeles dibuja diminutas las letras con tilde: en pantalla los nombres van sin tildes
+const sinTildes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '');
+function el(tag, clase, texto) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto != null) e.textContent = texto;   // nunca innerHTML: los nombres vienen de la base
+  return e;
+}
+
+function pintarRanking() {
+  if (!cartucho) return;
+  const v = ranking.vista(cartucho.clave);
+  $$('[data-ranking]').forEach((caja) => {
+    const titulo = el('p', 'rank__titulo');
+    titulo.append(el('span', null, 'Top 5'), el('span', 'rank__juego', cartucho.nombre));
+    const lista = el('ol', 'rank');
+    lista.setAttribute('aria-label', `Top 5 de ${cartucho.nombre}`);
+    for (let i = 0; i < 5; i++) {
+      const f = v.top[i];
+      const li = el('li', `rank__fila rank__fila--${i + 1}${f?.es_mio ? ' rank__fila--mia' : ''}${f ? '' : ' rank__fila--vacia'}`);
+      li.append(el('span', 'rank__puesto', String(i + 1)), el('span', 'rank__nombre', f ? sinTildes(f.alias) : '---'), el('span', 'rank__pts', f ? pad(f.puntaje) : '----'));
+      lista.append(li);
+    }
+    const tu = el('p', `rank__tu${v.sesion ? '' : ' rank__tu--invitado'}`);
+    tu.append(
+      el('span', 'rank__puesto', v.tu.puesto ? `#${v.tu.puesto}` : '--'),
+      el('span', 'rank__nombre', 'Tu'),   // sin tilde: la fuente de píxeles dibuja la Ú diminuta
+      el('span', 'rank__pts', pad(v.tu.puntaje)),
+    );
+    tu.setAttribute('aria-label', `Tú: ${v.tu.puntaje} puntos${v.tu.puesto ? `, puesto ${v.tu.puesto}` : ''}`);
+    const nota = el('p', 'rank__nota', !v.sesion
+      ? 'Inicia sesión para guardar tu puntaje'
+      : v.sinVerificar ? 'Verifica tu cuenta en Mi avance'
+      : v.tu.pendiente ? `Tu récord sube en ${horas(v.faltaSubir)}`
+      : !v.cargado ? 'Cargando ranking…' : '');
+    caja.replaceChildren(titulo, lista, tu, nota);
+  });
+  pintarCuenta(v);
+}
+
+function pintarCuenta(v) {
+  const caja = $('#minijuegos-cuenta');
+  if (!caja) return;
+  const p = el('p');
+  if (!v.sesion) {
+    const a = el('a', null, 'inicia sesión en Mi avance');
+    a.href = 'avance.html';
+    p.append(el('b', null, 'Sin sesión. '), 'Tus récords se guardan solo en este dispositivo; para entrar al ranking, ', a, '.');
+  } else if (v.sinVerificar) {
+    const a = el('a', null, 'Mi avance');
+    a.href = 'avance.html';
+    p.append(el('b', null, 'Cuenta sin verificar. '), 'Para aparecer en el ranking, termina el registro en ', a, '.');
+  } else {
+    p.append(el('b', null, 'Sesión iniciada. '), v.tu.pendiente
+      ? `Tu récord en ${cartucho.nombre} (${v.tu.puntaje}) sube al ranking en ${horas(v.faltaSubir)}, o al instante si entra al top 5.`
+      : 'Tus récords suben al instante si entran al top 5; si no, se guardan aquí y se suben cada 7 horas.');
+  }
+  caja.replaceChildren(p);
+}
+
+/* Las dos vistas se alternan solas cada 6 s (salvo con «reducir movimiento»); ◀ ▶ las cambia a mano */
+const quietas = matchMedia('(prefers-reduced-motion: reduce)');
+let rotador = null;
+function ponerVista(v) {
+  $$('.overlay--start, .overlay--over').forEach((o) => { o.dataset.vista = v; });
+  reiniciarRotacion();
+}
+function cambiarVista() {
+  const actual = $('.overlay--start').dataset.vista;
+  ponerVista(actual === 'juego' ? 'ranking' : 'juego');
+}
+function reiniciarRotacion() {
+  clearInterval(rotador);
+  if (quietas.matches) return;
+  rotador = setInterval(() => {
+    if (run && (run.state === 'ready' || run.state === 'over') && !document.hidden) cambiarVista();
+  }, 6000);
+}
+const puedeCambiarVista = () => run && (run.state === 'ready' || (run.state === 'over' && performance.now() - terminoEn >= retardoFin()));
 
 /* ---------- Cambiar de juego ---------- */
 const finales = new Map();
@@ -175,6 +282,8 @@ function elegirJuego(juego) {
   pintarEstado();
   pintarPestanas();
   run.resize();
+  pintarRanking();
+  ranking.mostrarJuego(juego.clave);
 }
 
 function vestirConsola() {
@@ -222,6 +331,7 @@ function alTeclaAbajo(e) {
     botonPrincipal();
   } else if (enfocada && code.startsWith('Arrow')) {
     e.preventDefault();
+    if ((code === 'ArrowLeft' || code === 'ArrowRight') && puedeCambiarVista()) cambiarVista();
   }
 }
 document.addEventListener('keydown', alTeclaAbajo);
@@ -254,7 +364,11 @@ function direcciones(e) {
 
 function pulsarCruceta(sig) {
   for (const d of crucetaPulsada) if (!sig.has(d)) run.press(d, false);
-  for (const d of sig) if (!crucetaPulsada.has(d)) run.press(d, true);
+  for (const d of sig) {
+    if (crucetaPulsada.has(d)) continue;
+    if (run.state !== 'playing' && (d === 'left' || d === 'right') && puedeCambiarVista()) cambiarVista();
+    run.press(d, true);
+  }
   crucetaPulsada = sig;
   $$('.dpad__button').forEach((b) => b.classList.toggle('dpad__button--pressed', sig.has(b.dataset.direction)));
 }
@@ -273,6 +387,7 @@ cruceta.addEventListener('pointercancel', soltarCruceta);
 cruceta.addEventListener('lostpointercapture', soltarCruceta);
 $$('.dpad__button').forEach((b) => b.addEventListener('click', (e) => {
   if (e.detail !== 0) return;   // detail 0 = clic hecho con el teclado
+  if (run.state !== 'playing' && ['left', 'right'].includes(b.dataset.direction) && puedeCambiarVista()) cambiarVista();
   run.press(b.dataset.direction, true);
   run.press(b.dataset.direction, false);
 }));
@@ -349,4 +464,8 @@ if (typeof ResizeObserver === 'undefined') window.addEventListener('resize', () 
 // Snake y Tetris escriben con la fuente de píxeles: se redibujan cuando termina de cargar
 document.fonts?.load("10px 'Press Start 2P'").then(() => run.draw()).catch(() => {});
 
+ranking.alCambiar(() => pintarRanking());
+quietas.addEventListener?.('change', reiniciarRotacion);
 elegirJuego(JUEGOS[0]);
+reiniciarRotacion();
+ranking.iniciar(cartucho.clave);
