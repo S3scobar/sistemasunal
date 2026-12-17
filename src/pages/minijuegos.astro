@@ -55,7 +55,7 @@ import Base from '../layouts/Base.astro';
               <div class="console__board">
                 <canvas class="console__canvas" id="console-canvas" width="160" height="120" role="img" aria-label="Pantalla del juego"></canvas>
 
-                <div class="overlay overlay--start" data-vista="juego">
+                <div class="overlay overlay--start">
                   <div class="overlay__vista overlay__vista--juego">
                     <p class="overlay__title">¡A jugar!</p>
                     <p class="overlay__text" id="start-text"></p>
@@ -65,7 +65,6 @@ import Base from '../layouts/Base.astro';
                   <div class="overlay__vista overlay__vista--ranking" data-ranking></div>
                   <p class="overlay__blink"><span class="keyboard-only">Clic o Espacio</span><span class="touch-only">Presiona A</span></p>
                   <p class="overlay__help"><span class="keyboard-only" id="keyboard-help"></span><span class="touch-only" id="touch-help"></span></p>
-                  <p class="overlay__pager" aria-hidden="true"><b>◀</b><i></i><i></i><b>▶</b></p>
                 </div>
 
                 <div class="overlay overlay--loading" role="status">
@@ -79,7 +78,7 @@ import Base from '../layouts/Base.astro';
                   <p class="overlay__blink"><span class="keyboard-only">Espacio para seguir</span><span class="touch-only">A para seguir</span></p>
                 </div>
 
-                <div class="overlay overlay--over" data-vista="juego">
+                <div class="overlay overlay--over">
                   <div class="overlay__vista overlay__vista--juego">
                     <p class="overlay__title overlay__title--over" id="end-title">Fin del juego</p>
                     <p class="overlay__score"><span>Puntaje</span> <strong id="end-score">0000</strong></p>
@@ -88,7 +87,6 @@ import Base from '../layouts/Base.astro';
                   </div>
                   <div class="overlay__vista overlay__vista--ranking" data-ranking></div>
                   <p class="overlay__blink"><span class="keyboard-only">Espacio para otra</span><span class="touch-only">A para otra</span></p>
-                  <p class="overlay__pager" aria-hidden="true"><b>◀</b><i></i><i></i><b>▶</b></p>
                 </div>
               </div>
             </div>
@@ -129,7 +127,7 @@ import Base from '../layouts/Base.astro';
 
         </div>
         <div class="minijuegos__cuenta" id="minijuegos-cuenta" aria-live="polite"></div>
-        <p class="minijuegos__nota">Teclado: flechas, Espacio y P para pausar. En las pantallas de inicio y fin, ◀ ▶ cambia entre el juego y el ranking.</p>
+        <p class="minijuegos__nota">Teclado: flechas, Espacio y P para pausar.</p>
       </div>
     </section>
   </main>

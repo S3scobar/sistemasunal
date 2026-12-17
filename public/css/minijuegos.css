@@ -542,23 +542,36 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
 .console__nombre-juego { margin: 0; }
 
 /* =========================================================
-   RANKING · vistas que se alternan en las pantallas de inicio y fin
+   RANKING · las pantallas de inicio y fin muestran el juego (o tu resultado) y el TOP 5 a la vez
    ========================================================= */
+.overlay--start, .overlay--over { justify-content: center; gap: clamp(4px, 1.5cqw, 12px); padding: 3cqw 4cqw; background: rgba(6, 10, 22, .92); }
 .overlay__vista { display: contents; }
-.overlay[data-vista="juego"] .overlay__vista--ranking,
-.overlay[data-vista="ranking"] .overlay__vista--juego,
-.overlay[data-vista="ranking"] .overlay__help { display: none; }
-.overlay[data-vista="ranking"] { background: rgba(6, 10, 22, .94); }
 .overlay__vista--ranking {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(4px, 1.4cqw, 10px);
-  width: min(86%, 460px);
+  gap: clamp(2px, .9cqw, 7px);
+  width: min(86%, 440px);
+  margin: clamp(2px, .8cqw, 6px) 0;
 }
-.overlay[data-vista="ranking"] .overlay__vista--ranking { animation: rank-entra .32s steps(4) both; }
-.overlay[data-vista="juego"] .overlay__vista--juego > * { animation: rank-entra .32s steps(4) both; }
-@keyframes rank-entra { from { opacity: 0; clip-path: inset(0 0 100% 0); } }
+/* Más compacto que antes para que todo quepa: títulos más pequeños, sin el ejemplo de puntos ni la ayuda */
+.overlay--start .overlay__title { font-size: clamp(14px, 5.2cqw, 34px); }
+.overlay--start .overlay__text { font-size: clamp(7px, 1.9cqw, 12px); }
+.overlay--start .overlay__items { display: none; }
+.overlay--over .overlay__title--over { font-size: clamp(12px, 4.2cqw, 28px); }
+.overlay--over .overlay__score { display: flex; align-items: baseline; gap: .8em; }
+.overlay--over .overlay__score strong { display: inline; margin: 0; font-size: clamp(12px, 3.6cqw, 24px); }
+.overlay--over .overlay__status { font-size: clamp(11px, 2.4cqw, 16px); min-height: 0; }
+.overlay__blink { font-size: clamp(8px, 2.1cqw, 13px); }
+.overlay--start > *, .overlay--over > *, .overlay__vista > *, .overlay__vista--ranking > * { flex-shrink: 0; }
+@container (max-width: 520px) {
+  .overlay__help, .overlay--over .overlay__detail { display: none; }
+  /* Al final, en pantallas pequeñas: el título del ranking sobra (ya se ve el TOP 5) y todo va más junto */
+  .overlay--over { gap: 1.2cqw; }
+  .overlay--over .rank__titulo { display: none; }
+  .overlay--over .overlay__status { font-size: 11px; line-height: 1.25; }
+  .overlay--over .rank__fila, .overlay--over .rank__tu { padding-top: .42em; padding-bottom: .38em; }
+}
 
 .rank__titulo {
   display: flex;
@@ -566,7 +579,7 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
   align-items: baseline;
   gap: .8em;
   margin: 0 0 clamp(2px, .8cqw, 6px);
-  font-size: clamp(13px, 4.6cqw, 28px);
+  font-size: clamp(10px, 3cqw, 20px);
   color: #ffd23f;
   text-shadow: .45cqw .45cqw 0 #b5370f, 0 0 2cqw rgba(255, 210, 63, .4);
 }
@@ -579,8 +592,8 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
   align-items: center;
   gap: .9em;
   margin: 0;
-  padding: .55em .8em .5em;
-  font-size: clamp(7px, 2.05cqw, 13px);
+  padding: .5em .8em .45em;
+  font-size: clamp(7px, 1.95cqw, 12px);
   line-height: 1;
   color: var(--tono);
   background: rgba(255, 255, 255, .04);
@@ -617,20 +630,6 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
   color: #ffd23f;
 }
 .rank__nota:empty { display: none; }
-
-/* ◀ ● ● ▶: cuál de las dos vistas se ve */
-.overlay__pager {
-  display: flex;
-  align-items: center;
-  gap: clamp(5px, 1.4cqw, 9px);
-  margin: 0;
-  font-size: clamp(6px, 1.5cqw, 9px);
-  color: #4f5b78;
-}
-.overlay__pager b { font-weight: 400; }
-.overlay__pager i { width: clamp(5px, 1.2cqw, 8px); aspect-ratio: 1; background: #2a3a5c; }
-.overlay[data-vista="juego"] .overlay__pager i:first-of-type,
-.overlay[data-vista="ranking"] .overlay__pager i:last-of-type { background: #ffd23f; box-shadow: 0 0 6px rgba(255, 210, 63, .7); }
 
 /* Bajo la consola: estado de la sesión y del ranking */
 .minijuegos__cuenta { max-width: 640px; margin: 22px auto 0; }
@@ -697,10 +696,6 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
 .console__button { background-image: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .35), transparent 45%); }
 .console__speaker span { box-shadow: inset 0 2px 2px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .12); }
 
-@media (prefers-reduced-motion: reduce) {
-  .overlay[data-vista] .overlay__vista--ranking,
-  .overlay[data-vista="juego"] .overlay__vista--juego > * { animation: none; }
-}
 @media (max-width: 420px) {
   .console__rotulo { font-size: 9px; letter-spacing: .14em; gap: 6px; }
   /* En pantallas angostas la rejilla del parlante chocaba con el botón B */
