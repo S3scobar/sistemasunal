@@ -3,7 +3,7 @@
    La consola no sabe de qué trata el juego: pone la pantalla, los controles (teclado, cruceta, botones y
    deslizar el dedo) y el sonido. Cada juego trae su cartucho (snake.js, defrag.js).
    Ranking: ranking.js guarda tu mejor puntaje en el dispositivo y lo sube al top 5 (ver sus reglas).
-   En las pantallas de inicio y fin se alternan dos vistas: el juego (o tu resultado) y el TOP 5.
+   Las pantallas de inicio y fin muestran siempre el TOP 5 con tu fila, junto al juego o a tu resultado.
    ============================================================= */
 
 import { SNAKE_CARTRIDGE } from './snake.js';
@@ -102,7 +102,7 @@ function crearRun(juego) {
 }
 
 function pintarEstado() { consola.dataset.state = run.state; }
-function avisar(m) { const n = $('#start-notice'); n.textContent = m; n.hidden = !m; if (m) ponerVista('juego'); }
+function avisar(m) { const n = $('#start-notice'); n.textContent = m; n.hidden = !m; }
 
 let terminoEn = 0;
 const retardoFin = () => cartucho.endDelay ?? 900;
@@ -140,7 +140,6 @@ function terminar(puntos, detalle = '', gano = true) {
   $('#end-score').textContent = pad(puntos);
   $('#end-detail').textContent = detalle;
   $('#end-detail').hidden = !detalle;
-  ponerVista('juego');
   const estado = $('#end-status');
   estado.classList.remove('overlay__status--record');
   if (puntos <= 0) {
@@ -230,25 +229,6 @@ function pintarCuenta(v) {
   caja.replaceChildren(p);
 }
 
-/* Las dos vistas se alternan solas cada 6 s (salvo con «reducir movimiento»); ◀ ▶ las cambia a mano */
-const quietas = matchMedia('(prefers-reduced-motion: reduce)');
-let rotador = null;
-function ponerVista(v) {
-  $$('.overlay--start, .overlay--over').forEach((o) => { o.dataset.vista = v; });
-  reiniciarRotacion();
-}
-function cambiarVista() {
-  const actual = $('.overlay--start').dataset.vista;
-  ponerVista(actual === 'juego' ? 'ranking' : 'juego');
-}
-function reiniciarRotacion() {
-  clearInterval(rotador);
-  if (quietas.matches) return;
-  rotador = setInterval(() => {
-    if (run && (run.state === 'ready' || run.state === 'over') && !document.hidden) cambiarVista();
-  }, 6000);
-}
-const puedeCambiarVista = () => run && (run.state === 'ready' || (run.state === 'over' && performance.now() - terminoEn >= retardoFin()));
 
 /* ---------- Cambiar de juego ---------- */
 const finales = new Map();
@@ -331,7 +311,6 @@ function alTeclaAbajo(e) {
     botonPrincipal();
   } else if (enfocada && code.startsWith('Arrow')) {
     e.preventDefault();
-    if ((code === 'ArrowLeft' || code === 'ArrowRight') && puedeCambiarVista()) cambiarVista();
   }
 }
 document.addEventListener('keydown', alTeclaAbajo);
@@ -364,11 +343,7 @@ function direcciones(e) {
 
 function pulsarCruceta(sig) {
   for (const d of crucetaPulsada) if (!sig.has(d)) run.press(d, false);
-  for (const d of sig) {
-    if (crucetaPulsada.has(d)) continue;
-    if (run.state !== 'playing' && (d === 'left' || d === 'right') && puedeCambiarVista()) cambiarVista();
-    run.press(d, true);
-  }
+  for (const d of sig) if (!crucetaPulsada.has(d)) run.press(d, true);
   crucetaPulsada = sig;
   $$('.dpad__button').forEach((b) => b.classList.toggle('dpad__button--pressed', sig.has(b.dataset.direction)));
 }
@@ -387,7 +362,6 @@ cruceta.addEventListener('pointercancel', soltarCruceta);
 cruceta.addEventListener('lostpointercapture', soltarCruceta);
 $$('.dpad__button').forEach((b) => b.addEventListener('click', (e) => {
   if (e.detail !== 0) return;   // detail 0 = clic hecho con el teclado
-  if (run.state !== 'playing' && ['left', 'right'].includes(b.dataset.direction) && puedeCambiarVista()) cambiarVista();
   run.press(b.dataset.direction, true);
   run.press(b.dataset.direction, false);
 }));
@@ -465,7 +439,5 @@ if (typeof ResizeObserver === 'undefined') window.addEventListener('resize', () 
 document.fonts?.load("10px 'Press Start 2P'").then(() => run.draw()).catch(() => {});
 
 ranking.alCambiar(() => pintarRanking());
-quietas.addEventListener?.('change', reiniciarRotacion);
 elegirJuego(JUEGOS[0]);
-reiniciarRotacion();
 ranking.iniciar(cartucho.clave);
