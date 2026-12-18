@@ -744,5 +744,13 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
 .console[data-botones="4"] .console__speaker span { width: 4px; height: 34px; }
 .console[data-botones="4"] .console__speaker span:nth-child(n + 4) { display: none; }
 @media (max-width: 520px) {
-  .console[data-botones="4"] .console__speaker { display: none; }
+  /* Se oculta pero conserva su lugar: si desaparece del todo, los botones se corren hacia el centro */
+  .console[data-botones="4"] .console__speaker { visibility: hidden; }
+}
+/* Celulares de 380 px o menos: cruceta y botones un poco más pequeños para que nada se salga del borde */
+@media (max-width: 380px) {
+  .dpad { --size: 36px; }
+  .console__button { width: 50px; height: 50px; }
+  .console[data-botones="4"] .console__buttons { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 34px); gap: 0 2px; }
+  .console[data-botones="4"] .console__button { width: 37px; height: 37px; font-size: 10px; }
 }
