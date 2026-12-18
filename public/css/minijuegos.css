@@ -738,3 +738,11 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
   .console[data-botones="4"] .console__buttons { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 36px); }
   .console[data-botones="4"] .console__button { width: 40px; height: 40px; }
 }
+
+/* Con cuatro botones queda menos espacio en el centro: el parlante se achica y en celulares angostos se oculta */
+.console[data-botones="4"] .console__speaker { gap: 5px; }
+.console[data-botones="4"] .console__speaker span { width: 4px; height: 34px; }
+.console[data-botones="4"] .console__speaker span:nth-child(n + 4) { display: none; }
+@media (max-width: 520px) {
+  .console[data-botones="4"] .console__speaker { display: none; }
+}
