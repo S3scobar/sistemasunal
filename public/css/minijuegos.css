@@ -711,3 +711,30 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
   .console__speaker span { width: 4px; height: 34px; }
   .console__speaker span:nth-child(n + 4) { display: none; }
 }
+
+/* =========================================================
+   CUATRO BOTONES (System Fighters): X arriba, Y a la izquierda, A a la derecha, B abajo
+   ========================================================= */
+.console__button-group--x, .console__button-group--y { display: none; }
+.console__button--x { background: #2fa8ff; }
+.console__button--y { background: #3fcf6e; }
+.console[data-botones="4"] .console__buttons {
+  display: grid;
+  grid-template-areas: ". x ." "y . a" ". b .";
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 0 4px;
+  align-items: center;
+  justify-items: center;
+}
+.console[data-botones="4"] .console__button-group { display: flex; gap: 0; }
+.console[data-botones="4"] .console__button-group--x { grid-area: x; }
+.console[data-botones="4"] .console__button-group--y { grid-area: y; }
+.console[data-botones="4"] .console__button-group--a { grid-area: a; }
+.console[data-botones="4"] .console__button-group--b { grid-area: b; margin-top: 0; }
+.console[data-botones="4"] .console__button { width: 44px; height: 44px; font-size: 11px; }
+.console[data-botones="4"] .console__button-label { display: none; }
+@media (max-width: 420px) {
+  .console[data-botones="4"] .console__buttons { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 36px); }
+  .console[data-botones="4"] .console__button { width: 40px; height: 40px; }
+}
