@@ -23,30 +23,34 @@ const NIVELES = 10;
 /* ---------- Peleadores ----------
    vel: caminar (px/paso) · salto · fuerza: multiplica el daño · esp: su ataque especial */
 const PELEADORES = [
-  { id: 'bit', nombre: 'BIT', lema: 'Estudiante de sistemas', vel: 0.85, salto: 4.3, fuerza: 1, esp: 'proyectil' },
-  { id: 'root', nombre: 'ROOT', lema: 'Hacker de terminal', vel: 0.95, salto: 4.4, fuerza: 0.9, esp: 'proyectil' },
-  { id: 'glitch', nombre: 'GLITCH', lema: 'El bug que nadie arregla', vel: 1.05, salto: 4.6, fuerza: 0.95, esp: 'embestida' },
-  { id: 'firewall', nombre: 'FIREWALL', lema: 'Nada pasa sin permiso', vel: 0.65, salto: 3.9, fuerza: 1.25, esp: 'muro' },
-  { id: 'cache', nombre: 'CACHE', lema: 'Rápida como la memoria', vel: 1.2, salto: 4.7, fuerza: 0.85, esp: 'rafaga' },
-  { id: 'kernel', nombre: 'KERNEL', lema: 'El núcleo de todo', vel: 0.8, salto: 4.2, fuerza: 1.3, esp: 'nucleo', jefe: true },
+  { id: 'aegis',  nombre: 'AEGIS',  lema: 'Exoarmadura con escudo de energia', vel: 0.75, salto: 3.28, fuerza: 1.15, esp: 'embestida' },
+  { id: 'lumen',  nombre: 'LUMEN',  lema: 'Elfo de la antorcha de plasma', vel: 0.95, salto: 3.52, fuerza: 0.95, esp: 'llama' },
+  { id: 'arco',   nombre: 'ARCO',   lema: 'Arquera de flechas de luz', vel: 0.95, salto: 3.6, fuerza: 0.9, esp: 'flechas' },
+  { id: 'volt',   nombre: 'VOLT',   lema: 'Espada de alto voltaje', vel: 1.1, salto: 3.68, fuerza: 0.95, esp: 'rafaga' },
+  { id: 'hexa',   nombre: 'HEXA',   lema: 'Bruja de los circuitos', vel: 0.85, salto: 3.44, fuerza: 1, esp: 'orbe' },
+  { id: 'forja',  nombre: 'FORJA',  lema: 'Enano del hacha hidraulica', vel: 0.7, salto: 3.04, fuerza: 1.3, esp: 'sismo' },
+  { id: 'glitch', nombre: 'GLITCH', lema: 'El duende del error', vel: 1.2, salto: 3.76, fuerza: 0.85, esp: 'teleport' },
+  { id: 'kernel', nombre: 'KERNEL', lema: 'Hechicero del nucleo en llamas', vel: 0.85, salto: 3.36, fuerza: 1.3, esp: 'nucleo', jefe: true },
 ];
 PELEADORES.forEach((p) => { p.c = COLORES[p.id]; });
 const POR_ID = Object.fromEntries(PELEADORES.map((p) => [p.id, p]));
 // Escalera del modo competitivo: rival y dificultad (0 a 1) de cada nivel
 const ESCALERA = [
-  ['glitch', 0.12], ['cache', 0.22], ['root', 0.32], ['firewall', 0.42], ['bit', 0.52],
-  ['glitch', 0.62], ['cache', 0.7], ['root', 0.78], ['firewall', 0.86], ['kernel', 0.95],
+  ['glitch', 0.12], ['lumen', 0.2], ['arco', 0.3], ['hexa', 0.4], ['forja', 0.5],
+  ['volt', 0.58], ['aegis', 0.66], ['hexa', 0.76], ['volt', 0.86], ['kernel', 0.95],
 ];
+// Especiales a distancia (los demás son de contacto)
+const A_DISTANCIA = new Set(['llama', 'flechas', 'orbe', 'sismo', 'nucleo']);
 const DIFICULTADES = [['FACIL', 0.2], ['NORMAL', 0.45], ['DIFICIL', 0.7], ['EXPERTO', 0.95]];
 
 /* ---------- Ataques (en pasos de 1/60 s) ---------- */
 const ATAQUES = {
-  golpe:  { ini: 4, act: 3, rec: 8,  dano: 5,  alcance: 23, altura: 'medio', aturde: 14, empuje: 2.2, sonido: 'golpe' },
-  patada: { ini: 7, act: 4, rec: 14, dano: 9,  alcance: 25, altura: 'medio', aturde: 18, empuje: 3,   sonido: 'patada' },
-  golpeB: { ini: 4, act: 3, rec: 9,  dano: 4,  alcance: 22, altura: 'bajo',  aturde: 13, empuje: 2,   sonido: 'golpe' },
-  barrida:{ ini: 8, act: 4, rec: 16, dano: 8,  alcance: 26, altura: 'bajo',  aturde: 18, empuje: 3,   sonido: 'patada' },
-  aerea:  { ini: 3, act: 9, rec: 4,  dano: 8,  alcance: 21, altura: 'alto',  aturde: 16, empuje: 2.5, sonido: 'patada' },
-  especial: { ini: 10, act: 6, rec: 18, dano: 13, alcance: 25, altura: 'medio', aturde: 22, empuje: 4, sonido: 'especial' },
+  golpe:  { ini: 4, act: 3, rec: 8,  dano: 5,  alcance: 16, altura: 'medio', aturde: 14, empuje: 2.2, sonido: 'golpe' },
+  patada: { ini: 7, act: 4, rec: 14, dano: 9,  alcance: 17, altura: 'medio', aturde: 18, empuje: 3,   sonido: 'patada' },
+  golpeB: { ini: 4, act: 3, rec: 9,  dano: 4,  alcance: 15, altura: 'bajo',  aturde: 13, empuje: 2,   sonido: 'golpe' },
+  barrida:{ ini: 8, act: 4, rec: 16, dano: 8,  alcance: 17, altura: 'bajo',  aturde: 18, empuje: 3,   sonido: 'patada' },
+  aerea:  { ini: 3, act: 9, rec: 4,  dano: 8,  alcance: 14, altura: 'alto',  aturde: 16, empuje: 2.5, sonido: 'patada' },
+  especial: { ini: 10, act: 6, rec: 18, dano: 13, alcance: 16, altura: 'medio', aturde: 22, empuje: 4, sonido: 'especial' },
 };
 const COSTO_ESPECIAL = 50;
 
@@ -77,7 +81,7 @@ function crearFighters(canvas, events = {}) {
   let frame = 0, ultimo = 0, acumulado = 0, tic = 0;
 
   // Lo que se eligió en el menú (se recuerda entre partidas)
-  const eleccion = { modo: 0, peleador: 0, rival: 2, dificultad: 1 };
+  const eleccion = { modo: 0, peleador: 0, rival: 6, dificultad: 1 };
   let fase = 'menu';           // menu | previa | intro | pelea | ko | finRonda | finCombate
   let pantallaMenu = 'modo';   // modo | peleador | rival | dificultad
   let faseT = 0;
@@ -221,6 +225,7 @@ function crearFighters(canvas, events = {}) {
       sonar('carga');
       if (f.def.esp === 'rafaga') f.ataque.act = 16;
       if (f.def.esp === 'embestida') f.ataque.act = 14;
+      if (f.def.esp === 'teleport') f.ataque.act = 8;
     }
     return true;
   }
@@ -262,19 +267,19 @@ function crearFighters(canvas, events = {}) {
     f.iaT = Math.round(lerp(26, 5, d) + azar() * lerp(14, 4, d));
     f.iaPlan = null;
     // Ataque si está en rango
-    if (dist < 27 && azar() < lerp(0.35, 0.85, d)) {
+    if (dist < 19 && azar() < lerp(0.35, 0.85, d)) {
       if (f.energia >= COSTO_ESPECIAL && azar() < d * 0.5) { atacar(f, 'especial'); return; }
       const r = azar();
-      const tipo = dist < 22 ? (r < 0.5 ? 'golpe' : 'patada') : 'patada';
+      const tipo = dist < 15 ? (r < 0.5 ? 'golpe' : 'patada') : 'patada';
       if (o.bloqueando && !o.agachado && azar() < d) f.agachado = true;    // contra el bloqueo alto, ataque bajo
       atacar(f, tipo);
       return;
     }
     // Proyectil a distancia
-    if (dist > 50 && f.energia >= COSTO_ESPECIAL && ['proyectil', 'nucleo'].includes(f.def.esp) && azar() < d * 0.6) { atacar(f, 'especial'); return; }
+    if (dist > 40 && f.energia >= COSTO_ESPECIAL && (A_DISTANCIA.has(f.def.esp) || f.def.esp === 'teleport') && azar() < d * 0.6) { atacar(f, 'especial'); return; }
     // Acercarse, saltar encima o retroceder
     const r = azar();
-    if (dist > 30) f.iaPlan = r < 0.12 * d && dist < 60 ? { arriba: true, adelante: true } : { adelante: true };
+    if (dist > 21) f.iaPlan = r < 0.12 * d && dist < 60 ? { arriba: true, adelante: true } : { adelante: true };
     else if (r < 0.25 * (1 - d)) f.iaPlan = {};                          // se queda quieto (error de principiante)
     else if (r < 0.45) f.iaPlan = { atras: true };
     else f.iaPlan = { adelante: true };
@@ -304,32 +309,43 @@ function crearFighters(canvas, events = {}) {
     }
     if (f.estado === 'ko' && f.y >= 0) f.vx *= 0.85;
     if (f.aturdido > 0 && f.y >= 0) f.vx *= 0.8;
-    f.x = Math.max(14, Math.min(W - 14, f.x));
+    f.x = Math.max(12, Math.min(W - 12, f.x));
     if (f.estado === 'ko' || f.gano) return;
     f.mira = o.x >= f.x ? 1 : -1;
   }
 
   function separar(a, c) {
-    if (Math.abs(a.y - c.y) > 34) return;
+    if (Math.abs(a.y - c.y) > 24) return;
     const dx = c.x - a.x;
-    const min = 18;
+    const min = 13;
     if (Math.abs(dx) < min) {
       const empuje = (min - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
       a.x -= empuje; c.x += empuje;
-      a.x = Math.max(14, Math.min(W - 14, a.x)); c.x = Math.max(14, Math.min(W - 14, c.x));
+      a.x = Math.max(12, Math.min(W - 12, a.x)); c.x = Math.max(12, Math.min(W - 12, c.x));
     }
   }
 
   function iniciarEspecial(f) {
     const tipo = f.def.esp;
-    if (tipo === 'proyectil' || tipo === 'nucleo') {
-      const grande = tipo === 'nucleo';
-      proyectiles.push({ duenio: f, x: f.x + f.mira * 20, y: -26, vx: f.mira * (grande ? 1.5 : 2.1), dano: (grande ? 15 : 11) * f.def.fuerza, r: grande ? 5 : 3, color: f.c.proy, t: 0 });
-      f.ataque.alcance = 0;            // el golpe lo da el proyectil
-    } else if (tipo === 'embestida') {
-      f.vx = f.mira * 3.4;
-    } else if (tipo === 'rafaga') {
-      f.vx = f.mira * 2.2;
+    const o = f === combate.p1 ? combate.p2 : combate.p1;
+    const fz = f.def.fuerza;
+    const disparo = (extra) => proyectiles.push({ duenio: f, x: f.x + f.mira * 14, y: -15, vx: f.mira * 2.1, dano: 11 * fz, r: 3, color: f.c.proy, t: 0, tipo, altura: 'medio', ...extra });
+    if (A_DISTANCIA.has(tipo)) f.ataque.alcance = 0;      // el golpe lo da el proyectil
+    if (tipo === 'nucleo') disparo({ vx: f.mira * 1.5, dano: 15 * fz, r: 5 });
+    else if (tipo === 'llama') disparo({ y: -5, vx: f.mira * 1.9, dano: 12 * fz, r: 4, altura: 'bajo' });         // ola de fuego al ras del piso
+    else if (tipo === 'sismo') disparo({ y: -3, vx: f.mira * 2.3, dano: 13 * fz, r: 4, altura: 'bajo' });         // onda sísmica: hay que saltarla
+    else if (tipo === 'orbe') disparo({ vx: f.mira * 1.2, dano: 14 * fz, r: 5, sigue: true });                    // orbe que persigue la altura del rival
+    else if (tipo === 'flechas') [-21, -15, -9].forEach((y, i) => disparo({ y, vx: f.mira * (3 - i * 0.15), dano: 5 * fz, r: 2 }));
+    else if (tipo === 'embestida') f.vx = f.mira * 3.4;
+    else if (tipo === 'rafaga') f.vx = f.mira * 2.2;
+    else if (tipo === 'teleport') {
+      // Desaparece y reaparece detrás del rival
+      chispa(f.x, -15, f.c.proy, 10);
+      const lado = o.x >= f.x ? 1 : -1;
+      f.x = Math.max(12, Math.min(W - 12, o.x + lado * 14));
+      f.mira = o.x >= f.x ? 1 : -1;
+      chispa(f.x, -15, f.c.proy, 10);
+      sonar('carga');
     }
   }
 
@@ -350,14 +366,13 @@ function crearFighters(canvas, events = {}) {
     const dx = (o.x - f.x) * f.mira;
     if (dx < -2 || dx > a.alcance) return;
     // Alturas: los bajos no alcanzan a alguien en el aire; los de pie alcanzan saltos bajos
-    if (a.altura === 'bajo' && o.y < -6) return;
-    if (a.altura !== 'alto' && o.y < -24) return;
-    if (a.nombre === 'aerea' && f.y < -40) return;
+    if (a.altura === 'bajo' && o.y < -5) return;
+    if (a.altura !== 'alto' && o.y < -17) return;
+    if (a.nombre === 'aerea' && f.y < -28) return;
     f.golpeo = true;
     a.golpes++;
     let dano = a.dano * f.def.fuerza * (multi ? 0.42 : 1);
-    if (f.def.esp === 'muro' && a.nombre === 'especial') dano *= 1.1;
-    impacto(o, f, dano, a, f.x + f.mira * Math.min(dx - 6, a.alcance - 4), -36 + (a.altura === 'bajo' ? 24 : 0) + f.y);
+    impacto(o, f, dano, a, f.x + f.mira * Math.min(dx - 4, a.alcance - 3), -20 + (a.altura === 'bajo' ? 13 : 0) + f.y);
   }
 
   function impacto(o, atacante, dano, a, cx, cy) {
@@ -398,8 +413,9 @@ function crearFighters(canvas, events = {}) {
     for (const p of proyectiles) {
       p.x += p.vx; p.t++;
       const o = p.duenio === p1 ? p2 : p1;
-      if (o.estado !== 'ko' && Math.abs(o.x - p.x) < p.r + 8 && o.y > p.y - p.r - 2) {
-        impacto(o, p.duenio, p.dano, { nombre: 'proyectil', altura: 'medio', aturde: 20, empuje: 3.2, sonido: 'especial' }, p.x, p.y);
+      if (p.sigue) p.y += Math.max(-0.35, Math.min(0.35, (o.y - 15) - p.y));
+      if (o.estado !== 'ko' && Math.abs(o.x - p.x) < p.r + 6 && o.y > p.y - p.r - 2) {
+        impacto(o, p.duenio, p.dano, { nombre: 'proyectil', altura: p.altura || 'medio', aturde: 20, empuje: 3.2, sonido: 'especial' }, p.x, p.y);
         p.fin = true;
       }
       // Dos proyectiles que chocan se anulan
@@ -525,7 +541,7 @@ function crearFighters(canvas, events = {}) {
   }
 
   function sombra(f) {
-    const ancho = Math.max(12, 26 + f.y / 3) * X2;
+    const ancho = Math.max(8, 17 + f.y / 3) * X2;
     b.fillStyle = 'rgba(0,0,0,.38)';
     b.beginPath();
     b.ellipse(f.x * X2, PISO * X2 + 1, ancho / 2, 3, 0, 0, Math.PI * 2);
@@ -536,23 +552,37 @@ function crearFighters(canvas, events = {}) {
     const x = Math.round(p.x * X2), y = Math.round((PISO + p.y) * X2);
     const pul = (p.t >> 2) % 2;
     const s = Math.sign(p.vx);
-    // Estela
-    for (let i = 1; i <= 4; i++) { b.globalAlpha = 0.5 - i * 0.1; px(x - s * (6 + i * 5), y - 2 + (i % 2), 4, 4, p.color); }
-    b.globalAlpha = 1;
-    if (p.r > 3) {
-      // Núcleo: esfera de energía que late
-      const r = p.r * X2 + pul;
-      b.fillStyle = p.color; b.beginPath(); b.arc(x, y, r, 0, Math.PI * 2); b.fill();
-      b.fillStyle = '#ffffff'; b.beginPath(); b.arc(x - 2, y - 2, r * 0.45, 0, Math.PI * 2); b.fill();
-    } else {
-      // Llaves de código { } brillantes
-      b.fillStyle = p.color;
-      for (const [dx, lado] of [[-6, -1], [5, 1]]) {
-        px(x + dx, y - 6, 2, 13, p.color);
-        px(x + dx - lado * 2, y - 7, 3, 2, p.color); px(x + dx - lado * 2, y + 6, 3, 2, p.color);
-        px(x + dx + lado * 2, y - 1, 2, 3, p.color);
+    const circulo = (cx, cy, r, color) => { b.fillStyle = color; b.beginPath(); b.arc(cx, cy, r, 0, Math.PI * 2); b.fill(); };
+    if (p.tipo === 'flechas') {
+      // Flecha de luz con estela
+      b.globalAlpha = 0.4; px(x - s * 22, y, 18, 1, p.color); b.globalAlpha = 1;
+      px(s > 0 ? x - 10 : x - 2, y - 1, 12, 2, p.color);
+      px(s > 0 ? x + 2 : x - 4, y - 3, 2, 6, '#ffffff');
+      return;
+    }
+    if (p.tipo === 'llama' || p.tipo === 'sismo') {
+      // Ola que avanza pegada al piso: llamas o rocas con polvo
+      const fuego = p.tipo === 'llama';
+      for (let i = 0; i < 6; i++) {
+        const alto = (fuego ? 10 : 7) + ((p.t + i * 3) % 5) * 2 - i;
+        const xx = x - s * i * 4;
+        px(xx - 2, PISO * X2 - alto, 4, alto, i % 2 ? p.color : (fuego ? '#ffd23f' : '#8a6a4a'));
+        if (!fuego && i % 2 === 0) px(xx - 1, PISO * X2 - alto - 3, 3, 3, '#5a4030');
       }
-      px(x - 1, y - 1, 3, 3, '#ffffff');
+      if (fuego) px(x - 1, PISO * X2 - 14, 2, 4, '#ffffff');
+      return;
+    }
+    // Esferas: núcleo de fuego (Kernel) u orbe hexagonal (Hexa)
+    for (let i = 1; i <= 4; i++) { b.globalAlpha = 0.45 - i * 0.09; circulo(x - s * (6 + i * 6), y, p.r * X2 - i, p.color); }
+    b.globalAlpha = 1;
+    const r = p.r * X2 + pul;
+    circulo(x, y, r + 2, p.tipo === 'nucleo' ? '#6b0f0a' : '#3a1458');
+    circulo(x, y, r, p.color);
+    circulo(x - 2, y - 2, r * 0.45, '#ffffff');
+    if (p.tipo === 'orbe') {
+      b.strokeStyle = '#ffffff'; b.lineWidth = 1; b.beginPath();
+      for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + p.t * 0.08; b.lineTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)); }
+      b.stroke();
     }
   }
 
@@ -664,13 +694,13 @@ function crearFighters(canvas, events = {}) {
     const def = lista[Math.min(i, lista.length - 1)];
     texto(pantallaMenu === 'peleador' ? 'TU PELEADOR' : 'TU RIVAL', W / 2, 37, 5, '#ffffff');
     const muestra = { def, c: def.c, x: 0, y: 0, mira: 1, estado: 'quieto', t: tic, vida: 100 };
-    dibujarPeleador(ctx, muestra, (W / 2) * escala, 93 * escala, pantallaMenu === 'peleador' ? 1 : -1, { escala: escala * 0.5, sinMezcla: true, pose: 'guardia' });
+    dibujarPeleador(ctx, muestra, (W / 2) * escala, 93 * escala, pantallaMenu === 'peleador' ? 1 : -1, { escala: escala * 1.4, sinMezcla: true, pose: 'guardia' });
     texto('◀', 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
     texto('▶', W - 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
     texto(def.nombre, W / 2, 99, 6, '#ffd23f');
     texto(def.lema.toUpperCase(), W / 2, 107, 3, '#8fd2ff');
     texto(eleccion.modo === 0 && pantallaMenu === 'peleador' ? `A NIVEL ${nivelActual()} · B ATRAS` : 'A ELEGIR · B ATRAS', W / 2, 116, 3, '#7ee081');
-    if (!lista.includes(POR_ID.kernel) && pantallaMenu !== 'peleador') texto('VENCE EL NIVEL 10 PARA USAR AL KERNEL', W / 2, 30, 2.6, '#7d8bb0');
+    if (!lista.includes(POR_ID.kernel) && pantallaMenu !== 'peleador') texto('VENCE EL NIVEL 10 PARA USAR A KERNEL', W / 2, 30, 2.6, '#7d8bb0');
   }
 
   /* ---------- Lo que usa la consola ---------- */
