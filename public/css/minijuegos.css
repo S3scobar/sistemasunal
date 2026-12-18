@@ -564,6 +564,13 @@ body[data-pagina="minijuegos"] main { background: linear-gradient(180deg, #0a173
 .overlay--over .overlay__status { font-size: clamp(11px, 2.4cqw, 16px); min-height: 0; }
 .overlay__blink { font-size: clamp(8px, 2.1cqw, 13px); }
 .overlay--start > *, .overlay--over > *, .overlay__vista > *, .overlay__vista--ranking > * { flex-shrink: 0; }
+/* Celulares muy angostos (360 px o menos): se quita el subtítulo y el título del ranking para que quepa todo */
+@container (max-width: 330px) {
+  .overlay--start, .overlay--over { gap: 1cqw; padding-top: 2cqw; padding-bottom: 2cqw; }
+  .overlay--start .overlay__text, .overlay--start .rank__titulo { display: none; }
+  .overlay--start .overlay__title { font-size: 15px; }
+  .rank__nota { font-size: 10px; }
+}
 @container (max-width: 520px) {
   .overlay__help, .overlay--over .overlay__detail { display: none; }
   /* Al final, en pantallas pequeñas: el título del ranking sobra (ya se ve el TOP 5) y todo va más junto */
