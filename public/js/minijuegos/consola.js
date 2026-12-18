@@ -1,28 +1,35 @@
 /* =============================================================
-   MINIJUEGOS · consola retro con Snake y Tetris
+   MINIJUEGOS · consola retro con Snake, Defrag y System Fighters
    La consola no sabe de qué trata el juego: pone la pantalla, los controles (teclado, cruceta, botones y
-   deslizar el dedo) y el sonido. Cada juego trae su cartucho (snake.js, defrag.js).
+   deslizar el dedo) y el sonido. Cada juego trae su cartucho (snake.js, defrag.js, fighters.js).
    Ranking: ranking.js guarda tu mejor puntaje en el dispositivo y lo sube al top 5 (ver sus reglas).
    Las pantallas de inicio y fin muestran siempre el TOP 5 con tu fila, junto al juego o a tu resultado.
    ============================================================= */
 
 import { SNAKE_CARTRIDGE } from './snake.js';
 import { DEFRAG_CARTRIDGE } from './defrag.js';
+import { FIGHTERS_CARTRIDGE } from './fighters.js';
 import * as ranking from './ranking.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Los juegos, en orden. "nombre" es lo que se ve en la pestaña y en el letrero.
+// Los juegos, en orden. "nombre" va en la pestaña y "letrero" (o el nombre) arriba de la pantalla.
+// "clave" es el nombre en el ranking: Defrag conserva 'tetris' para no perder los puntajes guardados.
 const JUEGOS = [
   { ...SNAKE_CARTRIDGE, nombre: 'Snake', numero: 1, clave: 'snake' },
-  { ...DEFRAG_CARTRIDGE, nombre: 'Tetris', numero: 2, clave: 'tetris' },
+  { ...DEFRAG_CARTRIDGE, nombre: 'Defrag', numero: 2, clave: 'tetris' },
+  { ...FIGHTERS_CARTRIDGE, nombre: 'Fighters', letrero: 'System Fighters', numero: 3, clave: 'fighters' },
 ];
 
 const consola = $('#console');
 const pantalla = $('#console-screen');
 const lienzoBase = $('#console-canvas');
 const pad = (n) => String(Math.max(0, n)).padStart(4, '0');
+// Cada juego puede mostrar su marcador a su manera (System Fighters: «NIV 04»)
+const fmt = (n) => (cartucho?.formato ? cartucho.formato(n) : pad(n));
+// Junto a su etiqueta (PTS / NIV) va solo el número
+const corto = (n) => (cartucho?.etiqueta ? String(Math.max(0, n)).padStart(2, '0') : pad(n));
 
 let cartucho = null;
 let run = null;
@@ -40,6 +47,16 @@ const sonido = {
     over: [[392, 0.12, 0, 'sawtooth'], [294, 0.14, 0.13, 'sawtooth'], [196, 0.32, 0.28, 'sawtooth']],
     record: [[523, 0.08, 0], [659, 0.08, 0.09], [784, 0.08, 0.18], [1047, 0.24, 0.27]],
     paused: [[440, 0.06, 0]],
+    // System Fighters
+    golpe: [[180, 0.05, 0, 'square'], [120, 0.05, 0.03, 'sawtooth']],
+    patada: [[140, 0.07, 0, 'sawtooth'], [90, 0.08, 0.04, 'square']],
+    bloqueo: [[660, 0.03, 0], [520, 0.04, 0.03]],
+    carga: [[330, 0.05, 0], [494, 0.05, 0.05], [659, 0.06, 0.1]],
+    especial: [[220, 0.09, 0, 'sawtooth'], [110, 0.18, 0.06, 'sawtooth']],
+    ko: [[392, 0.1, 0, 'sawtooth'], [262, 0.12, 0.1, 'sawtooth'], [131, 0.35, 0.22, 'sawtooth']],
+    ronda: [[392, 0.08, 0], [523, 0.08, 0.1], [659, 0.14, 0.2]],
+    menu: [[740, 0.03, 0]],
+    elegir: [[523, 0.05, 0], [1047, 0.08, 0.05]],
   },
   play(nombre) {
     if (!this.on || !this.NOTAS[nombre]) return;
@@ -84,8 +101,9 @@ function crearRun(juego) {
   let creada = null;
   const activa = () => creada !== null && creada === run;
   creada = juego.create(canvas, {
-    onScoreChange: (v) => { if (activa()) $('#console-score').textContent = pad(v); },
-    onEnd: (v, gano, detalle) => { if (activa()) terminar(v, detalle, gano); },
+    onScoreChange: (v) => { if (activa()) $('#console-score').textContent = corto(v); },
+    onEnd: (v, gano, detalle, extra) => { if (activa()) terminar(v, detalle, gano, extra); },
+    progreso: () => ranking.vista(juego.clave).tu.puntaje,
     onStateChange: () => {
       if (!activa()) { if (creada.state === 'playing') creada.pause(); return; }
       pintarEstado();
@@ -131,19 +149,20 @@ function pausarSiJuega() {
   pintarEstado();
 }
 
-function terminar(puntos, detalle = '', gano = true) {
+// extra (opcional, del cartucho): { titulo, mensaje } para el final
+function terminar(puntos, detalle = '', gano = true, extra = null) {
   const perdio = gano ? null : cartucho.end?.lost;
   terminoEn = performance.now();
   soltarControles();
   pintarEstado();
-  $('#end-title').textContent = perdio?.title || cartucho.end?.title || 'Fin del juego';
-  $('#end-score').textContent = pad(puntos);
+  $('#end-title').textContent = extra?.titulo || perdio?.title || cartucho.end?.title || 'Fin del juego';
+  $('#end-score').textContent = corto(puntos);
   $('#end-detail').textContent = detalle;
   $('#end-detail').hidden = !detalle;
   const estado = $('#end-status');
   estado.classList.remove('overlay__status--record');
   if (puntos <= 0) {
-    estado.textContent = perdio?.status || cartucho.end?.noPoints || 'Sin puntos esta vez. ¡Otra!';
+    estado.textContent = extra?.mensaje || perdio?.status || cartucho.end?.noPoints || 'Sin puntos esta vez. ¡Otra!';
     return;
   }
   estado.textContent = 'Guardando…';
@@ -151,7 +170,7 @@ function terminar(puntos, detalle = '', gano = true) {
   const partida = terminoEn;
   ranking.registrar(juego.clave, puntos).then((r) => {
     if (cartucho !== juego || terminoEn !== partida) return;   // ya cambiaste de juego o empezaste otra
-    estado.textContent = mensajeFinal(r);
+    estado.textContent = r.tipo === 'nada' && extra?.mensaje ? extra.mensaje : mensajeFinal(r);
     if (r.tipo === 'top') { estado.classList.add('overlay__status--record'); sonido.play('record'); }
   });
 }
@@ -164,7 +183,7 @@ function mensajeFinal(r) {
     case 'pendiente': return `¡Nuevo récord! Sube al ranking en ${horas(r.falta)}`;
     case 'local-sin-sesion': return 'Récord guardado en este dispositivo. Inicia sesión para entrar al ranking.';
     case 'sin-verificar': return 'Récord guardado aquí. Verifica tu cuenta en Mi avance para entrar al ranking.';
-    default: return `Tu mejor: ${pad(r.mejor)}`;
+    default: return `Tu mejor: ${fmt(r.mejor)}`;
   }
 }
 
@@ -189,14 +208,14 @@ function pintarRanking() {
     for (let i = 0; i < 5; i++) {
       const f = v.top[i];
       const li = el('li', `rank__fila rank__fila--${i + 1}${f?.es_mio ? ' rank__fila--mia' : ''}${f ? '' : ' rank__fila--vacia'}`);
-      li.append(el('span', 'rank__puesto', String(i + 1)), el('span', 'rank__nombre', f ? sinTildes(f.alias) : '---'), el('span', 'rank__pts', f ? pad(f.puntaje) : '----'));
+      li.append(el('span', 'rank__puesto', String(i + 1)), el('span', 'rank__nombre', f ? sinTildes(f.alias) : '---'), el('span', 'rank__pts', f ? fmt(f.puntaje) : '----'));
       lista.append(li);
     }
     const tu = el('p', `rank__tu${v.sesion ? '' : ' rank__tu--invitado'}`);
     tu.append(
       el('span', 'rank__puesto', v.tu.puesto ? `#${v.tu.puesto}` : '--'),
       el('span', 'rank__nombre', 'Tu'),   // sin tilde: la fuente de píxeles dibuja la Ú diminuta
-      el('span', 'rank__pts', pad(v.tu.puntaje)),
+      el('span', 'rank__pts', fmt(v.tu.puntaje)),
     );
     tu.setAttribute('aria-label', `Tú: ${v.tu.puntaje} puntos${v.tu.puesto ? `, puesto ${v.tu.puesto}` : ''}`);
     const nota = el('p', 'rank__nota', !v.sesion
@@ -257,7 +276,7 @@ function elegirJuego(juego) {
   vestirConsola();
   restaurarFinal();
   avisar('');
-  $('#console-score').textContent = pad(run.score ?? 0);
+  $('#console-score').textContent = corto(run.score ?? 0);
   pintarSonido();
   pintarEstado();
   pintarPestanas();
@@ -270,7 +289,9 @@ function vestirConsola() {
   const { splash = {}, buttons, controls = {} } = cartucho;
   consola.dataset.game = cartucho.id;
   consola.style.setProperty('--end-delay', `${retardoFin()}ms`);
-  $('#console-nombre').textContent = cartucho.nombre;
+  $('#console-nombre').textContent = cartucho.letrero || cartucho.nombre;
+  $('#console-etiqueta').textContent = cartucho.etiqueta || 'PTS';
+  $('#end-etiqueta').textContent = cartucho.etiqueta === 'NIV' ? 'Nivel' : 'Puntaje';
   $('#start-text').textContent = splash.text || '';
   $('#start-items').innerHTML = typeof splash.items === 'function' ? splash.items() : splash.items || '';
   $('#keyboard-help').textContent = splash.keyboardHelp || '';
@@ -435,7 +456,7 @@ if ('IntersectionObserver' in window) {
 }
 if (typeof ResizeObserver === 'undefined') window.addEventListener('resize', () => run.resize());
 
-// Snake y Tetris escriben con la fuente de píxeles: se redibujan cuando termina de cargar
+// Los juegos escriben con la fuente de píxeles: se redibujan cuando termina de cargar
 document.fonts?.load("10px 'Press Start 2P'").then(() => run.draw()).catch(() => {});
 
 ranking.alCambiar(() => pintarRanking());
