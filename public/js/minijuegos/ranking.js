@@ -11,8 +11,11 @@
 const CLAVE = 'sistemasunal.minijuegos.v1';
 const SIETE_HORAS = 7 * 60 * 60 * 1000;
 const VIGENCIA_TOP = 60 * 60 * 1000;
-const JUEGOS = ['snake', 'tetris'];
-const MAXIMO = { snake: 2960, tetris: 200000 };   // los mismos límites que aplica el servidor
+const JUEGOS = ['snake', 'tetris', 'fighters'];
+// System Fighters sube cada nivel superado al instante: son como mucho 10 envíos por persona, y así
+// el servidor puede exigir que los niveles se superen de uno en uno.
+const SIEMPRE_AL_INSTANTE = new Set(['fighters']);
+const MAXIMO = { snake: 2960, tetris: 200000, fighters: 10 };   // los mismos límites que aplica el servidor
 
 const oyentes = new Set();
 let cliente = null;
@@ -120,10 +123,11 @@ async function subir(juego) {
       if (error.code === '42501' || error.code === '28000') { sinVerificar = error.code === '42501'; avisar(juego); }
       return { ok: false, codigo: error.code };
     }
-    guardarPropio(juego, { subido: p.mejor, subidoEn: Date.now() });
+    const mio = limpiarFilas(data).find((f) => f.es_mio);
+    // El servidor puede guardar menos de lo enviado (System Fighters avanza de a un nivel): lo que falte sigue pendiente
+    guardarPropio(juego, { subido: Math.min(p.mejor, mio?.puntaje ?? p.mejor), subidoEn: Date.now() });
     guardarTop(juego, data);
     avisar(juego);
-    const mio = limpiarFilas(data).find((f) => f.es_mio);
     return { ok: true, puesto: mio?.puesto ?? null };
   } catch {
     return { ok: false };
@@ -156,7 +160,7 @@ export async function registrar(juego, puntaje) {
   if (sinVerificar) return { tipo: 'sin-verificar', mejor: puntaje };
 
   const p = propio(juego);
-  if (entraAlTop(juego, puntaje) || Date.now() - p.subidoEn >= SIETE_HORAS) {
+  if (SIEMPRE_AL_INSTANTE.has(juego) || entraAlTop(juego, puntaje) || Date.now() - p.subidoEn >= SIETE_HORAS) {
     const r = await subir(juego);
     if (r.ok) return { tipo: r.puesto && r.puesto <= 5 ? 'top' : 'subido', puesto: r.puesto, mejor: puntaje };
     if (r.codigo === '42501') return { tipo: 'sin-verificar', mejor: puntaje };

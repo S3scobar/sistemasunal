@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"minijuegos"}
-  descripcion={"Snake y Tetris en una consola retro para descansar entre parciales, con ranking: top 5 de cada juego y tu puesto."}
+  descripcion={"Snake, Defrag y System Fighters en una consola retro para descansar entre parciales, con ranking: top 5 de cada juego y tu puesto."}
   css={["css/base.css", "css/sistemas.css", "css/minijuegos.css", "css/sofia.css"]}
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", {"src": "js/minijuegos/consola.js", "type": "module"}, "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   fuentes={"&family=Press+Start+2P"}
@@ -21,7 +21,7 @@ import Base from '../layouts/Base.astro';
         <span class="portada__antetitulo">Nuestros</span>
         <span class="letras-varsity" data-texto="Minijuegos">Minijuegos</span>
       </h1>
-      <p class="portada__texto">Snake y Tetris en una consola retro. Juega libre y, si inicias sesión, entra al top 5.</p>
+      <p class="portada__texto">Snake, Defrag y System Fighters en una consola retro. Juega libre y, si inicias sesión, entra al top 5.</p>
       <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/minijuegos</span> <span class="portada__prompt-signo">$</span> ./jugar<span class="cursor"></span></p>
     </div>
   </section>
@@ -48,7 +48,7 @@ import Base from '../layouts/Base.astro';
             <div class="console__screen" id="console-screen" tabindex="0"
               aria-label="Pantalla del juego. Espacio para empezar, P para pausar.">
               <div class="console__hud" aria-hidden="true">
-                <span>PTS <strong id="console-score">0000</strong></span>
+                <span><span id="console-etiqueta">PTS</span> <strong id="console-score">0000</strong></span>
                 <span class="console__hud-sound" id="console-sound">♪ ON</span>
               </div>
 
@@ -81,7 +81,7 @@ import Base from '../layouts/Base.astro';
                 <div class="overlay overlay--over">
                   <div class="overlay__vista overlay__vista--juego">
                     <p class="overlay__title overlay__title--over" id="end-title">Fin del juego</p>
-                    <p class="overlay__score"><span>Puntaje</span> <strong id="end-score">0000</strong></p>
+                    <p class="overlay__score"><span id="end-etiqueta">Puntaje</span> <strong id="end-score">0000</strong></p>
                     <p class="overlay__detail" id="end-detail" hidden></p>
                     <p class="overlay__status" id="end-status" role="status" aria-live="polite"></p>
                   </div>
