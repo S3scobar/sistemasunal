@@ -8,30 +8,29 @@
    - Libre: eliges tu peleador, el rival y la dificultad. No cuenta para el ranking.
 
    Cada combate es al mejor de 3 rondas de 45 s. La lógica corre a 60 pasos por segundo fijos (no depende
-   del computador). El mundo se dibuja en un lienzo de 160 × 120 píxeles que se escala a la pantalla;
-   los textos se escriben encima a la resolución real para que se lean nítidos.
+   del computador) en unidades de un tablero de 160 × 120. El mundo se dibuja al doble (320 × 240 píxeles de
+   arte) y se escala a la pantalla; los peleadores los dibuja fighters-arte.js. Los textos se escriben encima
+   a la resolución real para que se lean nítidos.
    ============================================================= */
+import { dibujarPeleador, COLORES } from './fighters-arte.js';
 
 const W = 160, H = 120, PISO = 106, PASO = 1000 / 60;
+const X2 = 2;   // píxeles de arte por unidad del tablero
+const LEDS = [];   // luces de los racks (las llena dibujarFondo)
 const RONDA_SEG = 45;
 const NIVELES = 10;
 
 /* ---------- Peleadores ----------
    vel: caminar (px/paso) · salto · fuerza: multiplica el daño · esp: su ataque especial */
 const PELEADORES = [
-  { id: 'bit', nombre: 'BIT', lema: 'Estudiante de sistemas', vel: 0.85, salto: 3.6, fuerza: 1, esp: 'proyectil',
-    c: { piel: '#f1c27d', pelo: '#4a2c17', top: '#2f7de1', topD: '#1d5aa8', pan: '#3b4a6b', panD: '#2a3550', zap: '#f4f8ff', acc: '#ffd23f', ojo: '#0b1426', proy: '#8fd2ff' } },
-  { id: 'root', nombre: 'ROOT', lema: 'Hacker de terminal', vel: 0.95, salto: 3.7, fuerza: 0.9, esp: 'proyectil',
-    c: { piel: '#c68642', pelo: '#111', top: '#1f6b3a', topD: '#134526', pan: '#20242e', panD: '#15181f', zap: '#39ff88', acc: '#39ff88', ojo: '#39ff88', proy: '#39ff88' } },
-  { id: 'glitch', nombre: 'GLITCH', lema: 'El bug que nadie arregla', vel: 1.05, salto: 3.9, fuerza: 0.95, esp: 'embestida',
-    c: { piel: '#e5484d', pelo: '#1a1a1a', top: '#b3202e', topD: '#7d1420', pan: '#1a1a1a', panD: '#0e0e0e', zap: '#1a1a1a', acc: '#1a1a1a', ojo: '#ffe066', proy: '#ff5c7a' } },
-  { id: 'firewall', nombre: 'FIREWALL', lema: 'Nada pasa sin permiso', vel: 0.65, salto: 3.2, fuerza: 1.25, esp: 'muro',
-    c: { piel: '#e0ac69', pelo: '#2b2b2b', top: '#d9622b', topD: '#9c4119', pan: '#6b3a1e', panD: '#4a2712', zap: '#2b2b2b', acc: '#ffb000', ojo: '#ffb000', proy: '#ff8a1c' } },
-  { id: 'cache', nombre: 'CACHE', lema: 'Rápida como la memoria', vel: 1.2, salto: 4, fuerza: 0.85, esp: 'rafaga',
-    c: { piel: '#ffdbac', pelo: '#e040fb', top: '#7b3fe4', topD: '#552aa3', pan: '#2b2140', panD: '#1c152b', zap: '#e040fb', acc: '#e040fb', ojo: '#2b2140', proy: '#e040fb' } },
-  { id: 'kernel', nombre: 'KERNEL', lema: 'El núcleo de todo', vel: 0.8, salto: 3.5, fuerza: 1.3, esp: 'nucleo', jefe: true,
-    c: { piel: '#5a6b8c', pelo: '#1b1030', top: '#3a1f6b', topD: '#25134a', pan: '#25134a', panD: '#180c33', zap: '#180c33', acc: '#ffd23f', ojo: '#5ef0ff', proy: '#5ef0ff' } },
+  { id: 'bit', nombre: 'BIT', lema: 'Estudiante de sistemas', vel: 0.85, salto: 4.3, fuerza: 1, esp: 'proyectil' },
+  { id: 'root', nombre: 'ROOT', lema: 'Hacker de terminal', vel: 0.95, salto: 4.4, fuerza: 0.9, esp: 'proyectil' },
+  { id: 'glitch', nombre: 'GLITCH', lema: 'El bug que nadie arregla', vel: 1.05, salto: 4.6, fuerza: 0.95, esp: 'embestida' },
+  { id: 'firewall', nombre: 'FIREWALL', lema: 'Nada pasa sin permiso', vel: 0.65, salto: 3.9, fuerza: 1.25, esp: 'muro' },
+  { id: 'cache', nombre: 'CACHE', lema: 'Rápida como la memoria', vel: 1.2, salto: 4.7, fuerza: 0.85, esp: 'rafaga' },
+  { id: 'kernel', nombre: 'KERNEL', lema: 'El núcleo de todo', vel: 0.8, salto: 4.2, fuerza: 1.3, esp: 'nucleo', jefe: true },
 ];
+PELEADORES.forEach((p) => { p.c = COLORES[p.id]; });
 const POR_ID = Object.fromEntries(PELEADORES.map((p) => [p.id, p]));
 // Escalera del modo competitivo: rival y dificultad (0 a 1) de cada nivel
 const ESCALERA = [
@@ -42,12 +41,12 @@ const DIFICULTADES = [['FACIL', 0.2], ['NORMAL', 0.45], ['DIFICIL', 0.7], ['EXPE
 
 /* ---------- Ataques (en pasos de 1/60 s) ---------- */
 const ATAQUES = {
-  golpe:  { ini: 4, act: 3, rec: 8,  dano: 5,  alcance: 15, altura: 'medio', aturde: 14, empuje: 2.2, sonido: 'golpe' },
-  patada: { ini: 7, act: 4, rec: 14, dano: 9,  alcance: 19, altura: 'medio', aturde: 18, empuje: 3,   sonido: 'patada' },
-  golpeB: { ini: 4, act: 3, rec: 9,  dano: 4,  alcance: 15, altura: 'bajo',  aturde: 13, empuje: 2,   sonido: 'golpe' },
-  barrida:{ ini: 8, act: 4, rec: 16, dano: 8,  alcance: 20, altura: 'bajo',  aturde: 18, empuje: 3,   sonido: 'patada' },
-  aerea:  { ini: 3, act: 9, rec: 4,  dano: 8,  alcance: 14, altura: 'alto',  aturde: 16, empuje: 2.5, sonido: 'patada' },
-  especial: { ini: 10, act: 6, rec: 18, dano: 13, alcance: 18, altura: 'medio', aturde: 22, empuje: 4, sonido: 'especial' },
+  golpe:  { ini: 4, act: 3, rec: 8,  dano: 5,  alcance: 23, altura: 'medio', aturde: 14, empuje: 2.2, sonido: 'golpe' },
+  patada: { ini: 7, act: 4, rec: 14, dano: 9,  alcance: 25, altura: 'medio', aturde: 18, empuje: 3,   sonido: 'patada' },
+  golpeB: { ini: 4, act: 3, rec: 9,  dano: 4,  alcance: 22, altura: 'bajo',  aturde: 13, empuje: 2,   sonido: 'golpe' },
+  barrida:{ ini: 8, act: 4, rec: 16, dano: 8,  alcance: 26, altura: 'bajo',  aturde: 18, empuje: 3,   sonido: 'patada' },
+  aerea:  { ini: 3, act: 9, rec: 4,  dano: 8,  alcance: 21, altura: 'alto',  aturde: 16, empuje: 2.5, sonido: 'patada' },
+  especial: { ini: 10, act: 6, rec: 18, dano: 13, alcance: 25, altura: 'medio', aturde: 22, empuje: 4, sonido: 'especial' },
 };
 const COSTO_ESPECIAL = 50;
 
@@ -66,12 +65,9 @@ const azar = Math.random;
 function crearFighters(canvas, events = {}) {
   const ctx = canvas.getContext('2d');
   const buf = document.createElement('canvas');
-  buf.width = W; buf.height = H;
+  buf.width = W * X2; buf.height = H * X2;
   const b = buf.getContext('2d');
   const fondo = dibujarFondo();
-  const vitrina = document.createElement('canvas');
-  vitrina.width = 40; vitrina.height = 36;
-  const vitrinaCtx = vitrina.getContext('2d');
   const emit = (n, ...a) => events[n]?.(...a);
   const sonar = (n) => emit('playSound', n);
 
@@ -97,7 +93,8 @@ function crearFighters(canvas, events = {}) {
 
   /* ---------- Peleador en combate ---------- */
   function crearLuchador(def, x, mira, ia = null, alterno = false) {
-    const c = alterno ? { ...def.c, top: def.c.topD, topD: '#222831', pan: '#444c5e' } : def.c;
+    // Si los dos eligen el mismo peleador, el rival usa colores alternos
+    const c = alterno ? { ...def.c, top: '#8a909e', top2: '#4b505c', pan: '#3a3f4a', pelo: '#d9d9d9' } : def.c;
     return {
       def, c, x, y: 0, vx: 0, vy: 0, mira, vida: 100, vidaVista: 100, energia: 0,
       estado: 'quieto', t: 0, ataque: null, golpeo: false, aturdido: 0, agachado: false, bloqueando: false,
@@ -251,7 +248,7 @@ function crearFighters(canvas, events = {}) {
     if (!puedeActuar(f)) { f.bloqueando = false; return; }
     const dist = Math.abs(o.x - f.x);
     const amenaza = (o.ataque && o.ataque.t < o.ataque.ini + o.ataque.act && dist < o.ataque.alcance + 10)
-      || proyectiles.some((p) => p.duenio === o && Math.abs(p.x - f.x) < 30 && Math.sign(f.x - p.x) === Math.sign(p.vx));
+      || proyectiles.some((p) => p.duenio === o && Math.abs(p.x - f.x) < 36 && Math.sign(f.x - p.x) === Math.sign(p.vx));
     // Defensa: reacciona según la dificultad
     if (amenaza && f.y >= 0 && azar() < lerp(0.04, 0.5, d)) {
       const bajo = o.ataque?.altura === 'bajo';
@@ -265,10 +262,10 @@ function crearFighters(canvas, events = {}) {
     f.iaT = Math.round(lerp(26, 5, d) + azar() * lerp(14, 4, d));
     f.iaPlan = null;
     // Ataque si está en rango
-    if (dist < 21 && azar() < lerp(0.35, 0.85, d)) {
+    if (dist < 27 && azar() < lerp(0.35, 0.85, d)) {
       if (f.energia >= COSTO_ESPECIAL && azar() < d * 0.5) { atacar(f, 'especial'); return; }
       const r = azar();
-      const tipo = dist < 15 ? (r < 0.5 ? 'golpe' : 'patada') : 'patada';
+      const tipo = dist < 22 ? (r < 0.5 ? 'golpe' : 'patada') : 'patada';
       if (o.bloqueando && !o.agachado && azar() < d) f.agachado = true;    // contra el bloqueo alto, ataque bajo
       atacar(f, tipo);
       return;
@@ -277,7 +274,7 @@ function crearFighters(canvas, events = {}) {
     if (dist > 50 && f.energia >= COSTO_ESPECIAL && ['proyectil', 'nucleo'].includes(f.def.esp) && azar() < d * 0.6) { atacar(f, 'especial'); return; }
     // Acercarse, saltar encima o retroceder
     const r = azar();
-    if (dist > 24) f.iaPlan = r < 0.12 * d && dist < 60 ? { arriba: true, adelante: true } : { adelante: true };
+    if (dist > 30) f.iaPlan = r < 0.12 * d && dist < 60 ? { arriba: true, adelante: true } : { adelante: true };
     else if (r < 0.25 * (1 - d)) f.iaPlan = {};                          // se queda quieto (error de principiante)
     else if (r < 0.45) f.iaPlan = { atras: true };
     else f.iaPlan = { adelante: true };
@@ -307,19 +304,19 @@ function crearFighters(canvas, events = {}) {
     }
     if (f.estado === 'ko' && f.y >= 0) f.vx *= 0.85;
     if (f.aturdido > 0 && f.y >= 0) f.vx *= 0.8;
-    f.x = Math.max(10, Math.min(W - 10, f.x));
+    f.x = Math.max(14, Math.min(W - 14, f.x));
     if (f.estado === 'ko' || f.gano) return;
     f.mira = o.x >= f.x ? 1 : -1;
   }
 
   function separar(a, c) {
-    if (Math.abs(a.y - c.y) > 20) return;
+    if (Math.abs(a.y - c.y) > 34) return;
     const dx = c.x - a.x;
-    const min = 11;
+    const min = 18;
     if (Math.abs(dx) < min) {
       const empuje = (min - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
       a.x -= empuje; c.x += empuje;
-      a.x = Math.max(10, Math.min(W - 10, a.x)); c.x = Math.max(10, Math.min(W - 10, c.x));
+      a.x = Math.max(14, Math.min(W - 14, a.x)); c.x = Math.max(14, Math.min(W - 14, c.x));
     }
   }
 
@@ -327,7 +324,7 @@ function crearFighters(canvas, events = {}) {
     const tipo = f.def.esp;
     if (tipo === 'proyectil' || tipo === 'nucleo') {
       const grande = tipo === 'nucleo';
-      proyectiles.push({ duenio: f, x: f.x + f.mira * 10, y: -18, vx: f.mira * (grande ? 1.5 : 2.1), dano: (grande ? 15 : 11) * f.def.fuerza, r: grande ? 5 : 3, color: f.c.proy, t: 0 });
+      proyectiles.push({ duenio: f, x: f.x + f.mira * 20, y: -26, vx: f.mira * (grande ? 1.5 : 2.1), dano: (grande ? 15 : 11) * f.def.fuerza, r: grande ? 5 : 3, color: f.c.proy, t: 0 });
       f.ataque.alcance = 0;            // el golpe lo da el proyectil
     } else if (tipo === 'embestida') {
       f.vx = f.mira * 3.4;
@@ -353,14 +350,14 @@ function crearFighters(canvas, events = {}) {
     const dx = (o.x - f.x) * f.mira;
     if (dx < -2 || dx > a.alcance) return;
     // Alturas: los bajos no alcanzan a alguien en el aire; los de pie alcanzan saltos bajos
-    if (a.altura === 'bajo' && o.y < -4) return;
-    if (a.altura !== 'alto' && o.y < -16) return;
-    if (a.nombre === 'aerea' && f.y < -24) return;
+    if (a.altura === 'bajo' && o.y < -6) return;
+    if (a.altura !== 'alto' && o.y < -24) return;
+    if (a.nombre === 'aerea' && f.y < -40) return;
     f.golpeo = true;
     a.golpes++;
     let dano = a.dano * f.def.fuerza * (multi ? 0.42 : 1);
     if (f.def.esp === 'muro' && a.nombre === 'especial') dano *= 1.1;
-    impacto(o, f, dano, a, f.x + f.mira * Math.min(dx, a.alcance - 2), -18 + (a.altura === 'bajo' ? 12 : 0) + f.y);
+    impacto(o, f, dano, a, f.x + f.mira * Math.min(dx - 6, a.alcance - 4), -36 + (a.altura === 'bajo' ? 24 : 0) + f.y);
   }
 
   function impacto(o, atacante, dano, a, cx, cy) {
@@ -401,7 +398,7 @@ function crearFighters(canvas, events = {}) {
     for (const p of proyectiles) {
       p.x += p.vx; p.t++;
       const o = p.duenio === p1 ? p2 : p1;
-      if (o.estado !== 'ko' && Math.abs(o.x - p.x) < p.r + 4 && o.y > -14 - p.r) {
+      if (o.estado !== 'ko' && Math.abs(o.x - p.x) < p.r + 8 && o.y > p.y - p.r - 2) {
         impacto(o, p.duenio, p.dano, { nombre: 'proyectil', altura: 'medio', aturde: 20, empuje: 3.2, sonido: 'especial' }, p.x, p.y);
         p.fin = true;
       }
@@ -496,16 +493,15 @@ function crearFighters(canvas, events = {}) {
   function arrancar() { ultimo = performance.now(); acumulado = 0; if (!frame) frame = requestAnimationFrame(bucle); }
 
   /* ---------- Dibujo ---------- */
-  function rect(x, y, w, h, color) { b.fillStyle = color; b.fillRect(Math.round(x), Math.round(y), w, h); }
+  // rect: en unidades del tablero · px: en píxeles de arte (el doble de fino)
+  function rect(x, y, w, h, color) { b.fillStyle = color; b.fillRect(Math.round(x * X2), Math.round(y * X2), w * X2, h * X2); }
+  function px(x, y, w, h, color) { b.fillStyle = color; b.fillRect(Math.round(x), Math.round(y), w, h); }
 
   function dibujar() {
     b.clearRect(0, 0, W, H);
     b.drawImage(fondo, 0, 0);
     // Luces de los racks que parpadean
-    for (let i = 0; i < 18; i++) {
-      const on = ((tic >> 4) + i * 7) % 5 < 2;
-      rect(14 + (i % 6) * 4 + (i > 11 ? 104 : i > 5 ? 52 : 0) - (i > 5 && i <= 11 ? 0 : 0), 42 + (i % 3) * 9, 1, 1, on ? (i % 4 ? '#39ff88' : '#ffb000') : '#1b2a44');
-    }
+    LEDS.forEach(([x, y], i) => { const on = ((tic >> 4) + i * 7) % 5 < 2; px(x, y, 2, 1, on ? (i % 4 ? '#39ff88' : '#ffb000') : '#1b2a44'); });
     if (fase === 'menu') {
       // Antes de empezar solo se ve el escenario: el menú aparece al presionar A
       if (state === 'playing') { dibujarMenu(); return; }
@@ -515,9 +511,9 @@ function crearFighters(canvas, events = {}) {
     }
     const { p1, p2 } = combate;
     for (const f of [p2, p1]) sombra(f);
-    for (const f of [p2, p1]) dibujarLuchador(b, f, Math.round(f.x), PISO + Math.round(f.y), 1);
+    for (const f of [p2, p1]) dibujarPeleador(b, f, f.x * X2, (PISO + f.y) * X2, f.mira);
     for (const p of proyectiles) dibujarProyectil(p);
-    for (const c of chispas) { c.x += c.vx; c.y += c.vy; c.vy += 0.15; rect(c.x, PISO + c.y, 1, 1, c.color); }
+    for (const c of chispas) { c.x += c.vx; c.y += c.vy; c.vy += 0.15; px(c.x * X2, (PISO + c.y) * X2, 2, 2, c.color); }
     hud();
     // Al lienzo real, escalado y con temblor
     const sx = temblor ? Math.round((azar() - 0.5) * 3 * escala) : 0;
@@ -529,25 +525,34 @@ function crearFighters(canvas, events = {}) {
   }
 
   function sombra(f) {
-    const ancho = Math.max(6, 12 + f.y / 4);
-    b.fillStyle = 'rgba(0,0,0,.35)';
-    b.fillRect(Math.round(f.x - ancho / 2), PISO, Math.round(ancho), 2);
+    const ancho = Math.max(12, 26 + f.y / 3) * X2;
+    b.fillStyle = 'rgba(0,0,0,.38)';
+    b.beginPath();
+    b.ellipse(f.x * X2, PISO * X2 + 1, ancho / 2, 3, 0, 0, Math.PI * 2);
+    b.fill();
   }
 
   function dibujarProyectil(p) {
-    const x = Math.round(p.x), y = PISO + Math.round(p.y);
+    const x = Math.round(p.x * X2), y = Math.round((PISO + p.y) * X2);
     const pul = (p.t >> 2) % 2;
-    b.fillStyle = p.color;
+    const s = Math.sign(p.vx);
+    // Estela
+    for (let i = 1; i <= 4; i++) { b.globalAlpha = 0.5 - i * 0.1; px(x - s * (6 + i * 5), y - 2 + (i % 2), 4, 4, p.color); }
+    b.globalAlpha = 1;
     if (p.r > 3) {
-      // Núcleo: un rombo grande que late
-      for (let i = -p.r; i <= p.r; i++) { const w = (p.r - Math.abs(i)) * 2 + 1 + pul; b.fillRect(x - Math.floor(w / 2), y + i, w, 1); }
-      rect(x - 1, y - 1, 3, 3, '#ffffff');
+      // Núcleo: esfera de energía que late
+      const r = p.r * X2 + pul;
+      b.fillStyle = p.color; b.beginPath(); b.arc(x, y, r, 0, Math.PI * 2); b.fill();
+      b.fillStyle = '#ffffff'; b.beginPath(); b.arc(x - 2, y - 2, r * 0.45, 0, Math.PI * 2); b.fill();
     } else {
-      // Llaves de código { } que avanzan
-      const s = Math.sign(p.vx);
-      rect(x - 3, y - 3, 1, 7, p.color); rect(x - 2, y - 3, 1, 1, p.color); rect(x - 2, y + 3, 1, 1, p.color); rect(x - 4, y, 1, 1, p.color);
-      rect(x + 3, y - 3, 1, 7, p.color); rect(x + 2, y - 3, 1, 1, p.color); rect(x + 2, y + 3, 1, 1, p.color); rect(x + 4, y, 1, 1, p.color);
-      rect(x - s * (6 + pul), y, 2, 1, p.color);
+      // Llaves de código { } brillantes
+      b.fillStyle = p.color;
+      for (const [dx, lado] of [[-6, -1], [5, 1]]) {
+        px(x + dx, y - 6, 2, 13, p.color);
+        px(x + dx - lado * 2, y - 7, 3, 2, p.color); px(x + dx - lado * 2, y + 6, 3, 2, p.color);
+        px(x + dx + lado * 2, y - 1, 2, 3, p.color);
+      }
+      px(x - 1, y - 1, 3, 3, '#ffffff');
     }
   }
 
@@ -658,119 +663,14 @@ function crearFighters(canvas, events = {}) {
     const i = pantallaMenu === 'peleador' ? eleccion.peleador : eleccion.rival;
     const def = lista[Math.min(i, lista.length - 1)];
     texto(pantallaMenu === 'peleador' ? 'TU PELEADOR' : 'TU RIVAL', W / 2, 37, 5, '#ffffff');
-    // El peleador se dibuja en un lienzo pequeño y se amplía al centro
-    const muestra = { def, c: def.c, x: 0, y: 0, mira: pantallaMenu === 'peleador' ? 1 : -1, estado: 'quieto', t: tic, vida: 100 };
-    vitrinaCtx.clearRect(0, 0, 40, 36);
-    dibujarLuchador(vitrinaCtx, muestra, 20, 35, 1);
-    const zoom = 1.5;
-    ctx.drawImage(vitrina, (W / 2 - 20 * zoom) * escala, 42 * escala, 40 * zoom * escala, 36 * zoom * escala);
+    const muestra = { def, c: def.c, x: 0, y: 0, mira: 1, estado: 'quieto', t: tic, vida: 100 };
+    dibujarPeleador(ctx, muestra, (W / 2) * escala, 93 * escala, pantallaMenu === 'peleador' ? 1 : -1, { escala: escala * 0.5, sinMezcla: true, pose: 'guardia' });
     texto('◀', 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
     texto('▶', W - 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
     texto(def.nombre, W / 2, 99, 6, '#ffd23f');
     texto(def.lema.toUpperCase(), W / 2, 107, 3, '#8fd2ff');
     texto(eleccion.modo === 0 && pantallaMenu === 'peleador' ? `A NIVEL ${nivelActual()} · B ATRAS` : 'A ELEGIR · B ATRAS', W / 2, 116, 3, '#7ee081');
     if (!lista.includes(POR_ID.kernel) && pantallaMenu !== 'peleador') texto('VENCE EL NIVEL 10 PARA USAR AL KERNEL', W / 2, 30, 2.6, '#7d8bb0');
-  }
-
-  /* ---------- Un peleador en pixel art, dibujado por partes ----------
-     (x, y) son sus pies. Todo se dibuja mirando a la derecha y se refleja si mira a la izquierda. */
-  function dibujarLuchador(g, f, x, y, s) {
-    const c = f.c;
-    const m = f.mira;
-    const r = (lx, ly, w, h, color) => { g.fillStyle = color; g.fillRect(m === 1 ? x + lx * s : x - (lx + w) * s, y + ly * s, w * s, h * s); };
-    const a = f.ataque;
-    const fase = a ? (a.t < a.ini ? 'carga' : a.t < a.ini + a.act ? 'golpe' : 'vuelta') : null;
-    const nombreA = a?.nombre;
-
-    if (f.estado === 'ko' && f.y >= 0) {
-      // Tirado en el piso
-      r(-14, -5, 10, 4, c.pan); r(-4, -6, 9, 5, c.top); r(5, -7, 6, 6, c.piel); r(9, -6, 1, 1, c.ojo); r(7, -8, 4, 2, c.pelo);
-      return;
-    }
-    const enAire = f.y < 0;
-    const agachado = (f.agachado || nombreA === 'golpeB' || nombreA === 'barrida') && !enAire;
-    const k = agachado ? 5 : 0;
-    const bob = f.estado === 'quieto' && (f.t >> 4) % 2 ? 1 : 0;
-    const golpeado = f.estado === 'golpeado';
-    const lean = golpeado ? -1 : nombreA === 'patada' && fase === 'golpe' ? -1 : 0;
-    const paso2 = (f.t >> 3) % 2;
-    const kick = (nombreA === 'patada' || nombreA === 'aerea') && fase === 'golpe';
-    const barrida = nombreA === 'barrida' && fase === 'golpe';
-    const yb = k + bob;
-
-    // Brazo de atrás
-    if (golpeado) { r(-7 + lean, -19 + yb, 2, 4, c.topD); r(-8 + lean, -16 + yb, 2, 3, c.piel); }
-    else if (f.gano) { r(-6, -19 + yb, 2, 5, c.topD); }
-    else { r(-5 + lean, -19 + yb, 2, 4, c.topD); r(-4 + lean, -16 + yb, 5, 2, c.piel); }
-
-    // Piernas
-    if (enAire) {
-      r(-4, -9, 3, 5, c.panD); r(-4, -5, 3, 2, c.zap);
-      if (kick) { r(0, -9, 11, 3, c.pan); r(10, -10, 3, 4, c.zap); }
-      else { r(0, -10, 5, 3, c.pan); r(3, -8, 3, 4, c.pan); r(3, -5, 4, 2, c.zap); }
-    } else if (agachado) {
-      r(-5, -5, 4, 5, c.panD); r(-6, -2, 5, 2, c.zap);
-      if (barrida) { r(1, -3, 13, 3, c.pan); r(13, -4, 3, 4, c.zap); }
-      else { r(1, -5, 5, 3, c.pan); r(4, -5, 3, 5, c.pan); r(4, -2, 4, 2, c.zap); }
-    } else if (kick) {
-      r(-4, -10, 3, 10, c.panD); r(-5, -2, 4, 2, c.zap);
-      r(1, -12, 12, 3, c.pan); r(12, -13, 3, 4, c.zap);
-    } else {
-      const abre = f.estado === 'camina' ? (paso2 ? 1 : -1) : 0;
-      r(-4 - abre, -10, 3, 10, c.panD); r(-5 - abre, -2, 4, 2, c.zap);
-      r(1 + abre, -10, 3, 10, c.pan); r(1 + abre, -2, 4, 2, c.zap);
-    }
-
-    // Torso (Kernel lleva túnica larga)
-    if (f.def.id === 'kernel') {
-      r(-5 + lean, -20 + yb, 10, agachado ? 14 : 17, c.top); r(-5 + lean, -20 + yb, 2, agachado ? 14 : 17, c.topD);
-      for (let i = 0; i < 3; i++) r(-1 + lean + i * 2, -16 + yb + i * 3, 1, 2, c.ojo);
-    } else {
-      r(-4 + lean, -20 + yb, 8, 10, c.top); r(-4 + lean, -20 + yb, 2, 10, c.topD);
-      r(-4 + lean, -11 + yb, 8, 1, c.acc);
-      if (f.def.id === 'glitch') { r(-4 + lean, -17 + yb, 8, 1, '#1a1a1a'); r(-4 + lean, -14 + yb, 8, 1, '#1a1a1a'); }
-      if (f.def.id === 'firewall') { r(-2 + lean, -18 + yb, 1, 2, c.topD); r(1 + lean, -15 + yb, 1, 2, c.topD); r(-4 + lean, -16 + yb, 8, 1, c.topD); }
-    }
-
-    // Cabeza
-    const hx = lean + (golpeado ? -1 : 0);
-    const hy = -28 + yb;
-    r(-3 + hx, hy, 7, 7, c.piel);
-    r(1 + hx, hy + 2, 2, 2, golpeado ? '#ffffff' : c.ojo);
-    if (!golpeado) r(2 + hx, hy + 5, 2, 1, '#5a2a2a');
-    accesorio(r, f.def.id, c, hx, hy);
-
-    // Brazo de adelante
-    const golpeando = fase === 'golpe';
-    if (f.gano) { r(3, -26 + yb, 2, 7, c.top); r(3, -28 + yb, 3, 3, c.piel); }
-    else if (golpeado) { r(-1 + lean, -19 + yb, 2, 4, c.top); r(-2 + lean, -16 + yb, 2, 3, c.piel); }
-    else if (f.estado === 'bloqueo' || (f.bloqueando && !a)) { r(4, -24 + yb, 3, 9, c.piel); r(3, -20 + yb, 2, 4, c.top); }
-    else if (nombreA === 'especial' && fase !== 'vuelta') {
-      const ex = fase === 'golpe' ? 8 : 4;
-      r(3, -19 + yb, ex, 2, c.top); r(3, -16 + yb, ex, 2, c.topD);
-      r(3 + ex, -20 + yb, 3, 6, c.piel);
-      if (fase === 'golpe' && f.def.esp === 'muro') { for (let i = 0; i < 4; i++) r(10 + i * 2, -26 + yb + ((f.t + i) % 3), 2, 26 - ((f.t + i) % 3), i % 2 ? c.proy : '#ffd23f'); }
-      if (fase === 'golpe' && (f.def.esp === 'embestida' || f.def.esp === 'rafaga')) { r(-12, -18 + yb, 6, 1, c.proy); r(-14, -12 + yb, 8, 1, c.proy); r(-10, -24 + yb, 5, 1, c.proy); }
-      if (fase === 'carga' && (f.t >> 1) % 2) r(6 + ex, -18 + yb, 2, 2, c.proy);
-    } else if ((nombreA === 'golpe' || nombreA === 'golpeB') && golpeando) {
-      r(3, -19 + yb, 8, 2, c.top); r(10, -20 + yb, 3, 3, c.piel);
-    } else if ((nombreA === 'golpe' || nombreA === 'golpeB') && fase === 'carga') {
-      r(3, -19 + yb, 4, 2, c.top); r(6, -20 + yb, 3, 3, c.piel);
-    } else {
-      r(3 + lean, -19 + yb, 2, 4, c.top); r(4 + lean, -17 + yb, 5, 2, c.piel);
-    }
-  }
-
-  function accesorio(r, id, c, hx, hy) {
-    if (id === 'bit') { r(-3 + hx, hy - 1, 7, 2, c.pelo); r(-4 + hx, hy - 2, 9, 1, '#20242e'); r(-4 + hx, hy + 1, 2, 3, c.acc); }
-    else if (id === 'root') { r(-4 + hx, hy - 2, 9, 3, c.top); r(-4 + hx, hy + 1, 2, 6, c.top); r(0 + hx, hy + 2, 4, 1, c.ojo); }
-    else if (id === 'glitch') { r(-1 + hx, hy - 3, 1, 3, '#1a1a1a'); r(2 + hx, hy - 4, 1, 4, '#1a1a1a'); r(-2 + hx, hy - 4, 1, 1, '#ffe066'); r(3 + hx, hy - 5, 1, 1, '#ffe066'); }
-    else if (id === 'firewall') { r(-4 + hx, hy - 2, 9, 4, c.top); r(0 + hx, hy + 2, 4, 2, c.acc); r(-4 + hx, hy + 2, 2, 4, c.topD); }
-    else if (id === 'cache') { r(-4 + hx, hy - 1, 8, 3, c.pelo); r(-6 + hx, hy + 1, 2, 6, c.pelo); r(-5 + hx, hy + 2, 1, 1, '#ffd23f'); }
-    else if (id === 'kernel') {
-      r(-4 + hx, hy - 1, 9, 3, c.top); r(-4 + hx, hy + 1, 2, 7, c.top);
-      r(-3 + hx, hy - 3, 7, 1, c.acc); r(-3 + hx, hy - 4, 1, 1, c.acc); r(0 + hx, hy - 5, 1, 2, c.acc); r(3 + hx, hy - 4, 1, 1, c.acc);
-    }
   }
 
   /* ---------- Lo que usa la consola ---------- */
@@ -826,33 +726,51 @@ function crearFighters(canvas, events = {}) {
   };
 }
 
-/* Escenario: un cuarto de servidores (se dibuja una sola vez) */
+/* Escenario: un cuarto de servidores de noche, a 320 × 240 (se dibuja una sola vez) */
 function dibujarFondo() {
   const c = document.createElement('canvas');
-  c.width = W; c.height = H;
+  c.width = W * X2; c.height = H * X2;
   const g = c.getContext('2d');
   const r = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
-  r(0, 0, W, H, '#0a1430');
-  for (let y = 0; y < 70; y += 6) r(0, y, W, 1, '#0d1938');
-  // Ventana con la ciudad de noche al fondo
-  r(62, 10, 36, 26, '#132653'); r(62, 10, 36, 1, '#24407a');
-  for (let i = 0; i < 9; i++) r(64 + i * 4, 36 - (5 + (i * 7) % 14), 3, 5 + (i * 7) % 14, '#0b1a3c');
-  r(79, 10, 1, 26, '#24407a'); r(62, 22, 36, 1, '#24407a');
-  // Racks de servidores
-  for (const x0 of [10, 62, 114]) {
-    if (x0 === 62) continue;
-    r(x0, 36, 36, 70, '#111d36'); r(x0, 36, 36, 2, '#22355c');
-    for (let y = 40; y < 100; y += 9) { r(x0 + 2, y, 32, 7, '#16264a'); r(x0 + 2, y + 6, 32, 1, '#0b1428'); r(x0 + 26, y + 2, 6, 3, '#0b1428'); }
+  const P = PISO * X2;
+  // Pared con degradado y paneles
+  const cielo = g.createLinearGradient(0, 0, 0, P);
+  cielo.addColorStop(0, '#081028'); cielo.addColorStop(1, '#0f1d40');
+  g.fillStyle = cielo; g.fillRect(0, 0, 320, P);
+  for (let x = 0; x < 320; x += 40) r(x, 0, 1, P, '#0c1838');
+  // Ventanal con la ciudad de noche
+  r(112, 22, 96, 66, '#0a1a3e');
+  for (let i = 0; i < 40; i++) r(114 + ((i * 37) % 92), 24 + ((i * 53) % 24), 1, 1, i % 3 ? '#4e6fae' : '#c7d8ff');   // estrellas
+  for (let i = 0; i < 14; i++) {
+    const alto = 18 + ((i * 29) % 34), ancho = 6 + (i * 3) % 5, x = 113 + i * 7;
+    r(x, 88 - alto, ancho, alto, i % 2 ? '#0c1730' : '#101e3d');
+    for (let y = 88 - alto + 3; y < 86; y += 4) for (let xx = x + 1; xx < x + ancho - 1; xx += 2) if ((xx * 7 + y * 3 + i) % 5 === 0) r(xx, y, 1, 1, '#ffd479');
   }
-  r(56, 40, 48, 66, '#0e1830');
-  r(60, 44, 40, 24, '#05101f'); // monitor
-  for (let i = 0; i < 5; i++) r(63, 47 + i * 4, 8 + ((i * 13) % 22), 1, ['#39ff88', '#2fa8ff', '#ffd23f', '#8fd2ff', '#e040fb'][i]);
-  r(78, 68, 4, 6, '#0b1428');
-  // Piso con baldosas y reflejo
-  r(0, PISO, W, H - PISO, '#14213f');
-  r(0, PISO, W, 1, '#2fa8ff');
-  for (let x = 0; x < W; x += 16) r(x, PISO + 1, 1, H - PISO, '#1b2a50');
-  r(0, PISO + 7, W, 1, '#1b2a50');
+  r(110, 20, 100, 2, '#2a4278'); r(110, 88, 100, 3, '#2a4278'); r(110, 20, 2, 70, '#2a4278'); r(208, 20, 2, 70, '#2a4278'); r(159, 22, 2, 66, '#1d3260');
+  // Racks de servidores a los lados
+  for (const x0 of [14, 232]) {
+    r(x0, 64, 76, P - 64, '#0c162e'); r(x0, 64, 76, 3, '#2b4475'); r(x0, 64, 3, P - 64, '#1c2d52'); r(x0 + 73, 64, 3, P - 64, '#070d1d');
+    for (let y = 72; y < P - 8; y += 14) {
+      r(x0 + 6, y, 64, 11, '#14244a'); r(x0 + 6, y, 64, 1, '#24396a'); r(x0 + 6, y + 10, 64, 1, '#08101f');
+      for (let v = 0; v < 6; v++) r(x0 + 30 + v * 5, y + 3, 3, 5, '#0a1428');   // rejillas
+      LEDS.push([x0 + 10, y + 4], [x0 + 15, y + 4], [x0 + 20, y + 4]);
+    }
+  }
+  // Escritorio con monitor en el centro, detrás de la pelea
+  r(120, 120, 80, 4, '#2a3e6a'); r(124, 124, 4, P - 124, '#16264a'); r(192, 124, 4, P - 124, '#16264a');
+  r(132, 92, 56, 28, '#05101f'); r(132, 92, 56, 2, '#24396a');
+  ['#39ff88', '#2fa8ff', '#ffd23f', '#8fd2ff', '#e040fb', '#39ff88'].forEach((col, i) => r(136 + (i % 2) * 4, 96 + i * 4, 10 + ((i * 13) % 30), 2, col));
+  r(156, 120, 8, 2, '#0b1428');
+  // Cables que cuelgan del techo
+  g.strokeStyle = '#06102a'; g.lineWidth = 2;
+  for (const [a, b2] of [[30, 120], [200, 300]]) { g.beginPath(); g.moveTo(a, 0); g.quadraticCurveTo((a + b2) / 2, 40, b2, 0); g.stroke(); }
+  // Piso con baldosas en perspectiva y reflejo de la luz
+  const piso = g.createLinearGradient(0, P, 0, 240);
+  piso.addColorStop(0, '#1a2a52'); piso.addColorStop(1, '#0b1430');
+  g.fillStyle = piso; g.fillRect(0, P, 320, 240 - P);
+  r(0, P, 320, 2, '#2fa8ff'); r(0, P + 2, 320, 1, '#1b5f9c');
+  for (let i = -10; i <= 10; i++) { g.strokeStyle = '#162448'; g.lineWidth = 1; g.beginPath(); g.moveTo(160 + i * 18, P + 3); g.lineTo(160 + i * 44, 240); g.stroke(); }
+  for (const y of [P + 9, P + 18]) r(0, y, 320, 1, '#162448');
   return c;
 }
 
