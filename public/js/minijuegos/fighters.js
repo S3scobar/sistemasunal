@@ -22,15 +22,27 @@ const NIVELES = 10;
 
 /* ---------- Peleadores ----------
    vel: caminar (px/paso) · salto · fuerza: multiplica el daño · esp: su ataque especial */
+/* ---------- Peleadores ----------
+   vel: caminar · salto · fuerza: multiplica el daño · ritmo: multiplica la duración de los golpes (menos = más rápido)
+   alcance: multiplica el alcance · cadena: cuántos golpes caben en un combo · armadura: multiplica el daño recibido
+   esp: poder X · super: poder Y · rasgo: lo que lo hace distinto (se muestra al elegirlo) */
 const PELEADORES = [
-  { id: 'aegis',  nombre: 'AEGIS',  lema: 'Exoarmadura con escudo de energia', vel: 0.75, salto: 3.28, fuerza: 1.15, esp: 'embestida' },
-  { id: 'lumen',  nombre: 'LUMEN',  lema: 'Elfo de la antorcha de plasma', vel: 0.95, salto: 3.52, fuerza: 0.95, esp: 'llama' },
-  { id: 'arco',   nombre: 'ARCO',   lema: 'Arquera de flechas de luz', vel: 0.95, salto: 3.6, fuerza: 0.9, esp: 'flechas' },
-  { id: 'volt',   nombre: 'VOLT',   lema: 'Espada de alto voltaje', vel: 1.1, salto: 3.68, fuerza: 0.95, esp: 'rafaga' },
-  { id: 'hexa',   nombre: 'HEXA',   lema: 'Bruja de los circuitos', vel: 0.85, salto: 3.44, fuerza: 1, esp: 'orbe' },
-  { id: 'forja',  nombre: 'FORJA',  lema: 'Enano del hacha hidraulica', vel: 0.7, salto: 3.04, fuerza: 1.3, esp: 'sismo' },
-  { id: 'glitch', nombre: 'GLITCH', lema: 'El duende del error', vel: 1.2, salto: 3.76, fuerza: 0.85, esp: 'teleport' },
-  { id: 'kernel', nombre: 'KERNEL', lema: 'Hechicero del nucleo en llamas', vel: 0.85, salto: 3.36, fuerza: 1.3, esp: 'nucleo', jefe: true },
+  { id: 'aegis', nombre: 'AEGIS', lema: 'Exoarmadura con escudo de energia', vel: 0.62, salto: 3.1, fuerza: 1.1, ritmo: 1.15, alcance: 1, cadena: 3, armadura: 0.8,
+    esp: 'embestida', super: 'domo', poderX: 'CARGA DE ESCUDO', poderY: 'DOMO DE ENERGIA', rasgo: 'TANQUE: RECIBE MENOS DANO' },
+  { id: 'lumen', nombre: 'LUMEN', lema: 'Elfo de la antorcha de plasma', vel: 0.78, salto: 3.5, fuerza: 1, ritmo: 1, alcance: 1.25, cadena: 3,
+    esp: 'llama', super: 'pilar', poderX: 'OLA DE FUEGO', poderY: 'PILARES DE PLASMA', rasgo: 'LA ANTORCHA LLEGA MAS LEJOS' },
+  { id: 'arco', nombre: 'ARCO', lema: 'Arquera de flechas de luz', vel: 0.8, salto: 3.6, fuerza: 0.85, ritmo: 0.95, alcance: 0.9, cadena: 2, costoX: 35,
+    esp: 'flechas', super: 'lluvia', poderX: 'TRIPLE FLECHA', poderY: 'LLUVIA DE LUZ', rasgo: 'A DISTANCIA: PODER MAS BARATO' },
+  { id: 'volt', nombre: 'VOLT', lema: 'Espada de alto voltaje', vel: 0.92, salto: 3.7, fuerza: 0.9, ritmo: 0.75, alcance: 1.1, cadena: 4,
+    esp: 'rafaga', super: 'relampago', poderX: 'RAFAGA VOLTAICA', poderY: 'RELAMPAGO', rasgo: 'VELOZ: COMBOS DE 4 GOLPES' },
+  { id: 'hexa', nombre: 'HEXA', lema: 'Bruja de los circuitos', vel: 0.72, salto: 3.4, fuerza: 0.9, ritmo: 1, alcance: 1, cadena: 2, costoX: 40,
+    esp: 'orbe', super: 'maldicion', poderX: 'ORBE HEX', poderY: 'MALDICION', rasgo: 'SU MALDICION VUELVE LENTO AL RIVAL' },
+  { id: 'forja', nombre: 'FORJA', lema: 'Enano del hacha hidraulica', vel: 0.58, salto: 3, fuerza: 1.35, ritmo: 1.3, alcance: 1.05, cadena: 2, superArmadura: true,
+    esp: 'sismo', super: 'terremoto', poderX: 'GOLPE SISMICO', poderY: 'TERREMOTO', rasgo: 'NO SE DETIENE AL ATACAR' },
+  { id: 'glitch', nombre: 'GLITCH', lema: 'El duende del error', vel: 1, salto: 3.8, fuerza: 0.85, ritmo: 0.8, alcance: 0.95, cadena: 4, dobleSalto: true,
+    esp: 'teleport', super: 'pantallazo', poderX: 'SALTO DE ERROR', poderY: 'PANTALLAZO AZUL', rasgo: 'DOBLE SALTO Y COMBOS DE 4' },
+  { id: 'kernel', nombre: 'KERNEL', lema: 'Hechicero del nucleo en llamas', vel: 0.7, salto: 3.4, fuerza: 1.2, ritmo: 1, alcance: 1.15, cadena: 3, armadura: 0.85, jefe: true,
+    esp: 'nucleo', super: 'apocalipsis', poderX: 'NUCLEO IGNEO', poderY: 'APOCALIPSIS', rasgo: 'JEFE: FUERZA Y ARMADURA' },
 ];
 PELEADORES.forEach((p) => { p.c = COLORES[p.id]; });
 const POR_ID = Object.fromEntries(PELEADORES.map((p) => [p.id, p]));
@@ -52,7 +64,10 @@ const ATAQUES = {
   aerea:  { ini: 3, act: 9, rec: 4,  dano: 8,  alcance: 14, altura: 'alto',  aturde: 16, empuje: 2.5, sonido: 'patada' },
   especial: { ini: 10, act: 6, rec: 18, dano: 13, alcance: 16, altura: 'medio', aturde: 22, empuje: 4, sonido: 'especial' },
 };
-const COSTO_ESPECIAL = 50;
+const COSTO_ESPECIAL = 50;   // poder X (algunos cuestan menos)
+const COSTO_SUPER = 100;     // poder Y: barra llena
+ATAQUES.super = { ini: 6, act: 34, rec: 16, dano: 0, alcance: 0, altura: 'medio', aturde: 0, empuje: 0, sonido: 'especial' };
+const costoX = (f) => f.def.costoX || COSTO_ESPECIAL;
 
 /* ---------- Teclado ---------- */
 const TECLAS = {
@@ -60,7 +75,8 @@ const TECLAS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'a', KeyZ: 'a', Space: 'a', Enter: 'a',
   KeyK: 'b', KeyX: 'b', Backspace: 'b',
-  KeyL: 'esp', KeyC: 'esp',
+  KeyL: 'x', KeyC: 'x', KeyU: 'x',
+  KeyI: 'y', KeyV: 'y', KeyO: 'y',
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -88,8 +104,11 @@ function crearFighters(canvas, events = {}) {
   let combate = null;          // { modo, nivel, d, p1, p2, rondas:[a,b], ronda, tiempo, ganadorRonda }
   let proyectiles = [], chispas = [], textos = [];
   let pausaGolpe = 0, temblor = 0;
+  let congelar = 0, cine = null;   // pausa dramática al usar un poder (cine: quién y cuál)
+  let efectos = [];                // pilares, flechas que caen, círculos de maldición
+  let saltoPedido = false;         // para el doble salto (se pide al presionar arriba)
+  let tuto = null;                 // progreso del tutorial
   const tecla = { left: false, right: false, up: false, down: false, a: false, b: false };
-  let ultimaA = -99, ultimaB = -99;
 
   const progreso = () => Math.max(0, Math.min(NIVELES, Number(events.progreso?.()) || 0));
   const nivelActual = () => Math.min(progreso() + 1, NIVELES);
@@ -103,10 +122,12 @@ function crearFighters(canvas, events = {}) {
       def, c, x, y: 0, vx: 0, vy: 0, mira, vida: 100, vidaVista: 100, energia: 0,
       estado: 'quieto', t: 0, ataque: null, golpeo: false, aturdido: 0, agachado: false, bloqueando: false,
       ia, iaT: 0, iaPlan: null, gano: false,
+      cadena: 0, cancelable: false, combo: 0, domo: 0, maldito: 0, dobleUsado: false, aura: 0,
     };
   }
 
   function empezarCombate() {
+    if (eleccion.modo === 2) { empezarTutorial(); return; }
     const modo = eleccion.modo === 0 ? 'competitivo' : 'libre';
     const jugador = elegibles()[Math.min(eleccion.peleador, elegibles().length - 1)];
     let rivalDef, d, nivel = 0;
@@ -128,14 +149,64 @@ function crearFighters(canvas, events = {}) {
     ponerFase('previa');
   }
 
+  // Tutorial: tu peleador contra un robot de práctica que no hace daño
+  const ROBOT = { id: 'aegis', nombre: 'ROBOT', lema: 'Muñeco de practica', vel: 0.6, salto: 3, fuerza: 0.2, ritmo: 1.2, alcance: 1, cadena: 2, esp: 'embestida', super: 'domo' };
+  function empezarTutorial() {
+    const jugador = elegibles()[Math.min(eleccion.peleador, elegibles().length - 1)];
+    const robot = crearLuchador({ ...ROBOT, c: COLORES.aegis }, 104, -1, { d: 0, robot: true }, true);
+    combate = { modo: 'tutorial', nivel: 0, d: 0, p1: crearLuchador(jugador, 52, 1), p2: robot, rondas: [0, 0], ronda: 1, tiempo: RONDA_SEG * 60, ganadorRonda: null };
+    tuto = { paso: 0, bien: 0, camino: 0, saltos: 0, agachado: 0, usados: {}, comboMax: 0, bloqueos: 0 };
+    emit('onScoreChange', 0);
+    reiniciarRonda();
+    ponerFase('pelea');
+    sonar('ronda');
+  }
+  const PASOS = (f) => [
+    { txt: 'MUEVETE A LOS LADOS', ok: () => tuto.camino > 40 },
+    { txt: 'SALTA: ARRIBA', ok: () => tuto.saltos > 0 },
+    { txt: 'AGACHATE: ABAJO', ok: () => tuto.agachado > 40 },
+    { txt: 'GOLPE: BOTON A', ok: () => tuto.usados.golpe },
+    { txt: 'PATADA: BOTON B', ok: () => tuto.usados.patada },
+    { txt: 'ATAQUE BAJO: ABAJO + A', ok: () => tuto.usados.golpeB || tuto.usados.barrida },
+    { txt: `COMBO: ${f.def.cadena} GOLPES SEGUIDOS (A A B)`, ok: () => tuto.comboMax >= f.def.cadena },
+    { txt: 'BLOQUEA: MANTEN ATRAS', ok: () => tuto.bloqueos >= 2, robotAtaca: true },
+    { txt: `PODER X: ${f.def.poderX}`, ok: () => tuto.usados.especial, energia: costoX(f) },
+    { txt: `SUPER Y: ${f.def.poderY}`, ok: () => tuto.usados.super, energia: COSTO_SUPER },
+  ];
+  function pasoTutorial() {
+    const { p1, p2 } = combate;
+    // En el tutorial nadie pierde: la vida se recupera sola
+    for (const f of [p1, p2]) f.vida = Math.max(f.vida, 30) + (f.vida < 100 ? 0.3 : 0);
+    if (p1.estado === 'agachado') tuto.agachado++;
+    const pasos = PASOS(p1);
+    const actual = pasos[tuto.paso];
+    if (actual.energia && p1.energia < actual.energia && !p1.ataque) p1.energia = actual.energia;
+    // En el paso de bloquear, el robot se acerca de una vez para que ataque enseguida
+    if (actual.robotAtaca && tuto.preparado !== tuto.paso) {
+      tuto.preparado = tuto.paso;
+      p2.x = Math.max(12, Math.min(W - 12, p1.x + (p1.x < W / 2 ? 20 : -20)));
+      p2.iaT = 20;
+      chispa(p2.x, -15, '#8fd2ff', 8);
+    }
+    if (tuto.bien > 0) { if (--tuto.bien === 0) { tuto.paso++; if (tuto.paso >= pasos.length) finTutorial(); } return; }
+    if (actual.ok()) { tuto.bien = 50; sonar('elegir'); }
+  }
+  function finTutorial() {
+    ponerFase('finCombate');
+    state = 'over';
+    emit('onStateChange');
+    sonar('record');
+    emit('onEnd', 0, true, '', { titulo: '¡Tutorial completado!', mensaje: `Ya dominas a ${combate.p1.def.nombre}. Prueba el modo competitivo.` });
+  }
+
   function reiniciarRonda() {
     const { p1, p2 } = combate;
     for (const [f, x, m] of [[p1, 48, 1], [p2, 112, -1]]) {
-      Object.assign(f, { x, y: 0, vx: 0, vy: 0, mira: m, vida: 100, vidaVista: 100, estado: 'quieto', t: 0, ataque: null, aturdido: 0, agachado: false, bloqueando: false, gano: false });
+      Object.assign(f, { x, y: 0, vx: 0, vy: 0, mira: m, vida: 100, vidaVista: 100, estado: 'quieto', t: 0, ataque: null, aturdido: 0, agachado: false, bloqueando: false, gano: false, domo: 0, maldito: 0, cadena: 0, combo: 0 });
     }
     combate.tiempo = RONDA_SEG * 60;
     combate.ganadorRonda = null;
-    proyectiles = []; chispas = []; textos = [];
+    proyectiles = []; chispas = []; textos = []; efectos = []; cine = null; congelar = 0;
   }
 
   function ponerFase(f) { fase = f; faseT = 0; }
@@ -146,6 +217,7 @@ function crearFighters(canvas, events = {}) {
     faseT++;
     if (fase === 'menu') return;
     if (fase === 'previa') { if (faseT > 100) { reiniciarRonda(); ponerFase('intro'); sonar('ronda'); } return; }
+    if (congelar > 0) { congelar--; if (cine) cine.t++; if (!congelar) cine = null; return; }
     if (pausaGolpe > 0) { pausaGolpe--; return; }
     if (temblor > 0) temblor--;
     const { p1, p2 } = combate;
@@ -158,7 +230,8 @@ function crearFighters(canvas, events = {}) {
     if (fase === 'pelea') {
       controlJugador(p1, p2);
       controlIA(p2, p1);
-      combate.tiempo--;
+      if (combate.modo === 'tutorial') pasoTutorial();
+      else combate.tiempo--;
       if (combate.tiempo <= 0) terminarRonda(p1.vida === p2.vida ? null : p1.vida > p2.vida ? p1 : p2, 'TIEMPO');
     }
     if (fase === 'ko' || fase === 'finRonda') {
@@ -171,6 +244,7 @@ function crearFighters(canvas, events = {}) {
     separar(p1, p2);
     for (const [f, o] of [[p1, p2], [p2, p1]]) golpes(f, o);
     moverProyectiles();
+    moverEfectos();
     p1.vidaVista = Math.max(p1.vida, p1.vidaVista - 0.6);
     p2.vidaVista = Math.max(p2.vida, p2.vidaVista - 0.6);
     chispas = chispas.filter((c) => (c.v -= 1) > 0);
@@ -184,72 +258,118 @@ function crearFighters(canvas, events = {}) {
 
   function controlJugador(f, o) {
     f.mira = o.x >= f.x ? 1 : -1;
+    const nuevo = saltoPedido;
+    saltoPedido = false;
+    if (f.pedido) { if (tic - f.pedido.t > 10 || atacar(f, f.pedido.tipo)) f.pedido = null; }
     if (!puedeActuar(f)) { f.bloqueando = false; return; }
     const atras = f.mira === 1 ? tecla.left : tecla.right;
     const adelante = f.mira === 1 ? tecla.right : tecla.left;
-    mover(f, { atras, adelante, arriba: tecla.up, abajo: tecla.down });
+    if (tuto) { if (tecla.left || tecla.right) tuto.camino += 1; }
+    mover(f, { atras, adelante, arriba: tecla.up, abajo: tecla.down, nuevo });
   }
 
-  function mover(f, { atras, adelante, arriba, abajo }) {
+  function mover(f, { atras, adelante, arriba, abajo, nuevo }) {
     const enSuelo = f.y >= 0;
+    const lento = f.maldito > 0 ? 0.5 : 1;
     f.agachado = enSuelo && abajo;
     f.bloqueando = enSuelo && atras;
-    if (!enSuelo) return;
+    if (!enSuelo) {
+      // Doble salto (Glitch): un segundo impulso en el aire
+      if (nuevo && f.def.dobleSalto && !f.dobleUsado) {
+        f.dobleUsado = true; f.vy = -f.def.salto * 0.85;
+        f.vx = adelante ? f.def.vel * 1.3 * f.mira : atras ? -f.def.vel * 1.3 * f.mira : f.vx;
+        chispa(f.x, -2 + f.y, '#ffffff', 6);
+      }
+      return;
+    }
     if (arriba) {
-      f.vy = -f.def.salto;
-      f.vx = adelante ? f.def.vel * 1.3 * f.mira : atras ? -f.def.vel * 1.3 * f.mira : 0;
+      if (tuto && f === combate.p1) tuto.saltos++;
+      f.vy = -f.def.salto * (f.maldito > 0 ? 0.8 : 1);
+      f.vx = (adelante ? f.def.vel * 1.3 * f.mira : atras ? -f.def.vel * 1.3 * f.mira : 0) * lento;
       f.estado = 'salto';
       f.agachado = false; f.bloqueando = false;
       return;
     }
     if (f.agachado) { f.vx = 0; f.estado = 'agachado'; return; }
-    f.vx = adelante ? f.def.vel * f.mira : atras ? -f.def.vel * 0.75 * f.mira : 0;
+    f.vx = (adelante ? f.def.vel * f.mira : atras ? -f.def.vel * 0.75 * f.mira : 0) * lento;
     f.estado = f.vx ? 'camina' : 'quieto';
   }
 
+  // Un golpe que conecta se puede encadenar con el siguiente (hasta "cadena" golpes; el último es un remate).
+  // Los poderes también se pueden usar en medio de un combo.
   function atacar(f, tipo) {
-    if (!puedeActuar(f)) return false;
+    const encadena = f.ataque && f.cancelable && f.aturdido <= 0 && f.estado !== 'ko' && fase === 'pelea'
+      && (f.cadena < f.def.cadena || tipo === 'especial' || tipo === 'super') && f.ataque.nombre !== 'super';
+    if (!encadena && !puedeActuar(f)) return false;
     if (tipo === 'especial') {
-      if (f.energia < COSTO_ESPECIAL || f.y < 0) return false;
-      f.energia -= COSTO_ESPECIAL;
+      if (f.energia < costoX(f) || f.y < 0) return false;
+      f.energia -= costoX(f);
+    }
+    if (tipo === 'super') {
+      if (f.energia < COSTO_SUPER || f.y < 0) return false;
+      f.energia -= COSTO_SUPER;
     }
     let nombre = tipo;
-    if (tipo === 'golpe' && f.agachado) nombre = 'golpeB';
-    if (tipo === 'patada' && f.agachado) nombre = 'barrida';
+    // Si el jugador tiene abajo presionado, el golpe sale bajo aunque se haya agachado en este mismo instante
+    const agachado = f.agachado || (f === combate.p1 && tecla.down && f.y >= 0);
+    if (tipo === 'golpe' && agachado) nombre = 'golpeB';
+    if (tipo === 'patada' && agachado) nombre = 'barrida';
     if ((tipo === 'golpe' || tipo === 'patada') && f.y < 0) nombre = 'aerea';
-    f.ataque = { nombre, ...ATAQUES[nombre], t: 0, golpes: 0 };
+    const base = ATAQUES[nombre];
+    const ritmo = f.def.ritmo * (f.maldito > 0 ? 1.4 : 1);
+    const normal = !['especial', 'super'].includes(nombre);
+    f.cadena = encadena && normal ? f.cadena + 1 : 1;
+    const remate = normal && f.cadena >= 2 && f.cadena === f.def.cadena;
+    f.ataque = {
+      nombre, ...base, t: 0, golpes: 0, remate,
+      ini: normal ? Math.max(2, Math.round(base.ini * ritmo)) : base.ini,
+      rec: normal ? Math.max(3, Math.round(base.rec * ritmo)) : base.rec,
+      alcance: base.alcance * (normal ? f.def.alcance : 1),
+      dano: base.dano * (remate ? 1.35 : 1),
+      // En medio de un combo el golpe empuja poco, para que el siguiente alcance; el remate sí lo manda lejos
+      empuje: base.empuje * (remate ? 2 : f.cadena < f.def.cadena && normal && f.def.cadena > 1 ? 0.2 : 1),
+      aturde: base.aturde + (remate ? 8 : 0),
+    };
     f.golpeo = false;
+    f.cancelable = false;
     f.bloqueando = false;
     if (f.y >= 0) f.vx = 0;
+    if (encadena && normal && f.y >= 0) f.vx = f.mira * 0.9;   // al encadenar se desliza hacia el rival y no lo pierde
+    if (tuto && f === combate.p1) tuto.usados[nombre] = true;
     if (nombre === 'especial') {
       sonar('carga');
       if (f.def.esp === 'rafaga') f.ataque.act = 16;
       if (f.def.esp === 'embestida') f.ataque.act = 14;
       if (f.def.esp === 'teleport') f.ataque.act = 8;
+      // Pausa corta y el nombre del poder: que se note
+      congelar = 14; cine = { f, nombre: f.def.poderX, t: 0, grande: false };
+      f.aura = 40;
+    }
+    if (nombre === 'super') {
+      sonar('ko');
+      congelar = 52; cine = { f, nombre: f.def.poderY, t: 0, grande: true };
+      f.aura = 90;
     }
     return true;
   }
 
-  // Botones del jugador. A y B a la vez (o L) lanzan el especial.
+  // Botones del jugador: A golpe, B patada, X poder, Y súper
   function botonJugador(boton) {
     if (fase === 'menu') { menuBoton(boton); return; }
     if (fase !== 'pelea') return;
     const f = combate.p1;
-    if (boton === 'esp') { atacar(f, 'especial'); return; }
-    if (boton === 'a') ultimaA = tic;
-    if (boton === 'b') ultimaB = tic;
-    if (Math.abs(ultimaA - ultimaB) <= 6 && f.energia >= COSTO_ESPECIAL) {
-      // Si alcanzó a salir el golpe del primer botón, el especial lo reemplaza
-      if (f.ataque && f.ataque.t < 4 && f.ataque.nombre !== 'especial') { f.ataque = null; }
-      if (atacar(f, 'especial')) return;
-    }
-    atacar(f, boton === 'a' ? 'golpe' : 'patada');
+    const tipo = { a: 'golpe', b: 'patada', x: 'especial', y: 'super' }[boton];
+    // Si todavía no se puede, el botón se guarda unos cuadros y sale apenas se pueda (como en los juegos de pelea)
+    if (!atacar(f, tipo)) f.pedido = { tipo, t: tic };
   }
 
   /* ---------- Inteligencia del rival ---------- */
   function controlIA(f, o) {
     f.mira = o.x >= f.x ? 1 : -1;
     const d = f.ia.d;
+    if (f.ia.robot) { controlRobot(f, o); return; }
+    // Si su golpe conectó, sigue el combo (más seguido cuanto más difícil)
+    if (f.ataque && f.cancelable && f.cadena < f.def.cadena && azar() < d * 0.35) { atacar(f, azar() < 0.5 ? 'golpe' : 'patada'); return; }
     if (!puedeActuar(f)) { f.bloqueando = false; return; }
     const dist = Math.abs(o.x - f.x);
     const amenaza = (o.ataque && o.ataque.t < o.ataque.ini + o.ataque.act && dist < o.ataque.alcance + 10)
@@ -267,8 +387,9 @@ function crearFighters(canvas, events = {}) {
     f.iaT = Math.round(lerp(26, 5, d) + azar() * lerp(14, 4, d));
     f.iaPlan = null;
     // Ataque si está en rango
+    if (f.energia >= COSTO_SUPER && azar() < d * 0.25) { atacar(f, 'super'); return; }
     if (dist < 19 && azar() < lerp(0.35, 0.85, d)) {
-      if (f.energia >= COSTO_ESPECIAL && azar() < d * 0.5) { atacar(f, 'especial'); return; }
+      if (f.energia >= costoX(f) && azar() < d * 0.5) { atacar(f, 'especial'); return; }
       const r = azar();
       const tipo = dist < 15 ? (r < 0.5 ? 'golpe' : 'patada') : 'patada';
       if (o.bloqueando && !o.agachado && azar() < d) f.agachado = true;    // contra el bloqueo alto, ataque bajo
@@ -276,7 +397,7 @@ function crearFighters(canvas, events = {}) {
       return;
     }
     // Proyectil a distancia
-    if (dist > 40 && f.energia >= COSTO_ESPECIAL && (A_DISTANCIA.has(f.def.esp) || f.def.esp === 'teleport') && azar() < d * 0.6) { atacar(f, 'especial'); return; }
+    if (dist > 40 && f.energia >= costoX(f) && (A_DISTANCIA.has(f.def.esp) || f.def.esp === 'teleport') && azar() < d * 0.6) { atacar(f, 'especial'); return; }
     // Acercarse, saltar encima o retroceder
     const r = azar();
     if (dist > 21) f.iaPlan = r < 0.12 * d && dist < 60 ? { arriba: true, adelante: true } : { adelante: true };
@@ -284,6 +405,18 @@ function crearFighters(canvas, events = {}) {
     else if (r < 0.45) f.iaPlan = { atras: true };
     else f.iaPlan = { adelante: true };
     mover(f, f.iaPlan);
+  }
+
+  // Robot del tutorial: se queda quieto y, en el paso de bloquear, lanza golpes suaves cada tanto
+  function controlRobot(f, o) {
+    f.energia = 0;
+    if (!puedeActuar(f)) return;
+    const paso = PASOS(o)[tuto?.paso ?? 0];
+    const dist = Math.abs(o.x - f.x);
+    if (paso?.robotAtaca) {
+      if (dist > 15) mover(f, { adelante: true });
+      else { mover(f, {}); if (f.iaT-- <= 0) { atacar(f, 'golpe'); f.iaT = 35; } }
+    } else mover(f, {});
   }
 
   /* ---------- Física, choques y golpes ---------- */
@@ -297,13 +430,17 @@ function crearFighters(canvas, events = {}) {
       const a = f.ataque;
       a.t++;
       if (a.nombre === 'especial' && a.t === a.ini) iniciarEspecial(f);
+      if (a.nombre === 'super') animarSuper(f, a);
       if (a.t >= a.ini + a.act + a.rec) { f.ataque = null; if (f.y >= 0) f.estado = f.agachado ? 'agachado' : 'quieto'; }
     }
+    if (f.maldito > 0) { f.maldito--; if (tic % 6 === 0) chispa(f.x + (azar() - 0.5) * 10, -30, '#c86bff', 1); }
+    if (f.domo > 0) f.domo--;
+    if (f.aura > 0) f.aura--;
     f.x += f.vx;
     if (f.y < 0 || f.vy < 0) {
       f.vy += 0.22;
       f.y += f.vy;
-      if (f.y >= 0) { f.y = 0; f.vy = 0; f.vx = 0; if (f.estado !== 'ko') f.estado = 'quieto'; if (f.ataque?.nombre === 'aerea') f.ataque = null; }
+      if (f.y >= 0) { f.y = 0; f.vy = 0; f.vx = 0; f.dobleUsado = false; if (f.estado !== 'ko') f.estado = 'quieto'; if (f.ataque?.nombre === 'aerea') f.ataque = null; }
     } else if (!f.ataque && f.aturdido <= 0 && f.estado !== 'ko' && fase !== 'pelea') {
       f.vx = 0;
     }
@@ -316,12 +453,19 @@ function crearFighters(canvas, events = {}) {
 
   function separar(a, c) {
     if (Math.abs(a.y - c.y) > 24) return;
+    if (a.ataque?.relampago || c.ataque?.relampago) return;   // el relámpago atraviesa al rival
     const dx = c.x - a.x;
     const min = 13;
     if (Math.abs(dx) < min) {
       const empuje = (min - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
       a.x -= empuje; c.x += empuje;
       a.x = Math.max(12, Math.min(W - 12, a.x)); c.x = Math.max(12, Math.min(W - 12, c.x));
+      // Contra la pared: el que no está pegado a ella es el que se corre
+      if (Math.abs(c.x - a.x) < min) {
+        const lado = c.x >= a.x ? 1 : -1;
+        const enPared = (f) => f.x <= 12.5 || f.x >= W - 12.5;
+        if (enPared(c)) a.x = c.x - lado * min; else c.x = a.x + lado * min;
+      }
     }
   }
 
@@ -347,6 +491,67 @@ function crearFighters(canvas, events = {}) {
       chispa(f.x, -15, f.c.proy, 10);
       sonar('carga');
     }
+  }
+
+  // Poder Y: cada personaje tiene el suyo. Se llama en cada paso del ataque 'super'.
+  function animarSuper(f, a) {
+    const o = f === combate.p1 ? combate.p2 : combate.p1;
+    const k = a.t - a.ini;   // pasos desde que arrancó
+    const fz = f.def.fuerza;
+    const golpeSuper = (dano, extra = {}) => impacto(o, f, dano * fz, { nombre: 'super', altura: 'medio', aturde: 26, empuje: 4, sonido: 'especial', ...extra }, o.x, -18 + o.y);
+    const tipo = f.def.super;
+    if (k === 0) temblor = 10;
+    if (tipo === 'domo') {
+      // Domo: invulnerable un rato, devuelve proyectiles y empuja a quien esté cerca
+      if (k === 0) { f.domo = 70; if (Math.abs(o.x - f.x) < 26) golpeSuper(14, { empuje: 6, inbloqueable: true }); }
+    } else if (tipo === 'pilar') {
+      if (k === 0) [22, 38, 54].forEach((dx, i) => efectos.push({ tipo: 'pilar', x: f.x + f.mira * dx, t: -i * 8, dueno: f, dano: 9 * fz, color: f.c.proy, alto: 60 }));
+    } else if (tipo === 'lluvia') {
+      if (k === 0) for (let i = 0; i < 8; i++) efectos.push({ tipo: 'flechaCae', x: o.x + (azar() - 0.5) * 30, y: -120, t: -i * 5, dueno: f, dano: 5 * fz, color: f.c.proy });
+    } else if (tipo === 'relampago') {
+      // Atraviesa al rival a toda velocidad, golpeándolo varias veces
+      if (k === 0) { a.relampago = true; f.vx = f.mira * 4.2; }
+      if (k < 24 && Math.abs(o.x - f.x) < 10 && k % 4 === 0) golpeSuper(4.5, { aturde: 14, empuje: 0.5, inbloqueable: k > 0 });
+      if (k % 2 === 0) chispa(f.x, -18 + (azar() - 0.5) * 20, f.c.proy, 2);
+      if (k === 24) { f.vx = 0; a.relampago = false; }
+    } else if (tipo === 'maldicion') {
+      if (k === 0) efectos.push({ tipo: 'maldicion', x: o.x, t: -26, dueno: f, dano: 16 * fz, color: f.c.proy });
+    } else if (tipo === 'terremoto') {
+      // Salta y cae con el hacha: todo el que esté en el piso recibe el golpe
+      if (k === 0) f.vy = -3.2;
+      if (k === 16) {
+        temblor = 26;
+        efectos.push({ tipo: 'grieta', x: f.x, t: 0, dueno: f, color: f.c.proy });
+        if (o.y >= -2) golpeSuper(20, { aturde: 40, empuje: 3, inbloqueable: true }); else chispa(o.x, -2, '#ffffff', 6);
+      }
+    } else if (tipo === 'pantallazo') {
+      // Pantallazo azul: el rival se congela si está en el piso
+      if (k === 0) { efectos.push({ tipo: 'pantallazo', x: 0, t: 0, dueno: f }); if (o.y >= -2) { golpeSuper(10, { aturde: 75, empuje: 0, inbloqueable: true }); } }
+    } else if (tipo === 'apocalipsis') {
+      if (k === 0) for (let i = 0; i < 5; i++) efectos.push({ tipo: 'pilar', x: f.x + f.mira * (18 + i * 22), t: -i * 7, dueno: f, dano: 8 * fz, color: f.c.proy, alto: 80 });
+    }
+  }
+
+  function moverEfectos() {
+    const { p1, p2 } = combate;
+    for (const e of efectos) {
+      e.t++;
+      const o = e.dueno === p1 ? p2 : p1;
+      if (e.t < 0) continue;
+      if (e.tipo === 'pilar' && e.t >= 4 && e.t < 22 && !e.pego && Math.abs(o.x - e.x) < 9 && o.estado !== 'ko') {
+        e.pego = true; impacto(o, e.dueno, e.dano, { nombre: 'super', altura: 'medio', aturde: 22, empuje: 2.5, sonido: 'especial' }, e.x, -20 + o.y);
+      }
+      if (e.tipo === 'flechaCae') {
+        e.y += 4;
+        if (!e.pego && Math.abs(o.x - e.x) < 7 && e.y > o.y - 32 && e.y < o.y + 2 && o.estado !== 'ko') { e.pego = true; e.fin = true; impacto(o, e.dueno, e.dano, { nombre: 'super', altura: 'alto', aturde: 12, empuje: 1, sonido: 'golpe' }, e.x, e.y); }
+        if (e.y >= 0) { e.fin = true; chispa(e.x, -1, e.color, 3); }
+      }
+      if (e.tipo === 'maldicion' && e.t === 0) {
+        temblor = 8;
+        if (Math.abs(o.x - e.x) < 13 && o.y > -12 && o.estado !== 'ko') { impacto(o, e.dueno, e.dano, { nombre: 'super', altura: 'medio', aturde: 24, empuje: 1, sonido: 'especial', inbloqueable: true }, e.x, -16); o.maldito = 240; }
+      }
+    }
+    efectos = efectos.filter((e) => !e.fin && e.t < (e.tipo === 'pantallazo' ? 45 : e.tipo === 'grieta' ? 40 : e.tipo === 'maldicion' ? 22 : 30));
   }
 
   function bloquea(def, altura) {
@@ -376,7 +581,14 @@ function crearFighters(canvas, events = {}) {
   }
 
   function impacto(o, atacante, dano, a, cx, cy) {
-    if (bloquea(o, a.altura)) {
+    // Domo de energía: no le entra nada
+    if (o.domo > 0) { chispa(cx, cy, o.c.proy, 6); sonar('bloqueo'); return; }
+    if (combate.modo === 'tutorial' && atacante.ia?.robot) dano = 0;   // el robot de práctica no hace daño
+    dano *= o.def.armadura || 1;
+    // Súper armadura (Forja): mientras lanza un golpe normal, recibe el daño pero no se detiene
+    const aguanta = o.def.superArmadura && o.ataque && ['golpe', 'patada', 'golpeB', 'barrida'].includes(o.ataque.nombre) && !a.inbloqueable;
+    if (!a.inbloqueable && bloquea(o, a.altura)) {
+      if (tuto && o === combate.p1) tuto.bloqueos++;
       o.vida = Math.max(0, o.vida - (a.nombre === 'especial' || a.nombre === 'proyectil' ? 2 : 0));
       o.aturdido = Math.round(a.aturde * 0.6);
       o.estado = 'bloqueo';
@@ -385,23 +597,37 @@ function crearFighters(canvas, events = {}) {
       chispa(cx, cy, '#8fd2ff', 4);
       sonar('bloqueo');
       pausaGolpe = 3;
+    } else if (aguanta) {
+      o.vida = Math.max(0, o.vida - dano * 0.8);
+      chispa(cx, cy, '#ffffff', 5);
+      textos.push({ txt: 'AGUANTA', x: o.x, y: -38, v: 30 });
+      sonar('bloqueo');
+      pausaGolpe = 3;
     } else {
+      // Contador de combo: golpes seguidos mientras el rival sigue aturdido
+      atacante.combo = o.aturdido > 0 || o.estado === 'golpeado' ? atacante.combo + 1 : 1;
+      if (atacante.combo >= 2) textos.push({ txt: `COMBO x${atacante.combo}`, x: atacante.x, y: -44, v: 45, grande: true, color: atacante.c.proy });
+      if (tuto && atacante === combate.p1) tuto.comboMax = Math.max(tuto.comboMax, atacante.combo);
+      if (a.remate) { textos.push({ txt: '¡REMATE!', x: o.x, y: -50, v: 45, grande: true, color: '#ffd23f' }); temblor = 8; }
+      if (['golpe', 'patada', 'golpeB', 'barrida', 'aerea'].includes(a.nombre)) atacante.cancelable = true;
       o.vida = Math.max(0, o.vida - dano);
       o.aturdido = a.aturde;
       o.estado = 'golpeado';
       o.ataque = null;
       o.bloqueando = false;
       o.vx = atacante.mira * a.empuje;
-      if (o.y < 0) { o.vy = -1.6; }
+      if (o.y < 0 || a.remate) { o.vy = -1.6; }
       atacante.energia = Math.min(100, atacante.energia + 9);
       o.energia = Math.min(100, o.energia + 5);
-      chispa(cx, cy, '#ffd23f', a.nombre === 'especial' ? 10 : 6);
+      if (a.nombre === 'super') atacante.energia = Math.max(0, atacante.energia - 9);   // el súper no recarga la barra
+      chispa(cx, cy, '#ffd23f', a.nombre === 'especial' || a.nombre === 'super' ? 14 : 6);
+      if (a.nombre === 'super' || a.nombre === 'especial' || a.nombre === 'proyectil') chispa(cx, cy, atacante.c.proy, 10);
       textos.push({ txt: String(Math.round(dano)), x: cx, y: cy - 4, v: 40 });
       sonar(a.sonido || 'golpe');
-      pausaGolpe = a.nombre === 'especial' ? 8 : 5;
-      temblor = a.nombre === 'especial' ? 8 : 4;
+      pausaGolpe = a.nombre === 'especial' || a.remate ? 8 : 5;
+      temblor = Math.max(temblor, a.nombre === 'especial' || a.nombre === 'super' ? 8 : 4);
     }
-    if (o.vida <= 0 && fase === 'pelea') ko(o, atacante);
+    if (o.vida <= 0 && fase === 'pelea' && combate.modo !== 'tutorial') ko(o, atacante);
   }
 
   function chispa(x, y, color, n) {
@@ -414,6 +640,8 @@ function crearFighters(canvas, events = {}) {
       p.x += p.vx; p.t++;
       const o = p.duenio === p1 ? p2 : p1;
       if (p.sigue) p.y += Math.max(-0.35, Math.min(0.35, (o.y - 15) - p.y));
+      // El domo de Aegis devuelve los proyectiles
+      if (o.domo > 0 && Math.abs(o.x - p.x) < p.r + 14) { p.duenio = o; p.vx = -p.vx; chispa(p.x, p.y, o.c.proy, 6); continue; }
       if (o.estado !== 'ko' && Math.abs(o.x - p.x) < p.r + 6 && o.y > p.y - p.r - 2) {
         impacto(o, p.duenio, p.dano, { nombre: 'proyectil', altura: p.altura || 'medio', aturde: 20, empuje: 3.2, sonido: 'especial' }, p.x, p.y);
         p.fin = true;
@@ -479,7 +707,7 @@ function crearFighters(canvas, events = {}) {
   /* ---------- Menú ---------- */
   function menuMover(dir) {
     const lista = elegibles();
-    if (pantallaMenu === 'modo' && (dir === 'up' || dir === 'down')) { eleccion.modo = 1 - eleccion.modo; sonar('menu'); }
+    if (pantallaMenu === 'modo' && (dir === 'up' || dir === 'down')) { eleccion.modo = (eleccion.modo + (dir === 'down' ? 1 : 2)) % 3; sonar('menu'); }
     if (pantallaMenu === 'peleador' && (dir === 'left' || dir === 'right')) { eleccion.peleador = (eleccion.peleador + (dir === 'right' ? 1 : -1) + lista.length) % lista.length; sonar('menu'); }
     if (pantallaMenu === 'rival' && (dir === 'left' || dir === 'right')) { eleccion.rival = (eleccion.rival + (dir === 'right' ? 1 : -1) + lista.length) % lista.length; sonar('menu'); }
     if (pantallaMenu === 'dificultad' && (dir === 'up' || dir === 'down')) { eleccion.dificultad = (eleccion.dificultad + (dir === 'down' ? 1 : -1) + 4) % 4; sonar('menu'); }
@@ -492,7 +720,7 @@ function crearFighters(canvas, events = {}) {
     eleccion.peleador = Math.min(eleccion.peleador, elegibles().length - 1);
     eleccion.rival = Math.min(eleccion.rival, elegibles().length - 1);
     if (pantallaMenu === 'modo') pantallaMenu = 'peleador';
-    else if (pantallaMenu === 'peleador') { if (eleccion.modo === 0) empezarCombate(); else pantallaMenu = 'rival'; }
+    else if (pantallaMenu === 'peleador') { if (eleccion.modo === 1) pantallaMenu = 'rival'; else empezarCombate(); }
     else if (pantallaMenu === 'rival') pantallaMenu = 'dificultad';
     else if (pantallaMenu === 'dificultad') empezarCombate();
   }
@@ -527,7 +755,19 @@ function crearFighters(canvas, events = {}) {
     }
     const { p1, p2 } = combate;
     for (const f of [p2, p1]) sombra(f);
-    for (const f of [p2, p1]) dibujarPeleador(b, f, f.x * X2, (PISO + f.y) * X2, f.mira);
+    for (const f of [p2, p1]) {
+      // Aura del color del poder mientras lo usa
+      if (f.aura > 0) {
+        b.globalAlpha = Math.min(0.55, f.aura / 60) * (0.6 + 0.4 * Math.sin(tic * 0.6));
+        b.fillStyle = f.c.proy;
+        b.fillRect(Math.round(f.x * X2 - 20), Math.round((PISO + f.y) * X2 - 76), 40, 76);
+        b.globalAlpha = 1;
+      }
+      dibujarPeleador(b, f, f.x * X2, (PISO + f.y) * X2, f.mira);
+      if (f.maldito > 0) px(f.x * X2 - 10, (PISO + f.y) * X2 - 78, 20, 2, '#c86bff');
+      if (f.domo > 0) dibujarDomo(f);
+    }
+    for (const e of efectos) dibujarEfecto(e);
     for (const p of proyectiles) dibujarProyectil(p);
     for (const c of chispas) { c.x += c.vx; c.y += c.vy; c.vy += 0.15; px(c.x * X2, (PISO + c.y) * X2, 2, 2, c.color); }
     hud();
@@ -546,6 +786,49 @@ function crearFighters(canvas, events = {}) {
     b.beginPath();
     b.ellipse(f.x * X2, PISO * X2 + 1, ancho / 2, 3, 0, 0, Math.PI * 2);
     b.fill();
+  }
+
+  function dibujarDomo(f) {
+    const cx = f.x * X2, cy = (PISO + f.y) * X2 - 34, r = 44 + Math.sin(tic * 0.4) * 2;
+    b.globalAlpha = 0.22; b.fillStyle = f.c.proy; b.beginPath();
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; b.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+    b.fill(); b.globalAlpha = 1;
+    b.strokeStyle = f.c.proy; b.lineWidth = 2; b.beginPath();
+    for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; b.lineTo(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)); }
+    b.stroke();
+  }
+
+  function dibujarEfecto(e) {
+    if (e.t < 0 && e.tipo !== 'flechaCae') {
+      // Aviso en el piso de dónde va a salir
+      if (e.tipo === 'maldicion' || e.tipo === 'pilar') { b.globalAlpha = 0.5 + 0.5 * ((tic >> 2) % 2); px(e.x * X2 - 14, PISO * X2 - 2, 28, 3, e.color); b.globalAlpha = 1; }
+      return;
+    }
+    const piso = PISO * X2;
+    if (e.tipo === 'pilar') {
+      const vida = e.t < 4 ? e.t / 4 : e.t > 20 ? Math.max(0, (30 - e.t) / 10) : 1;
+      const alto = Math.round(e.alto * 2 * vida), ancho = 18;
+      px(e.x * X2 - ancho / 2, piso - alto, ancho, alto, e.color);
+      px(e.x * X2 - ancho / 2 + 4, piso - alto, ancho - 8, alto, '#ffd23f');
+      px(e.x * X2 - 2, piso - alto, 4, alto, '#ffffff');
+      for (let i = 0; i < 4; i++) px(e.x * X2 - 12 + ((tic * 3 + i * 7) % 24), piso - alto - 4 - (i * 5 + tic) % 12, 3, 3, e.color);
+    } else if (e.tipo === 'flechaCae') {
+      const x = e.x * X2, y = (PISO + e.y) * X2;
+      px(x - 1, y - 14, 2, 14, e.color); px(x - 3, y - 2, 6, 3, '#ffffff');
+    } else if (e.tipo === 'maldicion') {
+      const r = 12 + e.t * 2;
+      b.strokeStyle = e.color; b.lineWidth = 3; b.beginPath();
+      for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; b.lineTo(e.x * X2 + Math.cos(a) * r, piso - 4 + Math.sin(a) * r * 0.3); }
+      b.stroke();
+      if (e.t < 12) { px(e.x * X2 - 12, piso - 90, 24, 90, e.color); px(e.x * X2 - 4, piso - 90, 8, 90, '#ffffff'); }
+    } else if (e.tipo === 'grieta') {
+      // Onda que recorre todo el piso
+      const d = e.t * 9;
+      for (const s of [-1, 1]) for (let i = 0; i < 6; i++) px(e.x * X2 + s * (d - i * 10) - 4, piso - 6 - (i % 3) * 4, 8, 6 + (i % 3) * 4, i % 2 ? e.color : '#8a6a4a');
+    } else if (e.tipo === 'pantallazo') {
+      b.globalAlpha = 0.45 * (1 - e.t / 45); b.fillStyle = '#1f5fd6'; b.fillRect(0, 0, W * X2, H * X2); b.globalAlpha = 1;
+      for (let i = 0; i < 6; i++) px(((tic * 37 + i * 53) % 300), ((tic * 17 + i * 41) % 200) + 20, 30 + i * 4, 3, i % 2 ? '#ff3b3b' : '#5ef0ff');
+    }
   }
 
   function dibujarProyectil(p) {
@@ -613,9 +896,10 @@ function crearFighters(canvas, events = {}) {
     rect(x - 1, y - 1, 42, 5, '#05070d');
     rect(x, y, 40, 3, '#1b2a44');
     const w = Math.round(40 * f.energia / 100);
-    const lleno = f.energia >= COSTO_ESPECIAL;
-    rect(x, y, w, 3, lleno ? ((tic >> 3) % 2 ? '#5ef0ff' : '#2fa8ff') : '#2f6fb3');
-    rect(x + 20, y, 1, 3, '#05070d');
+    const listoY = f.energia >= COSTO_SUPER;
+    const listoX = f.energia >= costoX(f);
+    rect(x, y, w, 3, listoY ? ((tic >> 2) % 2 ? '#ffd23f' : '#ff8a1c') : listoX ? ((tic >> 3) % 2 ? '#5ef0ff' : '#2fa8ff') : '#2f6fb3');
+    rect(x + Math.round(40 * costoX(f) / 100), y, 1, 3, '#05070d');
   }
 
   /* Textos sobre el lienzo real (la fuente de píxeles se ve nítida a cualquier escala) */
@@ -633,10 +917,40 @@ function crearFighters(canvas, events = {}) {
     texto(p1.def.nombre, 6, 22, 4, '#ffffff', 'left');
     texto(p2.def.nombre, W - 6, 22, 4, '#ffffff', 'right');
     const seg = Math.ceil(combate.tiempo / 60);
-    texto(String(seg).padStart(2, '0'), W / 2, 8, 7, seg <= 10 ? '#ff5c5c' : '#ffffff');
-    texto(combate.modo === 'competitivo' ? `NIVEL ${combate.nivel}` : 'LIBRE', W / 2, 16, 3, '#7ee081');
-    if (p1.energia >= COSTO_ESPECIAL && fase === 'pelea' && (tic >> 4) % 2) texto('A+B', 49, 113, 3, '#5ef0ff', 'left');
-    for (const t of textos) texto(t.txt, t.x, PISO + t.y - (40 - t.v) / 4, 4, '#ffffff');
+    if (combate.modo === 'tutorial') texto('PRACTICA', W / 2, 9, 4.5, '#7ee081');
+    else texto(String(seg).padStart(2, '0'), W / 2, 8, 7, seg <= 10 ? '#ff5c5c' : '#ffffff');
+    texto(combate.modo === 'competitivo' ? `NIVEL ${combate.nivel}` : combate.modo === 'tutorial' ? 'TUTORIAL' : 'LIBRE', W / 2, 16, 3, '#7ee081');
+    if (fase === 'pelea') {
+      if (p1.energia >= COSTO_SUPER) texto((tic >> 3) % 2 ? 'Y SUPER' : '', 49, 113, 3, '#ffd23f', 'left');
+      else if (p1.energia >= costoX(p1)) texto((tic >> 4) % 2 ? 'X PODER' : '', 49, 113, 3, '#5ef0ff', 'left');
+    }
+    for (const t of textos) texto(t.txt, t.x, PISO + t.y - (45 - t.v) / 4, t.grande ? 5 : 4, t.color || '#ffffff');
+    // Tutorial: instrucción del paso actual
+    if (tuto && combate.modo === 'tutorial' && fase === 'pelea') {
+      const pasos = PASOS(p1);
+      const actual = pasos[Math.min(tuto.paso, pasos.length - 1)];
+      ctx.fillStyle = 'rgba(5,7,13,.72)'; ctx.fillRect(10 * escala, 27 * escala, (W - 20) * escala, 17 * escala);
+      texto(`PASO ${Math.min(tuto.paso + 1, pasos.length)} DE ${pasos.length}`, W / 2, 31, 2.8, '#7d8bb0');
+      texto(tuto.bien > 0 ? '¡BIEN!' : actual.txt, W / 2, 38.5, 4, tuto.bien > 0 ? '#7ee081' : '#ffd23f');
+    }
+    // Poder en uso: pausa dramática con el nombre del poder
+    if (cine) {
+      const { f, nombre, grande } = cine;
+      if (grande) {
+        ctx.fillStyle = 'rgba(5,7,13,.7)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = f.c.proy; ctx.globalAlpha = 0.35;
+        for (let i = 0; i < 8; i++) ctx.fillRect(((i * 23 + cine.t * 6) % (W + 30) - 30) * escala, 0, 6 * escala, canvas.height);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = f.c.proy; ctx.fillRect(0, 50 * escala, canvas.width, 22 * escala);
+        ctx.fillStyle = '#05070d'; ctx.fillRect(0, 52 * escala, canvas.width, 18 * escala);
+        texto(f.def.nombre, W / 2, 46, 5, '#ffffff');
+        texto(nombre, W / 2 + Math.max(0, 40 - cine.t * 4), 61, 8, f.c.proy, 'center', '#000000');
+        texto('SUPER', W / 2, 79, 5, '#ffd23f');
+      } else {
+        ctx.fillStyle = f.c.proy; ctx.globalAlpha = 0.18; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1;
+        texto(nombre, f.x, 30, 5, f.c.proy, 'center', '#000000');
+      }
+    }
     if (fase === 'previa') {
       ctx.fillStyle = 'rgba(5,7,13,.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       texto(combate.modo === 'competitivo' ? `NIVEL ${combate.nivel}` : 'MODO LIBRE', W / 2, 44, 8, '#ffd23f');
@@ -668,15 +982,16 @@ function crearFighters(canvas, events = {}) {
       const opciones = [
         ['COMPETITIVO', nivel >= NIVELES ? 'CAMPEON · REVANCHA' : `NIVEL ${nivelActual()} DE ${NIVELES}`],
         ['LIBRE', 'ELIGE RIVAL Y DIFICULTAD'],
+        ['TUTORIAL', 'APRENDE A PELEAR PASO A PASO'],
       ];
       opciones.forEach(([t, sub], i) => {
-        const y = 50 + i * 26;
+        const y = 42 + i * 21;
         const sel = eleccion.modo === i;
-        if (sel) { ctx.fillStyle = 'rgba(47,168,255,.18)'; ctx.fillRect(18 * escala, (y - 8) * escala, 124 * escala, 22 * escala); }
-        texto(`${sel ? '▶ ' : '  '}${t}`, 24, y, 6, sel ? '#ffffff' : '#7d8bb0', 'left');
-        texto(sub, 36, y + 9, 3.5, sel ? '#7ee081' : '#4f5b78', 'left');
+        if (sel) { ctx.fillStyle = 'rgba(47,168,255,.18)'; ctx.fillRect(18 * escala, (y - 7) * escala, 124 * escala, 18 * escala); }
+        texto(`${sel ? '▶ ' : '  '}${t}`, 24, y, 5.5, sel ? '#ffffff' : '#7d8bb0', 'left');
+        texto(sub, 36, y + 8, 3.2, sel ? '#7ee081' : '#4f5b78', 'left');
       });
-      texto(parpadeo ? 'A ELEGIR' : '', W / 2, 110, 4, '#7ee081');
+      texto(parpadeo ? 'A ELEGIR' : '', W / 2, 112, 4, '#7ee081');
       return;
     }
     if (pantallaMenu === 'dificultad') {
@@ -697,9 +1012,10 @@ function crearFighters(canvas, events = {}) {
     dibujarPeleador(ctx, muestra, (W / 2) * escala, 93 * escala, pantallaMenu === 'peleador' ? 1 : -1, { escala: escala * 1.4, sinMezcla: true, pose: 'guardia' });
     texto('◀', 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
     texto('▶', W - 34, 68, 7, parpadeo ? '#ffd23f' : '#b38a1f');
-    texto(def.nombre, W / 2, 99, 6, '#ffd23f');
-    texto(def.lema.toUpperCase(), W / 2, 107, 3, '#8fd2ff');
-    texto(eleccion.modo === 0 && pantallaMenu === 'peleador' ? `A NIVEL ${nivelActual()} · B ATRAS` : 'A ELEGIR · B ATRAS', W / 2, 116, 3, '#7ee081');
+    texto(def.nombre, W / 2, 98, 6, '#ffd23f');
+    texto(def.rasgo, W / 2, 105, 2.8, '#ff8fa3');
+    texto(`X ${def.poderX} · Y ${def.poderY}`, W / 2, 110, 2.6, '#8fd2ff');
+    texto(eleccion.modo === 0 && pantallaMenu === 'peleador' ? `A NIVEL ${nivelActual()} · B ATRAS` : eleccion.modo === 2 && pantallaMenu === 'peleador' ? 'A EMPEZAR TUTORIAL · B ATRAS' : 'A ELEGIR · B ATRAS', W / 2, 116, 2.8, '#7ee081');
     if (!lista.includes(POR_ID.kernel) && pantallaMenu !== 'peleador') texto('VENCE EL NIVEL 10 PARA USAR A KERNEL', W / 2, 30, 2.6, '#7d8bb0');
   }
 
@@ -719,6 +1035,8 @@ function crearFighters(canvas, events = {}) {
     fase = 'menu';
     pantallaMenu = 'modo';
     combate = null;
+    tuto = null;
+    efectos = []; cine = null; congelar = 0;
     score = 0;
     Object.keys(tecla).forEach((k) => { tecla[k] = false; });
     emit('onScoreChange', nivelActual());
@@ -732,12 +1050,13 @@ function crearFighters(canvas, events = {}) {
     if (state !== 'playing') return;
     if (control in tecla && control !== 'a' && control !== 'b') tecla[control] = presionado;
     if (!presionado) return;
+    if (control === 'up') saltoPedido = true;
     if (fase === 'menu') {
       if (['up', 'down', 'left', 'right'].includes(control)) menuMover(control);
-      else menuBoton(control === 'esp' ? 'a' : control);
+      else menuBoton(control === 'x' ? 'a' : control);
       return;
     }
-    if (control === 'a' || control === 'b' || control === 'esp') botonJugador(control);
+    if (['a', 'b', 'x', 'y'].includes(control)) botonJugador(control);
   }
   function key(code, presionado) {
     const control = TECLAS[code];
@@ -812,19 +1131,20 @@ export const FIGHTERS_CARTRIDGE = {
   formato: (n) => `NIV ${String(Math.max(0, n)).padStart(2, '0')}`,
   etiqueta: 'NIV',
   splash: {
-    text: 'Sube de nivel o pelea libre',
-    keyboardHelp: 'Flechas mueven, J golpe, K patada, L especial',
-    touchHelp: 'Cruceta mueve, A golpe, B patada, A+B especial',
+    text: 'Sube de nivel, pelea libre o aprende',
+    keyboardHelp: 'Flechas mueven, J golpe, K patada, L poder, I súper',
+    touchHelp: 'A golpe, B patada, X poder, Y súper',
   },
   controls: {
     keyboard: [
-      ['Flechas o WASD', 'Mover, saltar y agacharse'], ['Atrás', 'Bloquear'], ['J o Z', 'Golpe'], ['K o X', 'Patada'],
-      ['L o C', 'Especial (barra llena a la mitad)'], ['P', 'Pausa'], ['M', 'Sonido'],
+      ['Flechas o WASD', 'Mover, saltar y agacharse'], ['Atrás', 'Bloquear'], ['J o Z', 'A · Golpe'], ['K o X', 'B · Patada'],
+      ['L o C', 'X · Poder (media barra)'], ['I o V', 'Y · Súper (barra llena)'], ['A A B…', 'Combo si el golpe conecta'], ['P', 'Pausa'], ['M', 'Sonido'],
     ],
-    touch: [['Cruceta', 'Mover, saltar y agacharse'], ['Atrás', 'Bloquear'], ['A', 'Golpe'], ['B', 'Patada'], ['A + B', 'Especial'], ['Start', 'Pausa']],
+    touch: [['Cruceta', 'Mover, saltar y agacharse'], ['Atrás', 'Bloquear'], ['A', 'Golpe'], ['B', 'Patada'], ['X', 'Poder'], ['Y', 'Súper'], ['Start', 'Pausa']],
   },
   end: { title: 'Fin del combate', noPoints: 'Modo libre: no cuenta para el ranking.' },
-  buttons: { a: 'Golpe', b: 'Patada' },
+  buttons: { a: 'Golpe', b: 'Patada', x: 'Poder', y: 'Súper' },
+  botones: 4,
   dpad: 'diagonal',
   endDelay: 1200,
 };

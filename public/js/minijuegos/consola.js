@@ -288,6 +288,7 @@ function elegirJuego(juego) {
 function vestirConsola() {
   const { splash = {}, buttons, controls = {} } = cartucho;
   consola.dataset.game = cartucho.id;
+  consola.dataset.botones = cartucho.botones === 4 ? '4' : '2';
   consola.style.setProperty('--end-delay', `${retardoFin()}ms`);
   $('#console-nombre').textContent = cartucho.letrero || cartucho.nombre;
   $('#console-etiqueta').textContent = cartucho.etiqueta || 'PTS';
@@ -303,6 +304,7 @@ function vestirConsola() {
   $('#button-a').setAttribute('aria-label', buttons ? `A: ${buttons.a.toLowerCase()}` : 'A: jugar o pausar');
   $('#button-b-label').textContent = buttons?.b || 'Sonido';
   $('#button-b').setAttribute('aria-label', buttons ? `B: ${buttons.b.toLowerCase()}` : 'B: sonido');
+  for (const k of ['x', 'y']) { $(`#button-${k}-label`).textContent = buttons?.[k] || ''; $(`#button-${k}`).setAttribute('aria-label', buttons?.[k] ? `${k.toUpperCase()}: ${buttons[k].toLowerCase()}` : k.toUpperCase()); }
 }
 
 function pintarPestanas() {
@@ -408,6 +410,8 @@ function conectarBoton(el, boton, accion) {
 }
 conectarBoton($('#button-a'), 'a', botonPrincipal);
 conectarBoton($('#button-b'), 'b', () => { if (!cartucho.buttons) sonido.toggle(); });
+conectarBoton($('#button-x'), 'x', () => {});
+conectarBoton($('#button-y'), 'y', () => {});
 $('#button-start').addEventListener('click', botonPrincipal);
 
 function soltarControles() {
