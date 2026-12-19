@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base
   titulo={"¿Coroné? y más herramientas · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"herramientas"}
-  descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia, la Calculadora PAPA proyecta tu promedio y Unir PDF junta tus archivos sin subirlos a ningún lado."}
+  descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia, la Calculadora PAPA proyecta tu promedio, Unir PDF junta tus archivos e Imagen ⇄ PDF convierte fotos y páginas, sin subirlos a ningún lado."}
   css={["css/base.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
   scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
@@ -222,6 +222,116 @@ import Base from '../layouts/Base.astro';
               <p class="corone__aviso">Los PDF con contraseña no se pueden unir: quítasela primero. Al cerrar o recargar la página los archivos se borran de la memoria.</p>
             </div>
           </details>
+
+          <!-- 04 · Imagen ⇄ PDF -->
+          <details class="herramienta" id="imagen-pdf" data-herramienta="imagen-pdf">
+            <summary class="herramienta__cabeza">
+              <span class="herramienta__icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="10" height="8" rx="1.5"/><path d="M4.5 10l2.5-2.5 2 2 1.3-1.3 1.7 1.6"/><circle cx="10" cy="6.3" r=".8"/><path d="M12 13h5l3 3v5h-8z"/><path d="M17 13v3h3"/><path d="M14.5 18.5h3"/><path d="M5 14v2.5A2.5 2.5 0 0 0 7.5 19H9"/><path d="M7.5 17.5L9 19l-1.5 1.5"/><path d="M19 10V8.5A2.5 2.5 0 0 0 16.5 6H15"/><path d="M16.5 4.5L15 6l1.5 1.5"/></svg>
+              </span>
+              <span class="herramienta__textos">
+                <span class="herramienta__meta">04 · Archivos</span>
+                <span class="herramienta__nombre">Imagen ⇄ PDF</span>
+                <span class="herramienta__desc">Convierte fotos en un PDF o saca cada página de un PDF como imagen. No se sube nada.</span>
+              </span>
+              <span class="herramienta__abrir" aria-hidden="true"><i></i><b class="herramienta__abrir-si">abrir</b><b class="herramienta__abrir-no">cerrar</b></span>
+            </summary>
+            <div class="herramienta__cuerpo unir conv">
+              <fieldset class="conv__modos">
+                <legend class="corone__visualmente-oculto">Tipo de conversión</legend>
+                <label><input type="radio" name="conv-modo" value="a-pdf" checked><span>Imagen <b aria-hidden="true">→</b> PDF</span></label>
+                <label><input type="radio" name="conv-modo" value="a-img"><span>PDF <b aria-hidden="true">→</b> Imagen</span></label>
+              </fieldset>
+
+              <div class="unir__rejilla">
+                <div class="unir__ventana">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span id="conv-ventana-nombre">imagen_a_pdf.sh</span></div>
+
+                  <label class="unir__zona" id="conv-zona">
+                    <input class="corone__visualmente-oculto" id="conv-archivos" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple>
+                    <svg class="unir__zona-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4.5h16V15"/></svg>
+                    <span class="unir__zona-titulo" id="conv-zona-titulo">Arrastra tus imágenes aquí</span>
+                    <span class="unir__zona-sub" id="conv-zona-sub">o <u>elige imágenes</u> · JPG, PNG o WebP · hasta 30, máx. 30 MB cada una</span>
+                  </label>
+
+                  <ol class="unir__lista" id="conv-lista" aria-label="Archivos a convertir"></ol>
+                  <p class="unir__vacio" id="conv-vacio">Aún no hay imágenes. Cada imagen será una página, en el orden de la lista.</p>
+
+                  <div class="unir__acciones">
+                    <div class="conv__opciones" data-para="a-pdf">
+                      <label class="unir__nombre">
+                        <span>Tamaño de página</span>
+                        <select class="conv__select" id="conv-hoja">
+                          <option value="a4">A4</option>
+                          <option value="carta">Carta</option>
+                          <option value="imagen">Igual a la imagen</option>
+                        </select>
+                      </label>
+                      <label class="unir__nombre">
+                        <span>Margen</span>
+                        <select class="conv__select" id="conv-margen">
+                          <option value="ninguno">Sin margen</option>
+                          <option value="pequeno">Pequeño</option>
+                          <option value="normal">Normal</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="conv__opciones" data-para="a-img" hidden>
+                      <label class="unir__nombre">
+                        <span>Formato</span>
+                        <select class="conv__select" id="conv-formato">
+                          <option value="png">PNG · sin pérdida</option>
+                          <option value="jpg">JPG · más liviano</option>
+                        </select>
+                      </label>
+                      <label class="unir__nombre">
+                        <span>Resolución</span>
+                        <select class="conv__select" id="conv-ppp">
+                          <option value="150">150 ppp · pantalla</option>
+                          <option value="300">300 ppp · impresión</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label class="unir__nombre">
+                      <span>Nombre del archivo</span>
+                      <span class="unir__nombre-campo"><input id="conv-nombre" type="text" value="imagenes" maxlength="80" autocomplete="off" spellcheck="false"><b id="conv-sufijo">.pdf</b></span>
+                    </label>
+                    <button class="corone__calcular unir__boton" id="conv-boton" type="button" disabled><span aria-hidden="true">▶</span> <span id="conv-boton-texto">Crear PDF</span></button>
+                  </div>
+                </div>
+
+                <div class="unir__ventana unir__terminal">
+                  <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
+                  <div class="unir__registro" id="conv-registro" role="log" aria-live="polite" aria-label="Registro de la herramienta">
+                    <p><span class="corone__prompt">$</span> ./convertir.sh</p>
+                    <p class="unir__dim"># esperando archivos…</p>
+                  </div>
+                  <progress class="unir__progreso" id="conv-progreso" max="100" value="0" hidden>0 %</progress>
+                  <a class="unir__descargar" id="conv-descargar" hidden download>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 19.5h16"/></svg>
+                    <span>Descargar <b id="conv-descargar-nombre"></b></span>
+                  </a>
+                  <div class="conv__galeria" id="conv-galeria" hidden aria-label="Páginas convertidas"></div>
+                  <ul class="unir__garantias">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Tus archivos nunca salen de tu dispositivo</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg>Revisa el archivo por dentro: solo acepta imágenes y PDF reales</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="3"/><path d="M12 21s-7-5.5-7-10a7 7 0 0 1 14 0c0 4.5-7 10-7 10z"/></svg>Quita los datos ocultos de tus fotos (ubicación y cámara)</li>
+                  </ul>
+                </div>
+              </div>
+              <dialog class="unir__dialogo" id="conv-dialogo" aria-labelledby="conv-dialogo-titulo">
+                <div class="corone__ventana-barra" aria-hidden="true"><i></i><i></i><i></i><span>pinguino@unal: ~/taller</span></div>
+                <div class="unir__dialogo-cuerpo">
+                  <svg class="unir__escena conv__escena" id="conv-escena" aria-hidden="true"></svg>
+                  <h3 class="unir__dialogo-titulo" id="conv-dialogo-titulo">Pintando tu PDF…</h3>
+                  <p class="unir__dialogo-paso" role="status"><span class="corone__prompt">$</span> <span id="conv-dialogo-texto">preparando</span><span class="cursor"></span></p>
+                  <div class="unir__dialogo-barra" aria-hidden="true"><div id="conv-dialogo-relleno"></div></div>
+                  <p class="unir__dialogo-nota">Todo pasa en tu dispositivo. No cierres la pestaña.</p>
+                </div>
+              </dialog>
+              <p class="corone__aviso">Los PDF con contraseña no se pueden convertir: quítasela primero. Las imágenes muy grandes se reducen a 4096 px por lado. Al cerrar o recargar la página los archivos se borran de la memoria; solo se recuerdan tus opciones.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -237,6 +347,7 @@ import Base from '../layouts/Base.astro';
     }),
     papa: () => import('../scripts/papa.js'),
     'unir-pdf': () => import('../scripts/unir-pdf.js'),
+    'imagen-pdf': () => import('../scripts/imagen-pdf.js'),
   };
   function alAbrir(d) {
     const id = d.dataset.herramienta;
