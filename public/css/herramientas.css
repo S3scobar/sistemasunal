@@ -432,6 +432,79 @@ body[data-pagina="herramientas"] {
 }
 
 /* =============================================================
+   IMAGEN ⇄ PDF · reutiliza las ventanas, la zona, la lista y el diálogo de Unir PDF
+   ============================================================= */
+/* Selector de modo: dos pestañas tipo comando */
+.conv__modos {
+  display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 18px; padding: 4px; min-width: min(100%, 420px); border-radius: 14px;
+  background: rgba(2, 10, 24, .55); border: 1px solid var(--c-borde);
+}
+.conv__modos label { position: relative; display: block; cursor: pointer; }
+.conv__modos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.conv__modos span {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px;
+  font: 700 14.5px var(--mono); color: var(--c-suave); white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, scale 140ms var(--ease-out);
+}
+.conv__modos span b { color: var(--electric); font-weight: 700; }
+.conv__modos input:checked + span { color: #fff; background: linear-gradient(90deg, rgba(47, 168, 255, .32), rgba(0, 240, 255, .18)); box-shadow: 0 0 0 1px rgba(47, 168, 255, .55) inset, 0 6px 20px -8px rgba(47, 168, 255, .7); }
+.conv__modos input:focus-visible + span { outline: 3px solid var(--cian); outline-offset: 2px; }
+.conv__modos label:active span { scale: .97; }
+@media (hover: hover) and (pointer: fine) { .conv__modos input:not(:checked):hover + span { color: #fff; background: rgba(47, 168, 255, .1); } }
+
+.conv__opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.conv__select {
+  width: 100%; min-height: 46px; padding: 0 40px 0 14px; border-radius: 12px; outline: none; cursor: pointer; appearance: none;
+  font: 600 15px var(--mono); color: #fff; border: 1px solid rgba(143, 210, 255, .22);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fd2ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px, rgba(255, 255, 255, .05);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.conv__select:focus-visible { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(47, 168, 255, .25); }
+.conv__select option { color: #fff; background: var(--c-panel); }
+.conv__nombre-campo--largo input { padding-right: 88px; }
+
+/* Lista con miniatura */
+.conv__item { grid-template-columns: 30px 44px minmax(0, 1fr) auto; }
+.conv__mini {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; overflow: hidden;
+  font: 800 11px var(--mono); letter-spacing: .06em; color: #fff; background: linear-gradient(180deg, #e63946 0 38%, #f4f8ff 38%);
+  box-shadow: 0 0 0 1px rgba(143, 210, 255, .25);
+}
+.conv__mini img { width: 100%; height: 100%; object-fit: cover; background: repeating-conic-gradient(#d8e4f0 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+
+/* Páginas convertidas: miniaturas que se descargan sueltas */
+.conv__galeria {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 18px 14px; padding: 2px; animation: corone-entra 300ms var(--ease-out) both;
+}
+.conv__pagina {
+  display: grid; gap: 6px; padding: 6px; border-radius: 10px; text-decoration: none; text-align: center;
+  font: 600 12px var(--mono); color: var(--c-suave); background: rgba(255, 255, 255, .045); border: 1px solid rgba(143, 210, 255, .14);
+  transition: border-color 160ms ease, color 160ms ease, scale 140ms var(--ease-out);
+}
+.conv__pagina img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 5px; background: #fff; }
+.conv__pagina:active { scale: .96; }
+.conv__pagina:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .conv__pagina:hover { color: #fff; border-color: var(--neon); } }
+
+/* Taller del pingüino: pared más cálida para la escena de pintura */
+.conv__escena { background: radial-gradient(60% 70% at 70% 30%, rgba(255, 210, 63, .22), transparent 70%), linear-gradient(180deg, #2b62a3 0%, #1f4d86 77%, transparent 77%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .conv__galeria { animation: none; }
+  .conv__modos span { transition: none; }
+}
+@media (max-width: 640px) {
+  .conv__modos { display: grid; width: 100%; min-width: 0; }
+  .conv__modos span { padding: 0 8px; font-size: 13.5px; }
+  .conv__opciones { grid-template-columns: minmax(0, 1fr); }
+  .conv__item { grid-template-columns: 22px 40px minmax(0, 1fr); }
+  .conv__mini { width: 40px; height: 40px; }
+  .conv__item .unir__mover { grid-column: 3; }
+  .conv__galeria { margin-left: 14px; margin-right: 14px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+}
+
+/* =============================================================
    CALCULADORA PAPA
    ============================================================= */
 .papa__rejilla { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 20px; align-items: start; }

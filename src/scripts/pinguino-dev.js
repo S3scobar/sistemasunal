@@ -3,7 +3,7 @@
    Lienzo de 40 × 22 píxeles dibujado como rectángulos SVG. Cada «tic» (250 ms) cambia de cuadro:
    teclea 1,5 s (parpadea y el código sube en la pantalla) y luego toma un sorbo de café.
    ============================================================= */
-const COLOR = {
+export const COLOR = {
   K: '#0b1f3f', k: '#16305c', W: '#f4f8ff', E: '#061328', e: '#ffffff', A: '#ff8a3d', S: '#2fa8ff', s: '#8fd2ff',
   M: '#22344f', m: '#31496b', P: '#04101f',                 // monitor y pantalla
   D: '#6b4a2f', d: '#4a321f', t: '#8a6440',                 // escritorio
@@ -12,7 +12,7 @@ const COLOR = {
 };
 
 // Pingüino (16 de ancho), mirando a la pantalla: pupilas a la izquierda
-const PINGUINO = [
+export const PINGUINO = [
   '......KKKK......',
   '....KKKKKKKK....',
   '...KKKKKKKKKK...',
@@ -28,7 +28,7 @@ const PINGUINO = [
   '..KKWWWWWWWWKK..',
   '..KKkWWWWWWkKK..',
 ];
-const OJOS_CERRADOS = '..KKKKKKKKKKKK..';
+export const OJOS_CERRADOS = '..KKKKKKKKKKKK..';
 const PX = 21, PY = 3;              // dónde va el pingüino en la escena
 
 // Escritorio, monitor y teclado (fijos)
