@@ -705,7 +705,7 @@ function conectarTablero(juego) {
   $('#nombre-jugador').addEventListener('blur', () => { clearTimeout(relojNombre); persistir(); });
   const ritmo = $('#ritmo');
   if (ritmo) {
-    ritmo.addEventListener('input', (e) => { $('#ritmo-valor').textContent = e.target.value; });
+    ritmo.addEventListener('input', (e) => { const v = $('#ritmo-valor'); v.textContent = e.target.value; v.dataset.texto = e.target.value; });
     ritmo.addEventListener('change', (e) => { estado.ritmo = Number(e.target.value); persistir(); dibujar(); });
   }
   const reiniciar = $('#ritmo-reiniciar');

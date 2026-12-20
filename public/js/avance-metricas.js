@@ -56,17 +56,23 @@ const METRICAS = (() => {
     const cerrados = lista.filter((s) => s.estado === 'cerrado');
     const contados = new Set();
     const nuevos = cerrados.map((s) => suma(s.materias.filter((m) => delPlan(m) && m.estado === 'APROBADA' && !contados.has(m.codigo) && contados.add(m.codigo)), (m) => m.creditos));
-    const base = Math.max(0, avance.aprobados - suma(nuevos, (n) => n));
+    // Lo que se aprobó a mano en el semestre en curso (avance-curso.js) ya viene dentro de avance.aprobados,
+    // pero pertenece al punto «en curso»: no puede inflar el inicio ni los semestres cerrados.
+    const manual = suma(lista.filter((s) => s.estado === 'curso').flatMap((s) => s.materias)
+      .filter((m) => m.manual && delPlan(m) && m.estado === 'APROBADA' && (m.codigo === 'LE' || !contados.has(m.codigo))), (m) => m.creditos);
+    const aprobadosSia = Math.max(0, avance.aprobados - manual);
+    const base = Math.max(0, aprobadosSia - suma(nuevos, (n) => n));
     const puntos = [{ clave: null, etiqueta: 'Inicio', tipo: 'inicio', creditos: base, acumulado: base }];
     let acumulado = base;
     cerrados.forEach((s, i) => {
-      acumulado = Math.min(avance.aprobados, acumulado + nuevos[i]);
+      acumulado = Math.min(aprobadosSia, acumulado + nuevos[i]);
       puntos.push({ clave: s.clave, etiqueta: s.etiqueta, tipo: 'hecho', creditos: nuevos[i], acumulado });
     });
-    acumulado = Math.max(acumulado, avance.aprobados);
+    acumulado = Math.max(acumulado, aprobadosSia);
     (avance.proyeccion || []).forEach((p) => {
-      acumulado = Math.min(avance.exigidos, acumulado + p.creditos);
-      puntos.push({ clave: clave(p.periodo), etiqueta: etiqueta(p.periodo), tipo: p.tipo, creditos: p.creditos, acumulado });
+      const creditos = p.creditos + (p.tipo === 'curso' ? manual : 0);
+      acumulado = Math.min(avance.exigidos, acumulado + creditos);
+      puntos.push({ clave: clave(p.periodo), etiqueta: etiqueta(p.periodo), tipo: p.tipo, creditos, acumulado });
     });
     return { puntos, base, exigidos: avance.exigidos };
   }

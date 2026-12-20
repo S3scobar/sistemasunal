@@ -61,4 +61,13 @@ describe('semestre en curso', () => {
     assert.equal(avance.proyeccion[0].tipo, 'curso');
     assert.equal(avance.semestresCursados, 1);
   });
+
+  test('la curva no sube los semestres cerrados con lo aprobado a mano: eso va en el punto «en curso»', () => {
+    const v = C.aplicar(historia, [{ codigo: 'LE', creditos: 10, nota: 4 }], catalogo, periodo);
+    const curva = M.curva(M.semestres(v), LECTOR.calcularAvance(v));
+    const por = (e) => curva.puntos.find((p) => p.etiqueta === e);
+    assert.equal(por('2026-1S').acumulado, 4);
+    assert.equal(por('2026-2S').tipo, 'curso');
+    assert.equal(por('2026-2S').acumulado, 14);
+  });
 });

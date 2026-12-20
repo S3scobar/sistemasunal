@@ -85,10 +85,13 @@ function pintarGraduacion(avance) {
       </aside>`;
   }
   return `
-    <aside class="meta" aria-label="Graduación estimada">
+    <aside class="meta meta--compacta" aria-label="Graduación estimada">
       <h2 class="tb-titulo">Graduación estimada</h2>
-      <p class="meta__valor">${esc(avance.graduacion ? etiquetaPeriodo(avance.graduacion) : '')}</p>
-      <p class="meta__texto">Con <b id="ritmo-valor">${avance.ritmo}</b> créditos por semestre te ${avance.semestresFaltantes === 1 ? 'falta <b>1</b> semestre' : `faltan <b>${avance.semestresFaltantes}</b> semestres`}, contando el que tienes inscrito.</p>
+      <div class="meta__fila">
+        <p class="meta__valor">${esc(avance.graduacion ? etiquetaPeriodo(avance.graduacion) : '')}</p>
+        <p class="meta__ritmo-cifra"><b id="ritmo-valor" class="meta__oro" data-texto="${avance.ritmo}">${avance.ritmo}</b><span>cr por semestre</span></p>
+      </div>
+      <p class="meta__texto">${avance.semestresFaltantes === 1 ? 'Te falta <b>1</b> semestre' : `Te faltan <b>${avance.semestresFaltantes}</b> semestres`}, contando el que tienes inscrito.</p>
       <label class="meta__ritmo" for="ritmo">
         <span>Cambia el ritmo y mira qué pasa</span>
         <input type="range" id="ritmo" min="6" max="24" step="1" value="${avance.ritmo}">
