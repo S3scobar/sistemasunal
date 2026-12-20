@@ -485,3 +485,49 @@ body[data-pagina="avance"] .avance__contenedor { max-width: 1200px; }
 @media (prefers-reduced-motion: reduce) {
   .tablero *, .tablero *::before, .tablero *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Semestre en curso: materias elegidas de la malla ---------- */
+.cursando { display: grid; gap: 12px; margin-top: 18px; }
+.cursando__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.cursando__cabeza .semestre__subtitulo { margin: 0; }
+.cursando__cuenta { font: 500 14px var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.cursando__cuenta b { color: var(--color-ink); }
+.cursando__pista { display: block; height: 6px; border-radius: 2px; background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 0 / var(--ancho) 100%, var(--color-paper-3); transition: background-size var(--dur-short) var(--ease-out); }
+.cursando__lista { display: grid; border-top: 1px solid var(--color-rule); }
+.cursando__materia { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px 36px; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--color-rule); }
+.cursando__nombre { min-width: 0; font: 500 15px var(--font-body); color: var(--color-ink); overflow-wrap: anywhere; }
+.cursando__nombre small { display: block; font: 400 12.5px var(--font-data); color: var(--color-ink-2); }
+.cursando__nota input, .cursando__texto {
+  width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--color-rule-2); border-radius: var(--radio-1);
+  font: 600 15px var(--font-body); color: var(--color-ink); background: var(--color-paper); font-variant-numeric: tabular-nums;
+}
+.cursando__nota input { text-align: center; }
+.cursando__nota input:invalid { border-color: var(--color-mal); }
+.cursando__estado-materia { font: 500 13px var(--font-body); color: var(--color-ink-2); }
+.cursando__materia--ok .cursando__estado-materia { color: var(--color-ok); }
+.cursando__materia--mal .cursando__estado-materia { color: var(--color-mal); }
+.cursando__quitar {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: var(--radio-1);
+  font: 500 20px/1 var(--font-body); color: var(--color-ink-2); background: transparent; cursor: pointer;
+  transition: color var(--dur-short) ease, border-color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out);
+}
+.cursando__quitar:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .cursando__quitar:hover { color: var(--color-mal); border-color: var(--color-rule-2); } }
+.cursando__agregar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.cursando__campo { display: grid; gap: 4px; min-width: 0; font: 500 13px var(--font-body); color: var(--color-ink-2); }
+.cursando__agregar > .cursando__campo { flex: 1 1 260px; }
+.cursando__agregar .tb-select { width: 100%; }
+.cursando__le { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 260px; }
+.cursando__le[hidden] { display: none; }
+.cursando__le .cursando__campo:first-child { flex: 0 0 90px; }
+.cursando__le .cursando__campo:last-child { flex: 1 1 150px; }
+.cursando__faltan, .cursando__listo, .cursando__ayuda, .cursando__estado { font: 400 13.5px var(--font-body); color: var(--color-ink-2); }
+.cursando__listo { color: var(--color-ok); }
+.cursando__estado:empty { display: none; }
+@media (max-width: 560px) {
+  .cursando__materia { grid-template-columns: minmax(0, 1fr) 58px 36px; row-gap: 4px; }
+  .cursando__estado-materia { grid-column: 1; grid-row: 2; }
+  .cursando__nota { grid-row: 1 / 3; grid-column: 2; }
+  .cursando__quitar { grid-row: 1 / 3; grid-column: 3; }
+  .cursando__agregar .tb-boton { flex: 1 1 100%; }
+}

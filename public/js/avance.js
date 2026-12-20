@@ -23,7 +23,7 @@ const guardado = {
   borrar() { try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) { /* sin almacenamiento */ } },
 };
 
-const estado = { catalogo: null, verificacion: null, promo: null, aliado: null, correo: '', texto: '', nombre: '', ritmo: null, historia: null, logros: [], usuarioId: null, statsLogros: null, huellaLogros: null, pestana: 'ruta', vistas: null, avance: null, puntos: 0, racha: null, nuevosIds: null, celebrando: false, semestre: null, semestres: [], curva: null, fechas: null, vitrina: null, editandoVitrina: false };
+const estado = { catalogo: null, verificacion: null, promo: null, aliado: null, correo: '', texto: '', nombre: '', ritmo: null, historia: null, logros: [], usuarioId: null, statsLogros: null, huellaLogros: null, pestana: 'ruta', vistas: null, avance: null, puntos: 0, racha: null, nuevosIds: null, celebrando: false, semestre: null, semestres: [], curva: null, fechas: null, vitrina: null, editandoVitrina: false, avanceSia: null, curso: { guardado: null, cargado: false, elegidas: null, periodo: null, objetivo: 0, estado: '' } };
 
 const GRUPOS_COMPONENTE = {
   fundamentacion: { nombre: 'Fundamentación', color: 'var(--fundamentacion)' },
@@ -320,7 +320,7 @@ function contextoJugador() {
   const raros = ok.slice().sort((a, b) => (a.pct !== null && b.pct !== null && a.pct !== b.pct)
     ? a.pct - b.pct
     : (ORDEN_RAREZA[b.categoria] - ORDEN_RAREZA[a.categoria]) || (b.puntos - a.puntos));
-  const av = estado.avance || { nivel: 1, porcentaje: 0 };
+  const av = estado.avanceSia || estado.avance || { nivel: 1, porcentaje: 0 }; // la tarjeta para compartir muestra solo lo del SIA
   // La tarjeta muestra primero la vitrina (fijada o automática) y luego el resto por rareza
   const vitrina = METRICAS.vitrina(vistas, estado.vitrina || []);
   const vitrinaFijada = vitrina.some((v) => (estado.vitrina || []).includes(v.id));
@@ -523,23 +523,82 @@ function sincronizarLogros(desbloqueados) {
   }).catch(() => { estado.huellaLogros = null; });
 }
 
+/* ---------- Semestre en curso (materias elegidas a mano, ver avance-curso.js) ---------- */
+
+// Con la historia del SIA decide qué periodo está en curso y cuántos créditos tiene inscritos.
+// Lo guardado de otro periodo ya no sirve (el SIA cerró ese semestre): se borra una vez.
+function prepararCurso(avanceSia, historia) {
+  const c = estado.curso;
+  const enCurso = (avanceSia.proyeccion || []).find((p) => p.tipo === 'curso');
+  c.periodo = enCurso ? enCurso.periodo : null;
+  const clave = enCurso ? clavePeriodo(enCurso.periodo) : null;
+  // Si el SIA ya lista materias de ese periodo, esas cuentan para el total inscrito
+  const listadas = enCurso ? historia.materias.filter((m) => m.periodo && clavePeriodo(m.periodo) === clave && m.tipologia !== 'NIVELACIÓN' && !['APROBADA', 'REPROBADA', 'CANCELADA'].includes(m.estado)) : [];
+  c.objetivo = enCurso ? Math.max(0, avanceSia.inscritos - listadas.reduce((s, m) => s + m.creditos, 0)) : 0;
+  if (!c.cargado) return [];
+  if (c.elegidas === null) {
+    c.elegidas = CURSO.limpiar(c.guardado, clave);
+    if (c.guardado && !c.elegidas.length) borrarCursoGuardado();
+  }
+  if (!enCurso) { if (c.elegidas.length) { c.elegidas = []; borrarCursoGuardado(); } return []; }
+  return c.elegidas;
+}
+
+function borrarCursoGuardado() {
+  estado.curso.guardado = null;
+  if (typeof ServicioAuth !== 'undefined' && ServicioAuth.guardarSemestreCurso) ServicioAuth.guardarSemestreCurso(null, []).catch(() => {});
+}
+
+function cargarCurso() {
+  const c = estado.curso;
+  c.cargado = false; c.elegidas = null; c.guardado = null; c.estado = '';
+  if (typeof ServicioAuth === 'undefined' || !ServicioAuth.obtenerSemestreCurso) { c.cargado = true; return; }
+  ServicioAuth.obtenerSemestreCurso()
+    .then((g) => { c.guardado = g; c.cargado = true; })
+    .catch(() => { c.cargado = true; c.estado = 'No se pudieron cargar tus materias en curso.'; })
+    .then(() => { if (estado.historia) dibujar(); });
+}
+
+let relojCurso = null;
+function cambiarCurso(elegidas, enfocar) {
+  const c = estado.curso;
+  c.elegidas = elegidas;
+  c.estado = 'Guardando…';
+  estado.semestre = c.periodo ? clavePeriodo(c.periodo) : estado.semestre;
+  dibujar();
+  if (enfocar) $(enfocar)?.focus();
+  clearTimeout(relojCurso);
+  relojCurso = setTimeout(() => {
+    const periodo = c.periodo ? clavePeriodo(c.periodo) : null;
+    if (typeof ServicioAuth === 'undefined' || !ServicioAuth.guardarSemestreCurso) return;
+    ServicioAuth.guardarSemestreCurso(periodo, c.elegidas)
+      .then(() => { c.estado = 'Guardado en tu cuenta.'; })
+      .catch(() => { c.estado = 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.'; })
+      .then(() => { const caja = $('[data-curso-estado]'); if (caja) caja.textContent = c.estado; });
+  }, 600);
+}
+
 function dibujar() {
-  const historia = estado.historia;
-  const avance = calcularAvance(historia, estado.ritmo);
-  const desbloqueados = estado.logros.filter((l) => logroDesbloqueado(l, avance, historia));
+  const historia = estado.historia;                       // la del SIA: la única que decide los logros
+  const avanceSia = calcularAvance(historia, estado.ritmo);
+  const elegidas = prepararCurso(avanceSia, historia);
+  const vista = CURSO.aplicar(historia, elegidas, estado.catalogo, estado.curso.periodo);
+  const avance = vista === historia ? avanceSia : calcularAvance(vista, estado.ritmo);
+  const desbloqueados = estado.logros.filter((l) => logroDesbloqueado(l, avanceSia, historia));
   const puntos = desbloqueados.reduce((s, l) => s + (Number(l.puntos) || 0), 0);
-  const semestres = METRICAS.semestres(historia);
+  const semestres = METRICAS.semestres(vista);
   const curva = METRICAS.curva(semestres, avance);
-  const fechas = fechasDeLogros(historia, semestres, desbloqueados);
+  const fechas = fechasDeLogros(historia, METRICAS.semestres(historia), desbloqueados);
   if (!estado.vitrina) estado.vitrina = leerVitrina();
 
   // Datos compartidos con el detalle, la celebración y las tarjetas para compartir
   estado.avance = avance;
+  estado.avanceSia = avanceSia;
   estado.puntos = puntos;
   estado.curva = curva;
   estado.semestres = semestres;
   estado.vistas = new Map(estado.logros.map((l) => {
-    const v = vistaLogro(l, avance, historia);
+    const v = vistaLogro(l, avanceSia, historia);
     return [l.id, { ...v, semestre: v.ok ? fechas.get(l.id) || null : null }];
   }));
   if (!estado.racha) estado.racha = EXTRAS.registrarVisita();
@@ -554,7 +613,7 @@ function dibujar() {
   juego.classList.add('tablero');
   juego.classList.toggle('sin-animar', sinAnimar);
   juego.hidden = false;
-  juego.innerHTML = pintarTablero({ avance, historia, puntos, desbloqueados: desbloqueados.length, curva, semestres, vistas: [...estado.vistas.values()] });
+  juego.innerHTML = pintarTablero({ avance, historia: vista, historiaSia: historia, puntos, desbloqueados: desbloqueados.length, curva, semestres, vistas: [...estado.vistas.values()] });
   if (!sinAnimar) animarCifras(juego);
   juego.dataset.visto = '1';
   conectarTablero(juego);
@@ -660,6 +719,8 @@ function conectarTablero(juego) {
       AVATAR_SISTEMAS.abrirPersonalizador(contextoJugador(), () => { persistir(); });
       return;
     }
+    const quitar = e.target.closest('[data-curso-quitar]');
+    if (quitar) { cambiarCurso(estado.curso.elegidas.filter((_, i) => i !== Number(quitar.dataset.cursoQuitar)), '[data-curso-agregar] select'); return; }
     const punto = e.target.closest('.curva__punto');
     if (punto) { elegirSemestre(juego, Number(punto.dataset.semestre)); return; }
     const filtro = e.target.closest('.logros__filtro');
@@ -676,6 +737,39 @@ function conectarTablero(juego) {
     if (objetivo) { const v = estado.vistas.get(objetivo.dataset.abrirLogro); if (v) EXTRAS.abrirDetalle(v, contextoJugador()); return; }
     const tarjeta = e.target.closest('.logro[data-id]');
     if (tarjeta) pulsarLogro(tarjeta.dataset.id);
+  };
+  juego.onchange = (e) => {
+    const nota = e.target.closest('[data-curso-nota]');
+    if (nota) {
+      const i = Number(nota.dataset.cursoNota);
+      const valor = CURSO.leerNota(nota.value);
+      if (nota.value.trim() !== '' && valor === null) { nota.setCustomValidity('Escribe una nota entre 0.0 y 5.0'); nota.reportValidity(); return; }
+      nota.setCustomValidity('');
+      cambiarCurso(estado.curso.elegidas.map((m, j) => (j === i ? { ...m, nota: valor } : m)));
+      return;
+    }
+    const sel = e.target.closest('[data-curso-agregar] select[name="materia"]');
+    if (sel) { const le = sel.form.querySelector('[data-curso-le]'); if (le) le.hidden = sel.value !== 'LE'; }
+  };
+  juego.onsubmit = (e) => {
+    const form = e.target.closest('[data-curso-agregar]');
+    if (!form) return;
+    e.preventDefault();
+    const c = estado.curso;
+    const codigo = form.materia.value;
+    const restantes = c.objetivo - CURSO.totalCreditos(c.elegidas);
+    if (!codigo || c.elegidas.length >= CURSO.MAX_MATERIAS) return;
+    let nueva;
+    if (codigo === 'LE') {
+      const creditos = Number(form.creditos.value);
+      if (!Number.isInteger(creditos) || creditos < 1 || creditos > restantes) return;
+      nueva = { codigo: 'LE', creditos, nota: null, ...(form.nombre.value.trim() ? { nombre: form.nombre.value.trim().slice(0, 60) } : {}) };
+    } else {
+      const info = estado.catalogo && estado.catalogo.asignaturas.get(codigo);
+      if (!info || info.creditos > restantes || c.elegidas.some((m) => m.codigo === codigo)) return;
+      nueva = { codigo, creditos: info.creditos, nota: null };
+    }
+    cambiarCurso([...c.elegidas, nueva], '[data-curso-agregar] select');
   };
   juego.onkeydown = (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -750,6 +844,7 @@ function aplicarSesion(usuario) {
   estado.vitrina = null;          // la vitrina es de cada cuenta: se vuelve a leer al dibujar
   estado.semestre = null;
   estado.fechas = null;
+  cargarCurso();
 
   // Consultar estadísticas globales de la comunidad si Supabase está activo
   if (typeof ServicioAuth !== 'undefined' && ServicioAuth.obtenerEstadisticasLogros) {

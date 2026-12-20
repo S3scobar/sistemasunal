@@ -184,6 +184,7 @@ function calcularAvance(historia, ritmoElegido) {
   delPlan.filter((m) => m.modalidad.toLowerCase() === 'ordinaria' && m.estado !== 'CANCELADA').forEach((m) => {
     const k = clavePeriodo(m.periodo);
     const fila = porPeriodo.get(k) || { periodo: m.periodo, aprobados: 0, reprobados: 0, enCurso: 0 };
+    if (m.manual) fila.manual = true;   // elegida en «semestre en curso»: el periodo sigue abierto hasta que lo cierre el SIA
     if (m.estado === 'APROBADA') fila.aprobados += m.creditos;
     else if (m.estado === 'REPROBADA') fila.reprobados += m.creditos;
     else fila.enCurso += m.creditos;
@@ -191,7 +192,7 @@ function calcularAvance(historia, ritmoElegido) {
   });
   const historial = [...porPeriodo.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 
-  const cerrados = historial.filter((f) => f.enCurso === 0);
+  const cerrados = historial.filter((f) => f.enCurso === 0 && !f.manual);
   const recientes = cerrados.slice(-4);
   const promedio = recientes.length
     ? recientes.reduce((s, f) => s + f.aprobados + f.reprobados, 0) / recientes.length
@@ -224,7 +225,7 @@ function calcularAvance(historia, ritmoElegido) {
   const proyeccion = [];
   let restante = Math.max(0, pendientes - inscritos);
   let periodo = periodoEnCurso;
-  if (inscritos > 0) { proyeccion.push({ periodo, creditos: inscritos, tipo: 'curso' }); periodo = siguientePeriodo(periodo); }
+  if (inscritos > 0 || delPlan.some((m) => m.manual)) { proyeccion.push({ periodo, creditos: inscritos, tipo: 'curso' }); periodo = siguientePeriodo(periodo); }
   while (restante > 0) {
     const toma = Math.min(ritmo, restante);
     proyeccion.push({ periodo, creditos: toma, tipo: 'proyectado' });
@@ -297,7 +298,7 @@ function construirCatalogo(asignaturas, componentes, extras) {
   asignaturas.forEach((a) => {
     const agrupacion = agrupaciones.get(a.agrupacion);
     if (!agrupacion || !['fundamentacion', 'disciplinar'].includes(agrupacion.componente)) return;
-    mapa.set(a.codigo, { nombre: a.nombre, creditos: a.creditos === undefined ? null : a.creditos, grupo: agrupacion.componente });
+    mapa.set(a.codigo, { nombre: a.nombre, creditos: a.creditos === undefined ? null : a.creditos, grupo: agrupacion.componente, agrupacion: a.agrupacion, obligatoria: Boolean(a.obligatoria) });
   });
   ((extras && extras.codigosAdicionales) || []).forEach((a) => {
     if (a && a.codigo && a.nombre) mapa.set(String(a.codigo), { nombre: a.nombre, creditos: a.creditos === undefined ? null : a.creditos, grupo: a.grupo || 'disciplinar' });

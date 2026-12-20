@@ -483,6 +483,28 @@ const ServicioAuth = {
     } catch { return null; }
   },
 
+  // Materias del semestre en curso elegidas en Mi avance (tabla avance_semestre_curso, solo por RPC)
+  async obtenerSemestreCurso() {
+    if (!clienteSupabase) {
+      try { return JSON.parse(localStorage.getItem('sistemasunal.avance.curso.v1') || 'null'); } catch { return null; }
+    }
+    const { data, error } = await clienteSupabase.rpc('avance_semestre_obtener');
+    if (error) throw error;
+    return data || null;
+  },
+
+  // Lista vacía = borrar (el SIA ya cerró ese periodo)
+  async guardarSemestreCurso(periodo, materias) {
+    if (!clienteSupabase) {
+      if (!materias.length) localStorage.removeItem('sistemasunal.avance.curso.v1');
+      else localStorage.setItem('sistemasunal.avance.curso.v1', JSON.stringify({ periodo, materias }));
+      return true;
+    }
+    const { error } = await clienteSupabase.rpc('avance_semestre_guardar', { p_periodo: materias.length ? periodo : null, p_materias: materias });
+    if (error) throw error;
+    return true;
+  },
+
   async obtenerEstadisticasLogros() {
     const guardar = (datos) => {
       try { localStorage.setItem('sistemasunal.stats.logros.v1', JSON.stringify({ t: Date.now(), datos })); } catch { /* sin almacenamiento */ }

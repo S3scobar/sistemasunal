@@ -45,7 +45,8 @@ const METRICAS = (() => {
         cancelados: creditos('CANCELADA'),
         enCurso,
         promedio: promedioPonderado(g.materias),
-        estado: enCurso > 0 ? 'curso' : 'cerrado',
+        // Lo elegido a mano (avance-curso.js) sigue en curso aunque ya tenga nota: el semestre lo cierra el SIA
+        estado: enCurso > 0 || g.materias.some((m) => m.manual) ? 'curso' : 'cerrado',
       };
     });
   }
