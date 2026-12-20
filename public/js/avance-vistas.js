@@ -126,7 +126,6 @@ function pintarRuta(avance, curva, semestres) {
         <p class="ruta__ayuda">Toca un checkpoint para ver el desglose de ese semestre.</p>
         <div class="curva-scroll" tabindex="0" data-lenis-prevent aria-label="Curva de créditos, se desplaza de lado">${GRAFICAS.curva(curva, { seleccion })}</div>
       </section>
-      ${pintarGraduacion(avance)}
       <section class="ruta__detalle" id="ruta-detalle" aria-live="polite">${pintarDetalleSemestre(seleccion, curva, semestres, avance)}</section>
     </div>`;
 }
@@ -441,6 +440,7 @@ function pintarTablero({ avance, historia, historiaSia, puntos, desbloqueados, c
     ${estado.verificacion && !estado.verificacion.ok ? `<p class="aviso-juego">Ojo: esta historia no pasó la verificación de Ingeniería de Sistemas. ${esc(estado.verificacion.motivos[0] || '')} Copia la página completa del SIA y pégala de nuevo en «Actualizar o recargar mi historia académica».</p>` : ''}
     ${pintarPerfil(avance, puntos, estado.logros.length, desbloqueados)}
     ${pintarCifras(avance, historia)}
+    ${pintarGraduacion(avance)}
     <div class="pestanas-juego" role="tablist" aria-label="Secciones de Mi avance">
       ${PESTANAS.map((t) => `<button type="button" class="pestana-juego" role="tab" id="pest-${t.id}" data-pestana="${t.id}" aria-controls="panel-${t.id}">${t.texto}${t.id === 'logros' && estado.logros.length ? ` <span class="pestana-juego__cuenta">${desbloqueados}/${estado.logros.length}</span>` : ''}</button>`).join('')}
       <span class="pestanas-juego__indicador" aria-hidden="true"></span>

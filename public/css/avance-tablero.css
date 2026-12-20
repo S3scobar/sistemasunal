@@ -164,7 +164,7 @@ body[data-pagina="avance"] .avance__contenedor { max-width: 1200px; }
 
 /* ---------- Ruta ---------- */
 .ruta { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 20px; }
-.ruta__curva { display: grid; gap: 6px; padding: 22px 24px 18px; min-width: 0; }
+.ruta__curva { grid-column: 1 / -1; display: grid; gap: 6px; padding: 22px 24px 18px; min-width: 0; }
 .ruta__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
 .ruta__ayuda { font-size: 14px; color: var(--color-muted); }
 .ruta__detalle { grid-column: 1 / -1; display: grid; gap: 16px; padding: 22px 24px; }
@@ -548,7 +548,7 @@ body[data-pagina="avance"] .avance__contenedor { max-width: 1200px; }
 @keyframes oro-sacudida { 0%, 86%, 100% { transform: none; } 88% { transform: translate(2px, 0) skewX(-6deg); } 91% { transform: translate(-2px, 1px); } 94% { transform: translate(1px, -1px) skewX(4deg); } 97% { transform: none; } }
 @keyframes oro-corte-a { 0%, 86%, 100% { opacity: 0; transform: none; } 88% { opacity: .9; transform: translate(-4px, 0); } 91% { opacity: .9; transform: translate(3px, -1px); } 94% { opacity: .9; transform: translate(-2px, 1px); } 97% { opacity: 0; } }
 @keyframes oro-corte-b { 0%, 86%, 100% { opacity: 0; transform: none; } 89% { opacity: .9; transform: translate(4px, 1px); } 92% { opacity: .9; transform: translate(-3px, 0); } 95% { opacity: .9; transform: translate(2px, -1px); } 97% { opacity: 0; } }
-@media (max-width: 960px) { .meta--compacta { width: 100%; max-width: 440px; justify-self: start; } }
+.meta--compacta { width: 100%; max-width: 440px; justify-self: start; }
 @media (prefers-reduced-motion: reduce) {
   .meta__oro { animation: none; }
   .meta__oro::before, .meta__oro::after { display: none; }
