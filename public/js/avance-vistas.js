@@ -102,6 +102,9 @@ function pintarGraduacion(avance) {
 function semestreElegido(curva) {
   const elegibles = curva.puntos.filter((p) => p.tipo !== 'inicio');
   if (elegibles.some((p) => p.clave === estado.semestre)) return estado.semestre;
+  // Por defecto, el semestre en curso: ahí se registran las materias que estás viendo
+  const curso = elegibles.find((p) => p.tipo === 'curso');
+  if (curso) return curso.clave;
   const hechos = elegibles.filter((p) => p.tipo === 'hecho');
   return (hechos.at(-1) || elegibles[0] || {}).clave ?? null;
 }
@@ -158,6 +161,7 @@ function pintarDetalleSemestre(clave, curva, semestres, avance) {
       <p class="semestre__texto">Si sigues con <b>${avance.ritmo}</b> créditos por semestre, aquí sumarías <b>${punto.creditos}</b> créditos y llegarías a <b>${punto.acumulado}</b> de ${curva.exigidos}.</p>`;
   }
   const s = semestres.find((x) => x.clave === clave);
+  if (punto.tipo === 'curso') return pintarSemestreEnCurso(punto, s);
   if (!s) return '';
   const cifras = [
     ['Aprobados', `${s.aprobados} cr`], ['Reprobados', `${s.reprobados} cr`], ['Cancelados', `${s.cancelados} cr`],
@@ -175,6 +179,79 @@ function pintarDetalleSemestre(clave, curva, semestres, avance) {
 }
 
 /* ---------- Métricas ---------- */
+/* ---------- Semestre en curso: materias elegidas de la malla y su nota definitiva ---------- */
+const ESTADO_CURSO = { APROBADA: ['ok', 'Aprobada'], REPROBADA: ['mal', 'Reprobada'], INSCRITA: ['curso', 'Sin nota'] };
+
+function pintarSemestreEnCurso(punto, s) {
+  const c = estado.curso;
+  const delSia = s ? s.materias.filter((m) => !m.manual) : [];
+  const cifras = s ? [['Aprobados', `${s.aprobados} cr`], ['Reprobados', `${s.reprobados} cr`], ['Sin nota', `${s.enCurso} cr`], ['Promedio estimado', s.promedio !== null ? formatear(s.promedio, 2) : 'sin notas']] : [];
+  return `
+    <header class="semestre__cabeza">
+      <h3 class="semestre__titulo">${esc(punto.etiqueta)}</h3>
+      <p class="semestre__tipo">En curso</p>
+    </header>
+    ${cifras.length ? `<dl class="semestre__cifras">${cifras.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+    ${delSia.length ? pintarMateriasSemestre(delSia) : ''}
+    ${pintarCursando()}`;
+}
+
+function pintarCursando() {
+  const c = estado.curso;
+  if (!c.cargado) return '<p class="tb-vacio">Cargando tus materias en curso…</p>';
+  const elegidas = c.elegidas || [];
+  const llevas = CURSO.totalCreditos(elegidas);
+  const restantes = Math.max(0, c.objetivo - llevas);
+  const materias = CURSO.comoMaterias(elegidas, estado.catalogo, c.periodo);
+  const opciones = CURSO.opciones(estado.catalogo, estado.historia, elegidas);
+  const grupos = [['fundamentacion', 'Fundamentación'], ['disciplinar', 'Disciplinar']];
+  const lleno = restantes === 0 || elegidas.length >= CURSO.MAX_MATERIAS;
+  const opcion = (o) => `<option value="${esc(o.codigo)}"${o.creditos > restantes ? ' disabled' : ''}>${esc(o.nombre)} · ${o.creditos} cr</option>`;
+  return `
+    <section class="cursando" aria-labelledby="cursando-titulo">
+      <div class="cursando__cabeza">
+        <h4 class="semestre__subtitulo" id="cursando-titulo">Materias que estás viendo</h4>
+        <p class="cursando__cuenta"><b>${llevas}</b> de ${c.objetivo} cr inscritos</p>
+      </div>
+      <span class="cursando__pista" aria-hidden="true" style="--ancho: ${c.objetivo ? Math.min(100, (llevas / c.objetivo) * 100) : 0}%"></span>
+      ${materias.length ? `
+      <ul class="cursando__lista">
+        ${materias.map((m, i) => {
+          const [clase, texto] = ESTADO_CURSO[m.estado];
+          return `
+          <li class="cursando__materia cursando__materia--${clase}">
+            <span class="cursando__nombre">${esc(m.nombre)} <small>${m.codigo === 'LE' ? 'LE' : esc(m.codigo)} · ${m.creditos} cr</small></span>
+            <label class="cursando__nota"><span class="visualmente-oculto">Nota definitiva de ${esc(m.nombre)}</span>
+              <input type="text" inputmode="decimal" maxlength="3" placeholder="—" autocomplete="off" value="${m.nota !== null ? formatear(m.nota, 1) : ''}" data-curso-nota="${i}" aria-describedby="cursando-ayuda">
+            </label>
+            <span class="cursando__estado-materia">${texto}</span>
+            <button type="button" class="cursando__quitar" data-curso-quitar="${i}" aria-label="Quitar ${esc(m.nombre)}">×</button>
+          </li>`;
+        }).join('')}
+      </ul>` : ''}
+      ${lleno ? (restantes === 0 && c.objetivo ? '<p class="cursando__listo">Ya registraste todos tus créditos inscritos.</p>' : '') : `
+      <form class="cursando__agregar" data-curso-agregar>
+        <label class="cursando__campo"><span>Asignatura de la malla</span>
+          <select class="tb-select" name="materia" required>
+            <option value="">Elige una asignatura…</option>
+            <option value="LE">Libre elección (LE)</option>
+            ${grupos.map(([id, nombre]) => `<optgroup label="${nombre}">${opciones.filter((o) => o.grupo === id).map(opcion).join('')}</optgroup>`).join('')}
+          </select>
+        </label>
+        <div class="cursando__le" data-curso-le hidden>
+          <label class="cursando__campo"><span>Créditos</span>
+            <select class="tb-select" name="creditos">${Array.from({ length: Math.min(10, restantes) }, (_, k) => `<option${k + 1 === Math.min(3, restantes) ? ' selected' : ''}>${k + 1}</option>`).join('')}</select>
+          </label>
+          <label class="cursando__campo"><span>Nombre (opcional)</span><input class="cursando__texto" name="nombre" maxlength="40" autocomplete="off" placeholder="Ej. Cátedra de inglés"></label>
+        </div>
+        <button type="submit" class="tb-boton">Agregar</button>
+      </form>
+      <p class="cursando__faltan">Te faltan <b>${restantes}</b> cr por registrar.</p>`}
+      <p class="cursando__ayuda" id="cursando-ayuda">Pon la nota definitiva cuando la tengas. Mueve tu PAPA, tu promedio y la proyección; los logros solo se desbloquean al actualizar tu historia del SIA.</p>
+      <p class="cursando__estado" data-curso-estado aria-live="polite">${esc(c.estado)}</p>
+    </section>`;
+}
+
 function pintarMetricas(avance, historia, semestres) {
   const tasa = METRICAS.tasaAprobacion(historia);
   const dist = METRICAS.distribucionNotas(historia);
@@ -355,7 +432,7 @@ function pintarBitacora(historia, semestres) {
 }
 
 /* ---------- Tablero completo ---------- */
-function pintarTablero({ avance, historia, puntos, desbloqueados, curva, semestres, vistas }) {
+function pintarTablero({ avance, historia, historiaSia, puntos, desbloqueados, curva, semestres, vistas }) {
   const panel = (id, html) => `<div class="pestana-panel" role="tabpanel" id="panel-${id}" data-pestana="${id}" aria-labelledby="pest-${id}" hidden>${html}</div>`;
   return `
     ${estado.verificacion && !estado.verificacion.ok ? `<p class="aviso-juego">Ojo: esta historia no pasó la verificación de Ingeniería de Sistemas. ${esc(estado.verificacion.motivos[0] || '')} Copia la página completa del SIA y pégala de nuevo en «Actualizar o recargar mi historia académica».</p>` : ''}
@@ -368,6 +445,6 @@ function pintarTablero({ avance, historia, puntos, desbloqueados, curva, semestr
     ${panel('ruta', pintarRuta(avance, curva, semestres))}
     ${panel('metricas', pintarMetricas(avance, historia, semestres))}
     ${panel('logros', pintarLogros(vistas))}
-    ${panel('bitacora', pintarBitacora(historia, semestres))}
+    ${panel('bitacora', pintarBitacora(historiaSia || historia, METRICAS.semestres(historiaSia || historia)))}
     ${pintarPromocion()}`;
 }
