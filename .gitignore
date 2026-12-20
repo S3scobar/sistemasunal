@@ -5,3 +5,6 @@ node_modules/
 public/js/config.js
 dist/
 .astro/
+.hallmark/capturas/
+.hallmark/before/
+.hallmark/*.json

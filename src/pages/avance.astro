@@ -5,8 +5,8 @@ import Base from '../layouts/Base.astro';
   titulo={"Mi avance · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"avance"}
   descripcion={"Inicia sesión con tu cuenta UNAL para consultar tu progreso en la carrera, tu nivel, graduación estimada y tus logros desbloqueados."}
-  css={["css/base.css", "css/sistemas.css", "css/avance.css", "css/avance-extras.css", "css/avatar-sistemas.css", "css/sofia.css"]}
-  scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", "js/avance-lector.js", "js/sello.js", "js/avance-extras.js", "js/avatar-sistemas.js", "js/avance.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  css={["css/base.css", "css/sistemas.css", "css/avance.css", "css/avance-extras.css", "css/avatar-sistemas.css", "css/avance-tablero.css", "css/sofia.css"]}
+  scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", "js/avance-lector.js", "js/sello.js", "js/avance-extras.js", "js/avatar-sistemas.js", "js/avance-metricas.js", "js/avance-graficas.js", "js/avance-vistas.js", "js/avance.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
 >
 <!-- PORTADA -->
   <section class="portada portada--corta foto foto--edificio">
@@ -156,4 +156,8 @@ import Base from '../layouts/Base.astro';
   </main>
 
 <!-- LIBRERÍAS Y SCRIPTS -->
+<script>
+  // Movimiento del tablero (GSAP + Lenis). Si no carga, el tablero se ve igual, sin animaciones.
+  import '../scripts/avance-movimiento.js';
+</script>
 </Base>

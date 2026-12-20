@@ -74,7 +74,7 @@ const EXTRAS = (() => {
     switch (r.tipo) {
       case 'creditos_aprobados': {
         const f = Math.max(0, min - avance.aprobados);
-        return barra(avance.aprobados, min, `${avance.aprobados} de ${min} créditos · te faltan ${f}`);
+        return barra(avance.aprobados, min, `${avance.aprobados} de ${min} créditos, te faltan ${f}`);
       }
       case 'avance':
         return barra(avance.porcentaje, min, `${fmt(avance.porcentaje, 1)} % de ${fmt(min)} % de avance`);
@@ -83,7 +83,7 @@ const EXTRAS = (() => {
         const f = historia.resumen[r.clave];
         if (!f || !f.exigidos) return null;
         const falta = Math.max(0, f.exigidos - f.aprobados);
-        return barra(f.aprobados, f.exigidos, `${f.aprobados} de ${f.exigidos} créditos del componente · te faltan ${falta}`);
+        return barra(f.aprobados, f.exigidos, `${f.aprobados} de ${f.exigidos} créditos del componente, te faltan ${falta}`);
       }
       case 'materias_aprobadas':
         return barra(avance.materiasAprobadas, min, `${avance.materiasAprobadas} de ${min} asignaturas aprobadas`);
@@ -95,16 +95,16 @@ const EXTRAS = (() => {
       case 'papa': {
         if (historia.papa === null) return null;
         const base = 3;
-        return barra(historia.papa - base, min - base, `PAPA ${fmt(historia.papa, 1)} · meta ${fmt(min, 1)}`);
+        return barra(historia.papa - base, min - base, `PAPA ${fmt(historia.papa, 1)}, meta ${fmt(min, 1)}`);
       }
       case 'avance_y_papa': {
         const minA = Number(r.minimoAvance || 80); const minP = Number(r.minimoPapa || 4.3);
         const a = Math.min(1, avance.porcentaje / minA);
         const p = historia.papa === null ? 0 : Math.max(0, Math.min(1, (historia.papa - 3) / (minP - 3)));
-        return { pct: Math.min(a, p) * 100, texto: `Avance ${fmt(avance.porcentaje, 1)} % de ${minA} % · PAPA ${historia.papa === null ? '—' : fmt(historia.papa, 1)} (más de ${fmt(minP, 1)})` };
+        return { pct: Math.min(a, p) * 100, texto: `Avance ${fmt(avance.porcentaje, 1)} % de ${minA} %, PAPA ${historia.papa === null ? '—' : fmt(historia.papa, 1)} (más de ${fmt(minP, 1)})` };
       }
       case 'speedrun':
-        return barra(avance.porcentaje, 100, `${fmt(avance.porcentaje, 1)} % de la carrera · llevas ${avance.semestresCursados} semestres (meta: menos de 10)`);
+        return barra(avance.porcentaje, 100, `${fmt(avance.porcentaje, 1)} % de la carrera, llevas ${avance.semestresCursados} semestres (meta: menos de 10)`);
       case 'ingles_completo': {
         const c = historia.materias.filter((m) => m.estado === 'APROBADA' && /INGLES|ENGLISH/.test(normalizarTexto(m.nombre))).length;
         return barra(Math.min(c, 4), 4, `${Math.min(c, 4)} de 4 niveles de inglés`);
@@ -241,6 +241,7 @@ const EXTRAS = (() => {
         ${v.escasez ? `<p class="dialogo-logro__escasez dialogo-logro__escasez--${v.escasez.id}">${esc(textoRareza(v))}</p>` : ''}
         ${v.requisitos ? `<ul class="dialogo-requisitos">${v.requisitos.map((r) => `<li class="${r.ok ? 'is-ok' : ''}"><span aria-hidden="true">${r.ok ? '✔' : '○'}</span>${esc(r.nombre)}</li>`).join('')}</ul>` : ''}
         ${!v.ok && v.progreso ? `<div class="dialogo-logro__progreso"><div class="progreso-barra"><span style="width:${v.progreso.pct}%"></span></div><p>${esc(v.progreso.texto)}</p></div>` : ''}
+        ${v.ok && v.semestre ? `<p class="dialogo-logro__fecha">Desbloqueado en ${esc(v.semestre)}</p>` : ''}
         ${!v.ok && !v.progreso ? '<p class="dialogo-logro__pista">Aún bloqueado. Cumple lo que dice la descripción para desbloquearlo.</p>' : ''}
       </div>`;
   }
@@ -416,7 +417,21 @@ const EXTRAS = (() => {
     return lienzo;
   }
 
-  async function dibujarTarjetaJugador(c) {
+  // Curva de créditos en miniatura: lo cursado en línea continua, lo que falta punteado
+  function curvaMini(ctx, curva, x, y, w, h) {
+    const n = curva.puntos.length;
+    const px = (i) => x + (i * w) / (n - 1);
+    const py = (p) => y + h - (Math.min(curva.exigidos, p.acumulado) / (curva.exigidos || 1)) * h;
+    const ultimo = curva.puntos.reduce((u, p, i) => (p.tipo === 'inicio' || p.tipo === 'hecho' ? i : u), 0);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(143,210,255,.18)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+    const tramo = (desde, hasta) => { ctx.beginPath(); for (let i = desde; i <= hasta; i++) { const p = curva.puntos[i]; if (i === desde) ctx.moveTo(px(i), py(p)); else ctx.lineTo(px(i), py(p)); } ctx.stroke(); };
+    ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2fa8ff'; tramo(0, ultimo);
+    if (ultimo < n - 1) { ctx.setLineDash([10, 10]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(143,210,255,.6)'; tramo(ultimo, n - 1); ctx.setLineDash([]); }
+    curva.puntos.forEach((p, i) => { if (p.tipo === 'inicio') return; ctx.fillStyle = p.tipo === 'hecho' ? '#8fd2ff' : '#04101f'; ctx.strokeStyle = '#8fd2ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px(i), py(p), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    ctx.restore();
+  }  async function dibujarTarjetaJugador(c) {
     await esperarFuentes();
     const W = 1080; const H = 1350;
     const lienzo = document.createElement('canvas'); lienzo.width = W; lienzo.height = H;
@@ -425,24 +440,25 @@ const EXTRAS = (() => {
     barraTerminal(ctx, W, '~/sistemas/jugador $ ./tarjeta');
 
     // anillo de nivel
-    const cx = W / 2; const cy = 385; const R = 160;
+    const cx = W / 2; const cy = 345; const R = 140;
     ctx.lineWidth = 26; ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(47,168,255,.18)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
     const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R); g.addColorStop(0, '#8fd2ff'); g.addColorStop(1, '#2fa8ff');
     ctx.strokeStyle = g; ctx.shadowColor = 'rgba(47,168,255,.8)'; ctx.shadowBlur = 30;
     ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, c.porcentaje / 100)); ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.textAlign = 'center'; ctx.fillStyle = '#8fd2ff'; ctx.font = `700 30px ${MONO}`; ctx.fillText('NIVEL', cx, cy - 84);
-    ctx.fillStyle = '#ffffff'; ctx.font = `700 140px ${MONO}`; ctx.fillText(String(c.nivel), cx, cy + 56);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8fd2ff'; ctx.font = `700 30px ${MONO}`; ctx.fillText('NIVEL', cx, cy - 74);
+    ctx.fillStyle = '#ffffff'; ctx.font = `700 120px ${MONO}`; ctx.fillText(String(c.nivel), cx, cy + 48);
 
     ctx.fillStyle = '#ffffff'; ctx.font = `700 64px ${MONO}`;
-    let y = lineas(ctx, c.nombre || 'Estudiante de Sistemas', cx, 640, W - 140, 72, 2);
+    let y = lineas(ctx, c.nombre || 'Estudiante de Sistemas', cx, 575, W - 140, 72, 2);
     ctx.fillStyle = '#8fd2ff'; ctx.font = `600 36px ${MONO}`;
     ctx.fillText(c.rango, cx, y + 6);
+    if (c.curva && c.curva.puntos.length > 1) curvaMini(ctx, c.curva, 140, Math.max(y + 34, 676), W - 280, 84);
 
     // cifras
     const cifras = [[fmt(c.puntos), 'PUNTOS'], [`${c.totalDesbloqueados}/${c.totalLogros}`, 'LOGROS'], [`${fmt(c.porcentaje, 1)} %`, 'AVANCE']];
-    const cw = 290; const gx = (W - cw * 3 - 30 * 2) / 2; const cy2 = 780;
+    const cw = 290; const gx = (W - cw * 3 - 30 * 2) / 2; const cy2 = 800;
     cifras.forEach(([v, et], i) => {
       const x = gx + i * (cw + 30);
       ctx.fillStyle = 'rgba(47,168,255,.1)'; rect(ctx, x, cy2, cw, 150, 22); ctx.fill();
@@ -454,9 +470,9 @@ const EXTRAS = (() => {
     // logros más raros
     ctx.textAlign = 'left'; ctx.fillStyle = '#8fd2ff'; ctx.font = `700 28px ${MONO}`;
     if (c.raros.length) {
-      ctx.fillText('MIS LOGROS MÁS RAROS', 110, 988);
+      ctx.fillText(c.vitrinaFijada ? 'MI VITRINA' : 'MIS LOGROS MÁS RAROS', 110, 1000);
       for (let i = 0; i < Math.min(3, c.raros.length); i++) {
-        const v = c.raros[i]; const rz = rareza(v.categoria); const yy = 1010 + i * 60;
+        const v = c.raros[i]; const rz = rareza(v.categoria); const yy = 1022 + i * 58;
         const gi = ctx.createLinearGradient(110, yy, 110 + 52, yy + 52); gi.addColorStop(0, rz.a); gi.addColorStop(1, rz.b);
         ctx.fillStyle = gi; rect(ctx, 110, yy, 52, 52, 14); ctx.fill();
         const img = await cargarImagenSvg(v.iconoSvg, '#04101f');

@@ -23,7 +23,7 @@ const guardado = {
   borrar() { try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) { /* sin almacenamiento */ } },
 };
 
-const estado = { catalogo: null, verificacion: null, promo: null, aliado: null, correo: '', texto: '', nombre: '', ritmo: null, historia: null, logros: [], usuarioId: null, statsLogros: null, huellaLogros: null, pestana: 'ruta', vistas: null, avance: null, puntos: 0, racha: null, nuevosIds: null, celebrando: false };
+const estado = { catalogo: null, verificacion: null, promo: null, aliado: null, correo: '', texto: '', nombre: '', ritmo: null, historia: null, logros: [], usuarioId: null, statsLogros: null, huellaLogros: null, pestana: 'ruta', vistas: null, avance: null, puntos: 0, racha: null, nuevosIds: null, celebrando: false, semestre: null, semestres: [], curva: null, fechas: null, vitrina: null, editandoVitrina: false };
 
 const GRUPOS_COMPONENTE = {
   fundamentacion: { nombre: 'Fundamentación', color: 'var(--fundamentacion)' },
@@ -321,9 +321,13 @@ function contextoJugador() {
     ? a.pct - b.pct
     : (ORDEN_RAREZA[b.categoria] - ORDEN_RAREZA[a.categoria]) || (b.puntos - a.puntos));
   const av = estado.avance || { nivel: 1, porcentaje: 0 };
+  // La tarjeta muestra primero la vitrina (fijada o automática) y luego el resto por rareza
+  const vitrina = METRICAS.vitrina(vistas, estado.vitrina || []);
+  const vitrinaFijada = vitrina.some((v) => (estado.vitrina || []).includes(v.id));
   return {
     nombre: (estado.nombre || '').trim(), nivel: av.nivel, rango: EXTRAS.rangoNivel(av.nivel), puntos: estado.puntos || 0,
-    totalDesbloqueados: ok.length, totalLogros: vistas.length, porcentaje: av.porcentaje, raros,
+    totalDesbloqueados: ok.length, totalLogros: vistas.length, porcentaje: av.porcentaje,
+    raros: [...vitrina, ...raros.filter((v) => !vitrina.includes(v))], vitrinaFijada, curva: estado.curva || null,
   };
 }
 
@@ -352,280 +356,30 @@ function revisarCelebracion() {
   }, 1300);
 }
 
-/* ---------- Pintura ---------- */
+/* ---------- Pintura ----------
+   El HTML de cada parte está en avance-vistas.js; aquí se calcula, se pinta y se conectan los eventos. */
 
-function pintarJugador(avance, historia, puntos, totalLogros, desbloqueados) {
-  const pasoXp = (avance.aprobados / avance.exigidos) * 100;
-  const pasoCurso = Math.min(100 - pasoXp, (avance.inscritos / avance.exigidos) * 100);
-  return `
-    <section class="jugador" aria-label="Jugador">
-      <div class="jugador__avatar">
-        <svg class="anillo" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="anillo__pista" cx="60" cy="60" r="54" pathLength="100"></circle>
-          <circle class="anillo__curso" cx="60" cy="60" r="54" pathLength="100" style="--ini: ${pasoXp}; --len: ${pasoCurso}"></circle>
-          <circle class="anillo__valor" cx="60" cy="60" r="54" pathLength="100" style="--pct: ${pasoXp}"></circle>
-        </svg>
-        ${typeof AVATAR_SISTEMAS !== "undefined" ? AVATAR_SISTEMAS.renderAvatarJugador() : '<img src="img/logo-sistemas.jpg" alt="" width="88" height="88">'}
-        <span class="jugador__nivel${String(avance.nivel).length > 2 ? ' jugador__nivel--3' : ''}"><small>NIVEL</small><b data-cuenta="${avance.nivel}">${avance.nivel}</b></span>
-      </div>
-      <div class="jugador__datos">
-        <p class="etiqueta-hud">ESTUDIANTE</p>
-        <label class="jugador__nombre-wrap">
-          <span class="visualmente-oculto">Tu nombre</span>
-          <input class="jugador__nombre" id="nombre-jugador" type="text" maxlength="40" value="${esc(estado.nombre)}" placeholder="Escribe tu nombre">
-        </label>
-        <p class="jugador__rango"><span>${esc(EXTRAS.rangoNivel(avance.nivel))}</span>${estado.racha && estado.racha.dias > 1 ? `<span class="jugador__racha" title="Días seguidos entrando a Mi avance (en este dispositivo)">${ICONOS_LOGRO.fuego}Racha de ${estado.racha.dias} días</span>` : ''}</p>
-        <p class="jugador__programa">Ingeniería de Sistemas e Informática · UNAL Medellín</p>
-        <div class="xp" role="img" aria-label="${avance.aprobados} de ${avance.exigidos} créditos aprobados">
-          <div class="xp__barra">
-            <span class="xp__relleno" style="--ancho: ${pasoXp}%"></span>
-            <span class="xp__curso" style="--inicio: ${pasoXp}%; --ancho: ${pasoCurso}%"></span>
-          </div>
-          <div class="xp__texto"><span><b>${avance.aprobados}</b> / ${avance.exigidos} créditos</span><span>${formatear(avance.porcentaje, 1)} %</span></div>
-        </div>
-        ${EXTRAS.faltanParaSiguienteNivel(avance) ? `<p class="xp__siguiente">A <b>${EXTRAS.faltanParaSiguienteNivel(avance)}</b> ${EXTRAS.faltanParaSiguienteNivel(avance) === 1 ? 'crédito' : 'créditos'} del nivel <b>${avance.nivel + 1}</b></p>` : '<p class="xp__siguiente">Nivel máximo alcanzado</p>'}
-      </div>
-      <div class="jugador__puntos">
-        <p class="etiqueta-hud">PUNTOS</p>
-        <p class="puntos__valor" data-cuenta="${puntos}">${puntos}</p>
-        <p class="puntos__logros">${desbloqueados} / ${totalLogros} logros</p>
-        <button type="button" class="btn-juego btn-juego--mini" data-compartir-jugador>Compartir tarjeta</button>
-      </div>
-    </section>`;
+const claveVitrina = () => `sistemasunal.avance.vitrina.v1:${estado.usuarioId || 'local'}`;
+function leerVitrina() {
+  try { const v = JSON.parse(localStorage.getItem(claveVitrina())); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 3) : []; } catch { return []; }
+}
+function guardarVitrina(ids) {
+  try { localStorage.setItem(claveVitrina(), JSON.stringify(ids)); } catch { /* sin almacenamiento */ }
 }
 
-function pintarEstadisticas(avance, historia) {
-  const casillas = [
-    { etiqueta: 'Créditos aprobados', valor: avance.aprobados, sufijo: `/${avance.exigidos}`, tono: 'azul' },
-    { etiqueta: 'Por cursar', valor: avance.pendientes, tono: 'ambar' },
-    { etiqueta: 'Inscritos ahora', valor: avance.inscritos, tono: 'cian' },
-    { etiqueta: 'PAPA', valor: historia.papa, decimales: 1, tono: 'azul' },
-    { etiqueta: 'Materias aprobadas', valor: avance.materiasAprobadas, tono: 'cian' },
-    { etiqueta: 'Semestres cursados', valor: avance.semestresCursados, tono: 'ambar' },
-  ].filter((c) => c.valor !== null && c.valor !== undefined);
-  return `
-    <ul class="estadisticas" aria-label="Estadísticas">
-      ${casillas.map((c) => `
-        <li class="estadistica estadistica--${c.tono}">
-          <span class="estadistica__valor"><b data-cuenta="${c.valor}" data-decimales="${c.decimales || 0}">${formatear(c.valor, c.decimales || 0)}</b>${c.sufijo ? `<small>${c.sufijo}</small>` : ''}</span>
-          <span class="estadistica__etiqueta">${esc(c.etiqueta)}</span>
-        </li>`).join('')}
-    </ul>`;
-}
-
-function pintarGraduacion(avance) {
-  const etiqueta = avance.graduacion ? etiquetaPeriodo(avance.graduacion) : '';
-  const cuerpo = avance.completo
-    ? `<p class="meta__valor meta__valor--listo">¡Créditos completos!</p>
-       <p class="meta__texto">Ya cubriste los créditos exigidos del plan. Revisa con tu facultad los requisitos de grado.</p>`
-    : `<p class="meta__valor">${esc(etiqueta)}</p>
-       <p class="meta__texto">Según tu ritmo de <b id="ritmo-valor">${avance.ritmo}</b> créditos por semestre, te faltan <b>${avance.semestresFaltantes}</b> semestre${avance.semestresFaltantes === 1 ? '' : 's'} (contando el que tienes inscrito).</p>
-       <label class="meta__ritmo" for="ritmo">
-         <span>Cambia el ritmo y mira qué pasa</span>
-         <input type="range" id="ritmo" min="6" max="24" step="1" value="${avance.ritmo}">
-         <span class="meta__ritmo-escala"><span>6 cr</span><span>24 cr</span></span>
-       </label>
-       ${avance.ritmo !== avance.ritmoCalculado ? `<button type="button" class="boton-juego boton-juego--suave boton-juego--mini" id="ritmo-reiniciar">Volver a mi ritmo (${avance.ritmoCalculado} cr)</button>` : ''}`;
-  return `
-    <section class="panel meta" aria-label="Graduación estimada">
-      <p class="panel__titulo">Meta final · graduación estimada</p>
-      ${cuerpo}
-      <p class="meta__aviso">Es una estimación con tu ritmo reciente. Depende de prerrequisitos, oferta de cursos y del trabajo de grado.</p>
-    </section>`;
-}
-
-function pintarMapa(avance) {
-  const maximo = Math.max(24, avance.ritmo, ...avance.historial.map((h) => h.aprobados + h.reprobados), ...avance.proyeccion.map((p) => p.creditos));
-  const alto = (c) => `${Math.max(4, (c / maximo) * 100)}%`;
-  const columnas = [
-    ...avance.historial.map((h) => ({ periodo: h.periodo, tipo: 'hecho', aprobados: h.aprobados, reprobados: h.reprobados })),
-    ...avance.proyeccion.map((p) => ({ periodo: p.periodo, tipo: p.tipo, aprobados: p.creditos, reprobados: 0 })),
-  ];
-  return `
-    <section class="panel mapa" aria-label="Mapa de semestres">
-      <p class="panel__titulo">Mapa de niveles · créditos por semestre</p>
-      <div class="mapa__scroll" tabindex="0">
-        <ol class="mapa__lista" style="--columnas: ${columnas.length}">
-          ${columnas.map((c, i) => `
-            <li class="mapa__col mapa__col--${c.tipo}" style="--i: ${i}">
-              <span class="mapa__cr">${c.aprobados + c.reprobados} cr</span>
-              <span class="mapa__barra">
-                <span class="mapa__tramo mapa__tramo--ok" style="height: ${alto(c.aprobados)}"></span>
-                ${c.reprobados ? `<span class="mapa__tramo mapa__tramo--mal" style="height: ${alto(c.reprobados)}"></span>` : ''}
-              </span>
-              <span class="mapa__periodo">${esc(etiquetaPeriodo(c.periodo))}</span>
-              <span class="mapa__marca">${c.tipo === 'hecho' ? '✓' : c.tipo === 'curso' ? '▶' : '◇'}</span>
-            </li>`).join('')}
-        </ol>
-      </div>
-      <ul class="mapa__leyenda">
-        <li><i class="l-ok"></i>Aprobados</li><li><i class="l-mal"></i>Reprobados</li><li><i class="l-curso"></i>En curso</li><li><i class="l-proy"></i>Proyección</li>
-      </ul>
-    </section>`;
-}
-
-function pintarMisiones(historia) {
-  const r = historia.resumen;
-  const filas = TIPOLOGIAS.map((t) => ({ ...t, datos: r[t.clave] })).filter((f) => f.datos);
-  if (!filas.length) return '';
-  return `
-    <section class="panel misiones" aria-label="Misiones por componente">
-      <p class="panel__titulo">Misiones · avance por componente</p>
-      <ul class="misiones__lista">
-        ${filas.map((f) => {
-          const d = f.datos;
-          const completa = d.pendientes === 0 && d.exigidos > 0;
-          const pa = d.exigidos ? (d.aprobados / d.exigidos) * 100 : 0;
-          const pi = d.exigidos ? Math.min(100 - pa, (d.inscritos / d.exigidos) * 100) : 0;
-          return `
-            <li class="mision" style="--color: ${GRUPOS_COMPONENTE[f.grupo].color}">
-              <div class="mision__cabecera">
-                <span class="mision__nombre">${esc(f.nombre)}</span>
-                <span class="mision__estado ${completa ? 'mision__estado--lista' : ''}">${completa ? '¡COMPLETA!' : `${d.pendientes} cr por cursar`}</span>
-              </div>
-              <div class="mision__barra"><span class="mision__relleno" style="--ancho: ${pa}%"></span><span class="mision__curso" style="--inicio: ${pa}%; --ancho: ${pi}%"></span></div>
-              <p class="mision__detalle"><b>${d.aprobados}</b> / ${d.exigidos} cr aprobados${d.inscritos ? ` · ${d.inscritos} inscritos` : ''}</p>
-            </li>`;
-        }).join('')}
-      </ul>
-    </section>`;
-}
-
-function pintarLogros(avance, historia) {
-  const lista = estado.logros;
-  if (!lista.length) {
-    return `
-      <section class="panel logros" aria-label="Logros y Desafíos">
-        <p class="panel__titulo">Logros y Desafíos</p>
-        <ul class="logros__rejilla">
-          ${Array.from({ length: 6 }, () => `<li class="logro logro--bloqueado"><span class="logro__icono">${ICONOS_LOGRO.candado}</span><span class="logro__nombre">???</span></li>`).join('')}
-        </ul>
-        <p class="logros__proximamente">Muy pronto: los logros que desbloquearás con tu avance y que sumarán a tus puntos.</p>
-      </section>`;
-  }
-
-  const desbloqueados = lista.filter((l) => logroDesbloqueado(l, avance, historia));
-  const puntosLogros = desbloqueados.reduce((s, l) => s + (Number(l.puntos) || 0), 0);
-
-  const conteoRareza = {
-    mitico: { total: lista.filter((l) => l.categoria === 'mitico').length, listos: desbloqueados.filter((l) => l.categoria === 'mitico').length },
-    platino: { total: lista.filter((l) => l.categoria === 'platino').length, listos: desbloqueados.filter((l) => l.categoria === 'platino').length },
-    oro: { total: lista.filter((l) => l.categoria === 'oro').length, listos: desbloqueados.filter((l) => l.categoria === 'oro').length },
-    plata: { total: lista.filter((l) => l.categoria === 'plata').length, listos: desbloqueados.filter((l) => l.categoria === 'plata').length },
-    bronce: { total: lista.filter((l) => l.categoria === 'bronce').length, listos: desbloqueados.filter((l) => l.categoria === 'bronce').length },
-  };
-
-  const vistas = lista.map((l) => estado.vistas.get(l.id) || vistaLogro(l, avance, historia));
-  const bloqueados = vistas.filter((v) => !v.ok && v.progreso);
-  const enProgreso = bloqueados.filter((v) => v.progreso.pct > 0).length;
-  const siguientes = bloqueados.filter((v) => v.progreso.pct < 100).sort((a, b) => b.progreso.pct - a.progreso.pct).slice(0, 3);
-  const bloqueObjetivos = siguientes.length ? `
-      <div class="objetivos" aria-label="Tus próximos logros">
-        <p class="objetivos__titulo">Siguientes objetivos <span>· los que tienes más cerca</span></p>
-        <ul class="objetivos__lista">
-          ${siguientes.map((v) => `<li><button type="button" class="objetivo objetivo--${v.categoria}" data-abrir-logro="${esc(v.id)}">
-            <span class="objetivo__icono">${v.iconoSvg}</span>
-            <span class="objetivo__cuerpo">
-              <span class="objetivo__nombre">${esc(v.nombre)} <small>+${esc(v.puntos)} pts</small></span>
-              <span class="progreso-barra"><span style="width:${v.progreso.pct}%"></span></span>
-              <span class="objetivo__texto">${esc(v.progreso.texto)}</span>
-            </span>
-          </button></li>`).join('')}
-        </ul>
-      </div>` : '';
-
-  return `
-    <section class="panel logros" aria-label="Logros y Desafíos">
-      <div class="logros__cabecera">
-        <div>
-          <p class="panel__titulo">Logros y Desafíos</p>
-          <p class="logros__progreso-texto"><b>${desbloqueados.length}</b> de <b>${lista.length}</b> desbloqueados <span class="separador-punto">·</span> <b>${puntosLogros}</b> puntos acumulados</p>
-        </div>
-        <div class="logros__chips-resumen">
-          ${conteoRareza.mitico.total ? `<span class="chip-rareza chip-rareza--mitico" title="Logro Mítico">Mítico: ${conteoRareza.mitico.listos}/${conteoRareza.mitico.total}</span>` : ''}
-          <span class="chip-rareza chip-rareza--platino" title="Logros Platino">Platino: ${conteoRareza.platino.listos}/${conteoRareza.platino.total}</span>
-          <span class="chip-rareza chip-rareza--oro" title="Logros Oro">Oro: ${conteoRareza.oro.listos}/${conteoRareza.oro.total}</span>
-          <span class="chip-rareza chip-rareza--plata" title="Logros Plata">Plata: ${conteoRareza.plata.listos}/${conteoRareza.plata.total}</span>
-          <span class="chip-rareza chip-rareza--bronce" title="Logros Bronce">Bronce: ${conteoRareza.bronce.listos}/${conteoRareza.bronce.total}</span>
-        </div>
-      </div>
-
-      ${bloqueObjetivos}
-
-      <div class="logros__filtros" role="toolbar" aria-label="Filtrar logros">
-        <button type="button" class="logros__filtro is-activo" data-filtro="todos">Todos (${lista.length})</button>
-        ${enProgreso ? `<button type="button" class="logros__filtro" data-filtro="progreso">En progreso (${enProgreso})</button>` : ''}
-        <button type="button" class="logros__filtro" data-filtro="desbloqueados">Completados (${desbloqueados.length})</button>
-        ${conteoRareza.mitico.total ? `<button type="button" class="logros__filtro" data-filtro="mitico">Mítico (${conteoRareza.mitico.listos}/${conteoRareza.mitico.total})</button>` : ''}
-        <button type="button" class="logros__filtro" data-filtro="platino">Platino (${conteoRareza.platino.listos}/${conteoRareza.platino.total})</button>
-        <button type="button" class="logros__filtro" data-filtro="oro">Oro (${conteoRareza.oro.listos}/${conteoRareza.oro.total})</button>
-        <button type="button" class="logros__filtro" data-filtro="plata">Plata (${conteoRareza.plata.listos}/${conteoRareza.plata.total})</button>
-        <button type="button" class="logros__filtro" data-filtro="bronce">Bronce (${conteoRareza.bronce.listos}/${conteoRareza.bronce.total})</button>
-      </div>
-
-      <ul class="logros__rejilla">
-        ${vistas.map((v) => {
-          const ok = v.ok;
-          const cat = v.categoria;
-          const nuevo = estado.nuevosIds && estado.nuevosIds.has(v.id);
-          const l = estado.logros.find((x) => x.id === v.id) || {};
-          // Con datos reales de la comunidad, un logro que nadie tiene vale 0 %, no el valor de referencia
-          const pct = v.pct !== null ? v.pct : (l.porcentaje !== undefined ? l.porcentaje : 25.0);
-          const pctTexto = formatear(pct, 1) + '%';
-          const primero = v.pct === 0;
-
-          return `<li class="logro logro--${cat} ${ok ? 'logro--listo' : 'logro--bloqueado'}" data-id="${esc(v.id)}" data-categoria="${cat}" data-progreso="${!ok && v.progreso && v.progreso.pct > 0 ? 1 : 0}" role="button" tabindex="0" aria-label="${esc(v.nombre)}: ${ok ? 'desbloqueado' : 'bloqueado'}. Ver detalle" title="${esc(v.nombre)}: ${esc(v.descripcion)}">
-            ${nuevo ? '<span class="logro__nuevo">NUEVO</span>' : ''}
-            <div class="logro__cabecera-meta">
-              <span class="logro__rareza logro__rareza--${cat}">${cat.toUpperCase()}</span>
-              <span class="logro__pct-badge" title="${primero ? 'Nadie lo ha desbloqueado aún' : pctTexto + ' de los usuarios tienen este logro'}">${pctTexto}</span>
-            </div>
-            <span class="logro__icono">${renderIconoLogro(l, ok)}</span>
-            <span class="logro__nombre">${esc(v.nombre)}</span>
-            <span class="logro__desc">${esc(v.descripcion)}</span>
-            ${!ok && v.progreso ? `<div class="logro__progreso"><div class="progreso-barra"><span style="width:${v.progreso.pct}%"></span></div><span class="logro__progreso-texto">${esc(v.progreso.texto)}</span></div>` : ''}
-            <div class="logro__meta-pie">
-              <span class="logro__pts">+${esc(v.puntos)} pts</span>
-              <span class="logro__estado-tag">${ok ? 'Desbloqueado' : 'Bloqueado'}</span>
-            </div>
-            <div class="logro__comunidad">
-              <div class="logro__comunidad-barra-track" aria-hidden="true">
-                <div class="logro__comunidad-barra" style="width: ${Math.min(100, Math.max(3, pct))}%;"></div>
-              </div>
-              <span class="logro__comunidad-texto">${primero ? (ok ? 'Eres de los primeros en tenerlo' : '¡Nadie lo tiene aún! Sé el primero') : `${pctTexto} de los usuarios lo tienen`}</span>
-            </div>
-            ${ok ? '<span class="logro__compartir" aria-hidden="true">Compartir ›</span>' : ''}
-          </li>`;
-        }).join('')}
-      </ul>
-    </section>`;
-}
-
-function pintarHistorial(historia) {
-  const materias = [...historia.materias].sort((a, b) => clavePeriodo(b.periodo) - clavePeriodo(a.periodo));
-  if (!materias.length) {
-    return `
-    <details class="panel historial" open>
-      <summary class="panel__titulo panel__titulo--resumen">Bitácora · Primer semestre (en curso)</summary>
-      <p style="padding: 1.5rem; text-align: center; color: var(--color-texto-suave, #94a3b8); margin: 0;">
-        Aún no tienes asignaturas finalizadas en el SIA. ¡Muchos éxitos en tu primer semestre!
-      </p>
-    </details>`;
-  }
-  return `
-    <details class="panel historial" open>
-      <summary class="panel__titulo panel__titulo--resumen">Bitácora · ${materias.length} materias leídas</summary>
-      <div class="historial__tabla-wrap">
-        <table class="historial__tabla">
-          <thead><tr><th>Materia</th><th>Cr</th><th>Tipo</th><th>Periodo</th><th>Nota</th></tr></thead>
-          <tbody>
-            ${materias.map((m) => `<tr class="${m.estado === 'REPROBADA' ? 'es-mala' : ''}">
-              <td>${esc(m.nombre)} <small>${esc(m.codigo)}</small></td><td>${m.creditos}</td><td>${esc(m.tipologia)}</td>
-              <td>${esc(etiquetaPeriodo(m.periodo))}</td><td>${m.nota !== null ? formatear(m.nota, 1) : '—'} <small>${esc(m.estado)}</small></td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </details>`;
+// Reglas que se pueden fechar repitiendo la historia semestre a semestre. Las que dependen del
+// resumen oficial del SIA o del texto completo pegado no se pueden reconstruir hacia atrás.
+const REGLAS_SIN_FECHA = new Set(['componente_completo', 'todas_nota_tipologia', 'materia_especifica', 'papa', 'avance_y_papa']);
+function fechasDeLogros(historia, semestres, desbloqueados) {
+  const huella = `${estado.texto.length}:${estado.texto.slice(-80)}:${desbloqueados.map((l) => l.id).join('|')}`;
+  if (estado.fechas && estado.fechas.huella === huella) return estado.fechas.mapa;
+  const fechables = desbloqueados.filter((l) => !REGLAS_SIN_FECHA.has(l.regla && l.regla.tipo));
+  const mapa = METRICAS.fecharLogros(semestres, historia, (parcial) => {
+    const av = calcularAvance(parcial, estado.ritmo);
+    return new Set(fechables.filter((l) => logroDesbloqueado(l, av, parcial)).map((l) => l.id));
+  });
+  estado.fechas = { huella, mapa };
+  return mapa;
 }
 
 /* ---------- Código especial de promoción (Math con Jean) ----------
@@ -709,16 +463,13 @@ function cargarPromocion() {
   });
 }
 
-const PESTANAS = [
-  { id: 'ruta', texto: 'Ruta' },
-  { id: 'misiones', texto: 'Misiones' },
-  { id: 'logros', texto: 'Logros' },
-  { id: 'bitacora', texto: 'Bitácora' },
-];
+const avisarMovimiento = (tipo, detalle) => document.dispatchEvent(new CustomEvent(`avance:${tipo}`, { detail: detalle }));
+const PESTANA_DE_HASH = { misiones: 'metricas' };   // enlaces viejos a la pestaña que ya no existe
 
 function activarPestana(juego, id, animar = true) {
   const botones = $$('.pestana-juego', juego);
   const paneles = $$('.pestana-panel', juego);
+  id = PESTANA_DE_HASH[id] || id;
   if (!botones.some((b) => b.dataset.pestana === id)) id = 'ruta';
   estado.pestana = id;
   botones.forEach((b) => {
@@ -734,8 +485,10 @@ function activarPestana(juego, id, animar = true) {
   paneles.forEach((p) => {
     const activo = p.dataset.pestana === id;
     p.hidden = !activo;
-    if (activo && animar) { p.classList.remove('entra'); void p.offsetWidth; p.classList.add('entra'); }
+    if (activo && animar) avisarMovimiento('pestana', { panel: p });
   });
+  // La pestaña queda en la URL (se puede compartir o recargar); el enlace al código de promoción se respeta
+  if (animar && location.hash !== '#codigo-promocion' && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
 }
 
 function animarCifras(contenedor) {
@@ -754,57 +507,125 @@ function animarCifras(contenedor) {
   });
 }
 
+
+function sincronizarLogros(desbloqueados) {
+  // Solo se envía cuando cambia el conjunto de desbloqueados; al terminar se refrescan los porcentajes una vez.
+  if (typeof ServicioAuth === 'undefined' || !ServicioAuth.sincronizarLogrosDesbloqueados || !estado.usuarioId) return;
+  const ids = desbloqueados.map((l) => l.id).filter(Boolean);
+  const huella = ids.slice().sort().join('|');
+  if (huella === estado.huellaLogros) return;
+  estado.huellaLogros = huella;
+  ServicioAuth.sincronizarLogrosDesbloqueados(estado.usuarioId, ids).then((ok) => {
+    if (!ok) { estado.huellaLogros = null; return; } // se reintentará en el próximo cálculo
+    return ServicioAuth.obtenerEstadisticasLogros().then((stats) => {
+      if (stats) { estado.statsLogros = stats; dibujar(); }
+    });
+  }).catch(() => { estado.huellaLogros = null; });
+}
+
 function dibujar() {
   const historia = estado.historia;
   const avance = calcularAvance(historia, estado.ritmo);
   const desbloqueados = estado.logros.filter((l) => logroDesbloqueado(l, avance, historia));
   const puntos = desbloqueados.reduce((s, l) => s + (Number(l.puntos) || 0), 0);
+  const semestres = METRICAS.semestres(historia);
+  const curva = METRICAS.curva(semestres, avance);
+  const fechas = fechasDeLogros(historia, semestres, desbloqueados);
+  if (!estado.vitrina) estado.vitrina = leerVitrina();
 
   // Datos compartidos con el detalle, la celebración y las tarjetas para compartir
   estado.avance = avance;
   estado.puntos = puntos;
-  estado.vistas = new Map(estado.logros.map((l) => [l.id, vistaLogro(l, avance, historia)]));
+  estado.curva = curva;
+  estado.semestres = semestres;
+  estado.vistas = new Map(estado.logros.map((l) => {
+    const v = vistaLogro(l, avance, historia);
+    return [l.id, { ...v, semestre: v.ok ? fechas.get(l.id) || null : null }];
+  }));
   if (!estado.racha) estado.racha = EXTRAS.registrarVisita();
+  sincronizarLogros(desbloqueados);
 
-  // Sincronizar logros con Supabase para estadísticas globales si el usuario está autenticado.
-  // Solo se envía cuando cambia el conjunto de desbloqueados; al terminar se refrescan los porcentajes una vez.
-  if (typeof ServicioAuth !== 'undefined' && ServicioAuth.sincronizarLogrosDesbloqueados && estado.usuarioId) {
-    const ids = desbloqueados.map((l) => l.id).filter(Boolean);
-    const huella = ids.slice().sort().join('|');
-    if (huella !== estado.huellaLogros) {
-      estado.huellaLogros = huella;
-      ServicioAuth.sincronizarLogrosDesbloqueados(estado.usuarioId, ids).then((ok) => {
-        if (!ok) { estado.huellaLogros = null; return; } // se reintentará en el próximo cálculo
-        return ServicioAuth.obtenerEstadisticasLogros().then((stats) => {
-          if (stats) { estado.statsLogros = stats; dibujar(); }
-        });
-      }).catch(() => { estado.huellaLogros = null; });
-    }
-  }
-
-  const misiones = pintarMisiones(historia);
   const juego = $('#avance-juego');
   const sinAnimar = Boolean(juego.dataset.visto);   // al recalcular (p. ej. mover el ritmo) no se repiten las animaciones de entrada
+  if (!sinAnimar) {
+    const desdeHash = decodeURIComponent(location.hash.slice(1));
+    if (PESTANAS.some((t) => t.id === desdeHash) || PESTANA_DE_HASH[desdeHash]) estado.pestana = desdeHash;
+  }
+  juego.classList.add('tablero');
   juego.classList.toggle('sin-animar', sinAnimar);
   juego.hidden = false;
-  juego.innerHTML = `
-    ${estado.verificacion && !estado.verificacion.ok ? `<p class="aviso-juego">Ojo: esta historia no pasó la verificación de Ingeniería de Sistemas. ${esc(estado.verificacion.motivos[0] || '')} Copia la página completa del SIA y pégala de nuevo en «Actualizar o recargar mi historia académica».</p>` : ''}
-    ${pintarJugador(avance, historia, puntos, estado.logros.length, desbloqueados.length)}
-    ${pintarPromocion()}
-    ${pintarEstadisticas(avance, historia)}
-    ${pintarGraduacion(avance)}
-    <div class="pestanas-juego" role="tablist" aria-label="Secciones de Mi avance">
-      ${PESTANAS.filter((t) => t.id !== 'misiones' || misiones).map((t) => `
-        <button type="button" class="pestana-juego" role="tab" id="pest-${t.id}" data-pestana="${t.id}" aria-controls="panel-${t.id}">${t.texto}${t.id === 'logros' && estado.logros.length ? ` <span class="pestana-juego__cuenta">${desbloqueados.length}/${estado.logros.length}</span>` : ''}</button>`).join('')}
-      <span class="pestanas-juego__indicador" aria-hidden="true"></span>
-    </div>
-    <div class="pestana-panel" role="tabpanel" id="panel-ruta" data-pestana="ruta" aria-labelledby="pest-ruta">${pintarMapa(avance)}</div>
-    ${misiones ? `<div class="pestana-panel" role="tabpanel" id="panel-misiones" data-pestana="misiones" aria-labelledby="pest-misiones" hidden>${misiones}</div>` : ''}
-    <div class="pestana-panel" role="tabpanel" id="panel-logros" data-pestana="logros" aria-labelledby="pest-logros" hidden>${pintarLogros(avance, historia)}</div>
-    <div class="pestana-panel" role="tabpanel" id="panel-bitacora" data-pestana="bitacora" aria-labelledby="pest-bitacora" hidden>${pintarHistorial(historia)}</div>`;
+  juego.innerHTML = pintarTablero({ avance, historia, puntos, desbloqueados: desbloqueados.length, curva, semestres, vistas: [...estado.vistas.values()] });
   if (!sinAnimar) animarCifras(juego);
   juego.dataset.visto = '1';
+  conectarTablero(juego);
+  activarPestana(juego, estado.pestana, false);
+  avisarMovimiento('dibujado', { raiz: juego, animar: !sinAnimar });
 
+  // Enlace desde Convenios (avance.html#codigo-promocion): baja hasta la tarjeta del código
+  if (location.hash === '#codigo-promocion' && !estado.hashPromoAtendido) {
+    estado.hashPromoAtendido = true;
+    setTimeout(() => { const t = $('#codigo-promocion'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+  }
+
+  revisarCelebracion();
+}
+
+/* ---------- Eventos del tablero ---------- */
+
+function elegirSemestre(juego, clave) {
+  estado.semestre = clave;
+  $$('.curva__punto', juego).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.semestre) === clave)));
+  const detalle = $('#ruta-detalle', juego);
+  if (!detalle) return;
+  detalle.innerHTML = pintarDetalleSemestre(clave, estado.curva, estado.semestres, estado.avance);
+  avisarMovimiento('semestre', { detalle });
+}
+
+function filtrarLogros(juego, btn) {
+  $$('.logros__filtro', juego).forEach((b) => { b.classList.toggle('is-activo', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+  const filtro = btn.dataset.filtro;
+  $$('.logro', juego).forEach((item) => {
+    let visible = true;
+    if (filtro === 'desbloqueados') visible = item.classList.contains('logro--listo');
+    else if (filtro === 'bloqueados') visible = item.classList.contains('logro--bloqueado');
+    else if (filtro === 'progreso') visible = item.dataset.progreso === '1';
+    else if (METRICAS.RAREZAS.includes(filtro)) visible = item.dataset.categoria === filtro;
+    item.hidden = !visible;
+  });
+  avisarMovimiento('filtro', { lista: $('.logros__rejilla', juego) });
+}
+
+function filtrarBitacora(juego) {
+  const valor = (k) => ($(`[data-filtro-bitacora="${k}"]`, juego) || {}).value || '';
+  const semestre = valor('semestre');
+  const estadoMateria = valor('estado');
+  let visibles = 0;
+  $$('.tb-tabla--bitacora tbody tr', juego).forEach((tr) => {
+    const ok = (!semestre || tr.dataset.semestre === semestre) && (!estadoMateria || tr.dataset.estado === estadoMateria);
+    tr.hidden = !ok;
+    if (ok) visibles += 1;
+  });
+  const vacio = $('[data-bitacora-vacia]', juego);
+  if (vacio) vacio.hidden = visibles > 0;
+}
+
+// Con la vitrina en edición, tocar un logro desbloqueado lo fija o lo quita; si no, abre su detalle
+function pulsarLogro(id) {
+  const v = estado.vistas.get(id);
+  if (!v) return;
+  if (estado.editandoVitrina) {
+    if (!v.ok) { EXTRAS.aviso('Solo puedes fijar logros desbloqueados.'); return; }
+    const antes = estado.vitrina;
+    estado.vitrina = METRICAS.alternarFijado(antes, id);
+    if (estado.vitrina.length === antes.length && !antes.includes(id)) EXTRAS.aviso('Tu vitrina ya tiene 3 logros: quita uno primero.');
+    guardarVitrina(estado.vitrina);
+    dibujar();
+    return;
+  }
+  EXTRAS.abrirDetalle(v, contextoJugador());
+}
+
+function conectarTablero(juego) {
   $$('.pestana-juego', juego).forEach((btn, i, todos) => {
     btn.addEventListener('click', () => activarPestana(juego, btn.dataset.pestana));
     btn.addEventListener('keydown', (e) => {
@@ -814,7 +635,6 @@ function dibujar() {
       activarPestana(juego, siguiente.dataset.pestana);
     });
   });
-  activarPestana(juego, estado.pestana, false);
 
   let relojNombre = null;
   $('#nombre-jugador').addEventListener('input', (e) => {
@@ -831,33 +651,20 @@ function dibujar() {
   }
   const reiniciar = $('#ritmo-reiniciar');
   if (reiniciar) reiniciar.addEventListener('click', () => { estado.ritmo = null; persistir(); dibujar(); });
+  $$('[data-filtro-bitacora]', juego).forEach((s) => s.addEventListener('change', () => filtrarBitacora(juego)));
 
-  const botonesFiltro = $$('.logros__filtro', juego);
-  botonesFiltro.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      botonesFiltro.forEach((b) => b.classList.remove('is-activo'));
-      btn.classList.add('is-activo');
-      const filtro = btn.dataset.filtro;
-      const items = $$('.logro', juego);
-      items.forEach((item) => {
-        let visible = true;
-        if (filtro === 'desbloqueados') visible = item.classList.contains('logro--listo');
-        else if (filtro === 'bloqueados') visible = item.classList.contains('logro--bloqueado');
-        else if (filtro === 'progreso') visible = item.dataset.progreso === '1';
-        else if (['mitico', 'platino', 'oro', 'plata', 'bronce'].includes(filtro)) visible = item.dataset.categoria === filtro;
-        item.hidden = !visible;
-      });
-    });
-  });
-
-  // Detalle de un logro, compartir tarjeta (se reasignan los manejadores: este contenedor se conserva entre dibujos)
-  const abrirLogro = (id) => { const v = estado.vistas.get(id); if (v) EXTRAS.abrirDetalle(v, contextoJugador()); };
+  // Clics del tablero (se reasignan los manejadores: este contenedor se conserva entre dibujos)
   juego.onclick = (e) => {
-    const avatarBtn = e.target.closest("[data-personalizar-avatar]");
-    if (avatarBtn && typeof AVATAR_SISTEMAS !== "undefined") {
+    const avatarBtn = e.target.closest('[data-personalizar-avatar]');
+    if (avatarBtn && typeof AVATAR_SISTEMAS !== 'undefined') {
       AVATAR_SISTEMAS.abrirPersonalizador(contextoJugador(), () => { persistir(); });
       return;
     }
+    const punto = e.target.closest('.curva__punto');
+    if (punto) { elegirSemestre(juego, Number(punto.dataset.semestre)); return; }
+    const filtro = e.target.closest('.logros__filtro');
+    if (filtro) { filtrarLogros(juego, filtro); return; }
+    if (e.target.closest('[data-editar-vitrina]')) { estado.editandoVitrina = !estado.editandoVitrina; dibujar(); $('[data-editar-vitrina]', juego)?.focus(); return; }
     const compartir = e.target.closest('[data-compartir-jugador]');
     if (compartir) { EXTRAS.compartirJugador(contextoJugador(), compartir); return; }
     const compartirPromo = e.target.closest('[data-compartir-promo]');
@@ -866,24 +673,17 @@ function dibujar() {
     if (copiarCodigo) { if (estado.promo && estado.promo.datos) EXTRAS.copiarCodigo(estado.promo.datos.codigo); return; }
     if (e.target.closest('[data-reintentar-promo]')) { estado.promo = null; cargarPromocion(); return; }
     const objetivo = e.target.closest('[data-abrir-logro]');
-    if (objetivo) { abrirLogro(objetivo.dataset.abrirLogro); return; }
+    if (objetivo) { const v = estado.vistas.get(objetivo.dataset.abrirLogro); if (v) EXTRAS.abrirDetalle(v, contextoJugador()); return; }
     const tarjeta = e.target.closest('.logro[data-id]');
-    if (tarjeta) abrirLogro(tarjeta.dataset.id);
+    if (tarjeta) pulsarLogro(tarjeta.dataset.id);
   };
   juego.onkeydown = (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const tarjeta = e.target.closest && e.target.closest('.logro[data-id]');
-    if (tarjeta && e.target === tarjeta) { e.preventDefault(); abrirLogro(tarjeta.dataset.id); }
+    if (tarjeta && e.target === tarjeta) { e.preventDefault(); pulsarLogro(tarjeta.dataset.id); }
   };
-
-  // Enlace desde Convenios (avance.html#codigo-promocion): baja hasta la tarjeta del código
-  if (location.hash === '#codigo-promocion' && !estado.hashPromoAtendido) {
-    estado.hashPromoAtendido = true;
-    setTimeout(() => { const t = $('#codigo-promocion'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
-  }
-
-  revisarCelebracion();
 }
+
 
 function persistir() {
   guardado.escribir({ texto: estado.texto, nombre: estado.nombre, ritmo: estado.ritmo });
@@ -947,6 +747,9 @@ function aplicarSesion(usuario) {
   estado.correo = usuario.correo || '';
   estado.nombre = usuario.nombre || '';
   estado.ritmo = usuario.ritmo || null;
+  estado.vitrina = null;          // la vitrina es de cada cuenta: se vuelve a leer al dibujar
+  estado.semestre = null;
+  estado.fechas = null;
 
   // Consultar estadísticas globales de la comunidad si Supabase está activo
   if (typeof ServicioAuth !== 'undefined' && ServicioAuth.obtenerEstadisticasLogros) {
@@ -1296,6 +1099,13 @@ async function iniciar() {
     if (entrada) entrada.open = true;
   });
 }
+
+// Un enlace a avance.html#logros (o el botón atrás) cambia de pestaña sin recargar
+window.addEventListener('hashchange', () => {
+  const juego = $('#avance-juego');
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (juego && juego.dataset.visto && estado.historia && (PESTANAS.some((t) => t.id === id) || PESTANA_DE_HASH[id])) activarPestana(juego, id);
+});
 
 // El indicador de la pestaña activa se reajusta si cambia el ancho de la ventana
 window.addEventListener('resize', () => {
