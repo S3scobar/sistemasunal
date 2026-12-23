@@ -24,6 +24,14 @@ interface Props {
   movimiento?: boolean;      // desplazamiento suave y apariciones al hacer scroll
 }
 const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, movimiento = false } = Astro.props;
+// Dirección única de cada página: «/index.html» y «/» son la misma para los buscadores
+const canonica = new URL(Astro.url.pathname.replace(/index(\.html)?$/, ''), Astro.site).href;
+// Nombre del sitio en los resultados de Google (solo se lee en la portada)
+const sitio = pagina === 'inicio' && {
+  '@context': 'https://schema.org', '@type': 'WebSite', url: canonica, inLanguage: 'es-CO',
+  name: 'Sistemas UNAL Medellín',
+  alternateName: ['Sistemas UNAL', 'Ingeniería de Sistemas e Informática UNAL Medellín'],
+};
 const lista = scripts.map((s) => (typeof s === 'string' ? { src: s } : s));
 const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
 ---
@@ -39,6 +47,10 @@ const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=B
   <title>{titulo}</title>
   {descripcion && <meta name="description" content={descripcion}>}
   {robots && <meta name="robots" content={robots}>}
+  <link rel="canonical" href={canonica}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sistemas UNAL Medellín">
+  <meta property="og:url" content={canonica}>
   <meta property="og:title" content={titulo}>
   {descripcion && <meta property="og:description" content={descripcion}>}
   <meta property="og:image" content={new URL('img/logo-sistemas.jpg', Astro.site)}>
@@ -53,6 +65,7 @@ const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=B
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href={FUENTES}>
   {css.map((h) => <link rel="stylesheet" href={h}>)}
+  {sitio && <script is:inline type="application/ld+json" set:html={JSON.stringify(sitio)} />}
   <slot name="head" />
 </head>
 <body class={claseCuerpo} data-pagina={pagina}>
