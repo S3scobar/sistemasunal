@@ -140,7 +140,9 @@ function renderizarContenidoRuta() {
       ? 'Servicio finalizado por hoy · Primera salida: lunes'
       : 'Servicio finalizado por hoy · Primera salida de mañana';
   }
-  const minParaChips = hayServicio ? minActual : -1;
+  // Al compilar no se sabe a qué hora se abrirá la página: la próxima salida la pone el navegador
+  if (window.EN_COMPILACION) { proxima = '--:--'; tiempoRestante = 'Calculando la próxima salida…'; resaltar = false; }
+  const minParaChips = hayServicio && !window.EN_COMPILACION ? minActual : -1;
   const proximaChip = resaltar ? proxima : null;
 
   // Lista de franjas disponibles para filtrar
@@ -148,11 +150,11 @@ function renderizarContenidoRuta() {
 
   contenedor.innerHTML = `
     <!-- PANEL PRÓXIMA SALIDA -->
-    <div class="proxima-salida ${hayServicio ? '' : 'proxima-salida--sin-servicio'}">
+    <div class="proxima-salida ${hayServicio || window.EN_COMPILACION ? '' : 'proxima-salida--sin-servicio'}">
       <div class="proxima-salida__meta">
         <span class="proxima-salida__etiqueta">
           <span class="proxima-salida__pulso"></span>
-          ${hayServicio ? 'Horario en tiempo real' : 'Sin servicio hoy'} · Lunes a viernes · Semestre ${esc(datosIntercampus.semestre)}
+          ${hayServicio || window.EN_COMPILACION ? 'Horario en tiempo real' : 'Sin servicio hoy'} · Lunes a viernes · Semestre ${esc(datosIntercampus.semestre)}
         </span>
         <h3 class="proxima-salida__titulo">${esc(ruta.titulo)}</h3>
         <p class="proxima-salida__subtitulo">${esc(ruta.subtitulo)}</p>

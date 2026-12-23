@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { prerender } from '../lib/prerender.js';
+// Lo mismo que pinta public/js/info.js, ya incluido en el HTML
+const html = await prerender('info', ['#info-cifras', '#contenedor-tabs', '#info-contenido', '#contenedor-enlaces', '#info-asesoria']);
 ---
 <Base
   titulo={"Información General y Guía Estudiantil · Sistemas UNAL Medellín"}
@@ -21,7 +24,7 @@ import Base from '../layouts/Base.astro';
         <span class="letras-varsity" data-texto="General">General</span>
       </h1>
       <p class="portada__texto">El ABC indispensable de la UNAL: qué es el P.A.P.A. y cómo calcularlo, cómo cuidar tu bolsa de créditos, cómo pagar tus horas de corresponsabilidad y respuestas a las dudas más frecuentes.</p>
-      <ul class="portada__cifras" id="info-cifras" aria-label="Cifras clave del estudiante UNAL"></ul>
+      <ul class="portada__cifras" id="info-cifras" aria-label="Cifras clave del estudiante UNAL" set:html={html['#info-cifras']} />
     </div>
   </section>
 
@@ -43,13 +46,11 @@ import Base from '../layouts/Base.astro';
 
         <!-- SELECTOR DE CATEGORÍAS (TABS) -->
         <nav class="info-tabs" aria-label="Categorías de información">
-          <ul id="contenedor-tabs" class="info-tabs__lista"></ul>
+          <ul id="contenedor-tabs" class="info-tabs__lista" set:html={html['#contenedor-tabs']} />
         </nav>
 
         <!-- CONTENIDO DINÁMICO PRINCIPAL -->
-        <div id="info-contenido" class="info-contenido">
-          <p class="cargando">Cargando información general…</p>
-        </div>
+        <div id="info-contenido" class="info-contenido" set:html={html['#info-contenido']} />
 
         <!-- SECCIÓN DE ENLACES OFICIALES -->
         <div class="info-enlaces-seccion" id="info-enlaces-seccion">
@@ -58,11 +59,11 @@ import Base from '../layouts/Base.astro';
             <h2>Enlaces oficiales UNAL</h2>
             <p class="seccion-titulo__intro">Acceso directo a las herramientas institucionales para trámites y consultas académicas.</p>
           </div>
-          <div id="contenedor-enlaces" class="info-enlaces-rejilla"></div>
+          <div id="contenedor-enlaces" class="info-enlaces-rejilla" set:html={html['#contenedor-enlaces']} />
         </div>
 
         <!-- ASESORÍA -->
-        <aside class="info-asesoria" id="info-asesoria" aria-label="Asesoría estudiantil"></aside>
+        <aside class="info-asesoria" id="info-asesoria" aria-label="Asesoría estudiantil" set:html={html['#info-asesoria']} />
 
       </div>
     </section>

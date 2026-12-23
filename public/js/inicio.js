@@ -11,8 +11,8 @@
 
 /* =============================================
    MÓDULO INICIO
-   Pide solo sus propios datos: programa.json al abrir,
-   perfil.json y grupos.json cuando la persona se acerca a esa sección.
+   Se ejecuta solo al compilar (src/lib/prerender.js): el contenido ya sale en el HTML
+   y el navegador no carga este archivo.
    ============================================= */
 
 const ICONOS_PERFIL = {
@@ -176,32 +176,8 @@ function pintarGrupos(grupos) {
 }
 
 
-/* ---------- Carga por secciones ---------- */
+/* ---------- Carga ---------- */
 
-// Cada sección pide su JSON recién cuando está cerca de la pantalla.
-const SECCIONES = {
-  perfil: () => cargarDatos('perfil').then(pintarPerfil),
-  grupos: () => cargarDatos('grupos').then(pintarGrupos),
-};
-
-function cargarSeccion(seccion) {
-  const cargar = SECCIONES[seccion.dataset.carga];
-  cargar().catch((error) => mostrarErrorDeCarga(seccion.querySelector('.contenedor'), error));
-}
-
-cargarDatos('programa')
-  .then(pintarPrograma)
-  .catch((error) => mostrarErrorDeCarga($('#programa-contenido'), error));
-
-const porCargar = $$('[data-carga]');
-if ('IntersectionObserver' in window) {
-  const vigilante = new IntersectionObserver((entradas) => {
-    entradas.filter((e) => e.isIntersecting).forEach((e) => {
-      vigilante.unobserve(e.target);
-      cargarSeccion(e.target);
-    });
-  }, { rootMargin: '400px 0px' });
-  porCargar.forEach((seccion) => vigilante.observe(seccion));
-} else {
-  porCargar.forEach(cargarSeccion);
-}
+cargarDatos('programa').then(pintarPrograma).catch((error) => mostrarErrorDeCarga($('#programa-contenido'), error));
+cargarDatos('perfil').then(pintarPerfil).catch((error) => mostrarErrorDeCarga($('#perfil-contenido'), error));
+cargarDatos('grupos').then(pintarGrupos).catch((error) => mostrarErrorDeCarga($('#grupos-contenido'), error));

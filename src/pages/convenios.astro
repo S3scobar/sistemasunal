@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { prerender } from '../lib/prerender.js';
+// Lo mismo que pinta public/js/convenios.js, ya incluido en el HTML
+const html = await prerender('convenios', ['#aliado', '#filtros', '#lista']);
 ---
 <Base
   titulo={"Convenios y beneficios · Ingeniería de Sistemas e Informática UNAL Medellín"}
@@ -34,12 +37,12 @@ import Base from '../layouts/Base.astro';
           <h2 id="convenios-titulo">¿Qué quieres activar?</h2>
         </div>
 
-        <section class="aliado-zona" id="aliado" aria-label="Aliado destacado" hidden></section>
+        <section class="aliado-zona" id="aliado" aria-label="Aliado destacado" set:html={html['#aliado']} />
 
-        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo" set:html={html['#filtros']} />
         <p class="filtros__nota" id="filtros-nota" aria-live="polite"></p>
 
-        <ul class="lista" id="lista"><li class="cargando">Cargando convenios…</li></ul>
+        <ul class="lista" id="lista" set:html={html['#lista']} />
 
         <p class="convenios__aviso">Los pasos vienen de las páginas oficiales de cada servicio y de los instructivos de la Universidad. Pueden cambiar con el tiempo: si algo no coincide, revisa el enlace oficial de cada uno.</p>
       </div>

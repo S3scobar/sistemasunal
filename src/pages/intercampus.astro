@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { prerender } from '../lib/prerender.js';
+// Lo mismo que pinta public/js/intercampus.js, ya incluido en el HTML
+const html = await prerender('intercampus', ['#intercampus-tabs', '#intercampus-contenido']);
 ---
 <Base
   titulo={"Rutas Intercampus · Ingeniería de Sistemas e Informática UNAL Medellín"}
@@ -31,12 +34,10 @@ import Base from '../layouts/Base.astro';
       <div class="contenedor">
 
         <!-- SELECTOR DE RUTA (TABS) -->
-        <ul class="intercampus__tabs" id="intercampus-tabs" aria-label="Selector de ruta intercampus"></ul>
+        <ul class="intercampus__tabs" id="intercampus-tabs" aria-label="Selector de ruta intercampus" set:html={html['#intercampus-tabs']} />
 
         <!-- CONTENIDO DINÁMICO DE LA RUTA -->
-        <div id="intercampus-contenido">
-          <p class="cargando">Cargando horarios intercampus…</p>
-        </div>
+        <div id="intercampus-contenido" set:html={html['#intercampus-contenido']} />
 
       </div>
     </section>

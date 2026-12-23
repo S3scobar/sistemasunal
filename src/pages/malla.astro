@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { prerender } from '../lib/prerender.js';
+// Lo mismo que pinta public/js/malla.js, ya incluido en el HTML
+const html = await prerender('malla', ['#leyenda', '#malla-rejilla', '#pestanas', '#resumen-agrupacion', '#catalogo', '#paginacion']);
 ---
 <Base
   titulo={"Malla curricular · Ingeniería de Sistemas e Informática UNAL Medellín"}
@@ -135,10 +138,10 @@ import Base from '../layouts/Base.astro';
           </p>
         </div>
 
-        <ul class="leyenda" id="leyenda" aria-label="Convenciones"></ul>
+        <ul class="leyenda" id="leyenda" aria-label="Convenciones" set:html={html['#leyenda']} />
 
         <div class="malla__marco">
-          <div id="malla-rejilla"><p class="cargando">Cargando malla…</p></div>
+          <div id="malla-rejilla" set:html={html['#malla-rejilla']} />
         </div>
         <p class="malla__ayuda">Pasa el cursor por encima de una asignatura para marcar en amarillo sus prerrequisitos y en azul lo que te abre. Desliza a los lados para explorar todos los semestres.</p>
       </div>
@@ -153,11 +156,11 @@ import Base from '../layouts/Base.astro';
           <p class="seccion-titulo__intro">Elige un componente y una agrupación; la lista se muestra por páginas.</p>
         </div>
 
-        <div class="pestanas" id="pestanas" role="tablist" aria-label="Componentes"></div>
+        <div class="pestanas" id="pestanas" role="tablist" aria-label="Componentes" set:html={html['#pestanas']} />
         <div class="agrupaciones" id="agrupaciones" aria-label="Agrupaciones del componente"></div>
-        <div id="resumen-agrupacion"></div>
-        <ul class="catalogo" id="catalogo"></ul>
-        <nav class="paginacion" id="paginacion" aria-label="Paginación de asignaturas"></nav>
+        <div id="resumen-agrupacion" set:html={html['#resumen-agrupacion']} />
+        <ul class="catalogo" id="catalogo" set:html={html['#catalogo']} />
+        <nav class="paginacion" id="paginacion" aria-label="Paginación de asignaturas" set:html={html['#paginacion']} />
       </div>
     </section>
 
