@@ -1,12 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import { prerender } from '../lib/prerender.js';
+// public/js/inicio.js se ejecuta aquí, al compilar; el navegador ya no lo necesita
+const html = await prerender('inicio', ['#portada-cifras', '#programa-contenido', '#perfil-contenido', '#grupos-contenido']);
 ---
 <Base
-  titulo={"Ingeniería de Sistemas e Informática · UNAL Medellín"}
+  titulo={"Sistemas UNAL Medellín · Ingeniería de Sistemas e Informática"}
   pagina={"inicio"}
-  descripcion={"Programa de Ingeniería de Sistemas e Informática de la Facultad de Minas, Universidad Nacional de Colombia, Sede Medellín: información del programa, perfil del egresado, grupos estudiantiles y semilleros."}
+  descripcion={"Ingeniería de Sistemas e Informática en la UNAL Medellín (Facultad de Minas): 160 créditos, 10 semestres, perfil del egresado, malla curricular, grupos estudiantiles y semilleros."}
   css={["css/base.css", "css/sistemas.css", "css/inicio.css", "css/sofia.css"]}
-  scripts={["js/comun.js", "js/inicio.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
+  scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
 <!-- PORTADA -->
@@ -24,7 +27,7 @@ import Base from '../layouts/Base.astro';
         <span class="letras-varsity letras-varsity--sub" data-texto="e Informática">e Informática</span>
       </h1>
 
-      <ul class="portada__cifras" id="portada-cifras" aria-label="Datos clave del programa"></ul>
+      <ul class="portada__cifras" id="portada-cifras" aria-label="Datos clave del programa" set:html={html['#portada-cifras']} />
       <div class="en-linea" id="en-linea" hidden aria-live="polite">
         <span class="en-linea__linea"><span class="en-linea__signo">$</span> <span class="en-linea__cmd">who | wc -l</span></span>
         <span class="en-linea__salida"><b class="en-linea__num">0</b> <span class="en-linea__txt">conectados</span></span>
@@ -35,25 +38,19 @@ import Base from '../layouts/Base.astro';
 
   <main>
 
-    <!-- EL PROGRAMA: se carga al abrir la página -->
+    <!-- EL PROGRAMA -->
     <section class="seccion programa" id="programa" aria-labelledby="programa-titulo">
-      <div class="contenedor" id="programa-contenido">
-        <p class="cargando">Cargando programa…</p>
-      </div>
+      <div class="contenedor" id="programa-contenido" set:html={html['#programa-contenido']} />
     </section>
 
-    <!-- PERFIL DEL EGRESADO: se carga cuando la persona se acerca -->
-    <section class="seccion perfil" id="perfil" aria-labelledby="perfil-titulo" data-carga="perfil">
-      <div class="contenedor" id="perfil-contenido">
-        <p class="cargando">Cargando perfil…</p>
-      </div>
+    <!-- PERFIL DEL EGRESADO -->
+    <section class="seccion perfil" id="perfil" aria-labelledby="perfil-titulo">
+      <div class="contenedor" id="perfil-contenido" set:html={html['#perfil-contenido']} />
     </section>
 
-    <!-- GRUPOS ESTUDIANTILES Y SEMILLEROS: se carga cuando la persona se acerca -->
-    <section class="grupos" id="grupos" aria-labelledby="grupos-titulo" data-carga="grupos">
-      <div class="contenedor" id="grupos-contenido">
-        <p class="cargando">Cargando grupos…</p>
-      </div>
+    <!-- GRUPOS ESTUDIANTILES Y SEMILLEROS -->
+    <section class="grupos" id="grupos" aria-labelledby="grupos-titulo">
+      <div class="contenedor" id="grupos-contenido" set:html={html['#grupos-contenido']} />
     </section>
 
   </main>

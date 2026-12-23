@@ -7,7 +7,6 @@
    ============================================================================== */
 (() => {
   'use strict';
-  if (document.body?.dataset?.pagina === 'descanso') return;
 
   const yaInstalada = () =>
     window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;

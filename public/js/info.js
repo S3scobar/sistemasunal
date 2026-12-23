@@ -169,42 +169,26 @@ function renderizarVista() {
     return;
   }
 
-  let htmlPartes = [];
-
-  // Si estamos en la categoría 'faq', mostramos directamente todas las FAQs
-  if (categoriaActiva === 'faq' && !hayBusqueda) {
-    htmlPartes.push(generarHtmlFaq(datosInfo.faq));
-    if (glosarioFiltrado.length > 0) htmlPartes.push(generarHtmlGlosario(glosarioFiltrado));
-    contenedor.innerHTML = htmlPartes.join('');
-    activarEventosFaq();
-    return;
+  if (hayBusqueda) {
+    contenedor.innerHTML = guiasFiltradas.map(generarHtmlGuia).join('')
+      + (faqsFiltradas.length ? generarHtmlFaq(faqsFiltradas) : '')
+      + (glosarioFiltrado.length ? generarHtmlGlosario(glosarioFiltrado) : '');
+  } else {
+    // Todas las categorías quedan en la página y se muestra solo la elegida: así los buscadores leen la guía completa
+    contenedor.innerHTML = datosInfo.categorias
+      .map(({ id }) => `<div data-panel="${esc(id)}"${id === categoriaActiva ? '' : ' hidden'}>${generarHtmlCategoria(id)}</div>`)
+      .join('');
   }
-
-  // Renderizado de Guías
-  guiasFiltradas.forEach((guia) => {
-    htmlPartes.push(generarHtmlGuia(guia));
-
-    // Si la guía es P.A.P.A., dejamos aquí el enlace a la calculadora (vive en Herramientas)
-    if (guia.categoria === 'papa' && categoriaActiva === 'papa') {
-      htmlPartes.push(generarHtmlEnlaceCalculadora());
-    }
-  });
-
-  // Mostrar FAQs relevantes según la categoría activa
-  if (faqsFiltradas.length > 0) {
-    {
-      htmlPartes.push(generarHtmlFaq(faqsFiltradas));
-    }
-  }
-
-  // Glosario en vista global o cuando coincide con la búsqueda
-  if (glosarioFiltrado.length > 0 && hayBusqueda) {
-    htmlPartes.push(generarHtmlGlosario(glosarioFiltrado));
-  }
-
-  contenedor.innerHTML = htmlPartes.join('');
-
   activarEventosFaq();
+}
+
+function generarHtmlCategoria(cat) {
+  if (cat === 'faq') return generarHtmlFaq(datosInfo.faq) + (datosInfo.glosario?.length ? generarHtmlGlosario(datosInfo.glosario) : '');
+  const guias = datosInfo.guias.filter((g) => g.categoria === cat);
+  const faqs = datosInfo.faq.filter((f) => f.categoria === cat);
+  // En P.A.P.A. va además el enlace a la calculadora (vive en Herramientas)
+  return guias.map((g) => generarHtmlGuia(g) + (cat === 'papa' ? generarHtmlEnlaceCalculadora() : '')).join('')
+    + (faqs.length ? generarHtmlFaq(faqs) : '');
 }
 
 /* ---------- 5. Filtros de datos ---------- */
@@ -445,10 +429,10 @@ function generarHtmlGuia(guia) {
 
 function generarHtmlFaq(faqs) {
   return `
-    <section class="faq-seccion" id="faq-seccion">
+    <section class="faq-seccion">
       <div class="faq-cabecera">
         <h3 class="faq-titulo">Preguntas Frecuentes</h3>
-        <button type="button" class="faq-controles-btn" id="btn-toggle-todos-faq">
+        <button type="button" class="faq-controles-btn">
           Expandir todas
         </button>
       </div>
@@ -506,28 +490,29 @@ function generarHtmlEnlaceCalculadora() {
 /* ---------- 8. Eventos de Preguntas Frecuentes ---------- */
 
 function activarEventosFaq() {
-  const lista = $('.faq-lista');
-  const btnToggleTodos = $('#btn-toggle-todos-faq');
-  if (!lista) return;
+  $$('.faq-seccion').forEach((seccion) => {
+    const lista = $('.faq-lista', seccion);
+    const btnToggleTodos = $('.faq-controles-btn', seccion);
 
-  lista.addEventListener('click', (e) => {
-    const btnPregunta = e.target.closest('.faq-pregunta');
-    if (!btnPregunta) return;
-    const item = btnPregunta.closest('.faq-item');
-    const estabaAbierto = item.classList.contains('abierto');
-    item.classList.toggle('abierto', !estabaAbierto);
-    btnPregunta.setAttribute('aria-expanded', !estabaAbierto);
-  });
-
-  btnToggleTodos?.addEventListener('click', () => {
-    const items = $$('.faq-item', lista);
-    const algunoCerrado = items.some((it) => !it.classList.contains('abierto'));
-    items.forEach((it) => {
-      it.classList.toggle('abierto', algunoCerrado);
-      const btn = it.querySelector('.faq-pregunta');
-      if (btn) btn.setAttribute('aria-expanded', algunoCerrado);
+    lista.addEventListener('click', (e) => {
+      const btnPregunta = e.target.closest('.faq-pregunta');
+      if (!btnPregunta) return;
+      const item = btnPregunta.closest('.faq-item');
+      const estabaAbierto = item.classList.contains('abierto');
+      item.classList.toggle('abierto', !estabaAbierto);
+      btnPregunta.setAttribute('aria-expanded', !estabaAbierto);
     });
-    btnToggleTodos.textContent = algunoCerrado ? 'Colapsar todas' : 'Expandir todas';
+
+    btnToggleTodos.addEventListener('click', () => {
+      const items = $$('.faq-item', lista);
+      const algunoCerrado = items.some((it) => !it.classList.contains('abierto'));
+      items.forEach((it) => {
+        it.classList.toggle('abierto', algunoCerrado);
+        const btn = it.querySelector('.faq-pregunta');
+        if (btn) btn.setAttribute('aria-expanded', algunoCerrado);
+      });
+      btnToggleTodos.textContent = algunoCerrado ? 'Colapsar todas' : 'Expandir todas';
+    });
   });
 }
 
@@ -578,6 +563,7 @@ const fechaCorta = (iso) => { const f = aFecha(iso); return { dia: f.getDate(), 
 
 // Estado de una fila según la fecha de hoy en el dispositivo
 function estadoCalendario(fila, hoy) {
+  if (window.EN_COMPILACION) return { clave: 'prox', texto: 'Ver fechas', detalle: '' };   // el estado depende del día en que se abre la página
   if (!fila.fin) return { clave: 'sinfecha', texto: 'Sin fecha', detalle: 'Verifica el calendario oficial' };
   const fin = aFecha(fila.fin), ini = fila.inicio ? aFecha(fila.inicio) : null;
   const dias = Math.round((fin - hoy) / DIA_MS);
@@ -594,7 +580,7 @@ function bloqueFecha(iso, etiqueta) {
 }
 
 function progresoCalendario(fila, hoy) {
-  if (!fila.inicio || !fila.fin) return '';
+  if (window.EN_COMPILACION || !fila.inicio || !fila.fin) return '';
   const a = aFecha(fila.inicio), b = aFecha(fila.fin);
   const pct = Math.max(0, Math.min(100, Math.round(((hoy - a) / Math.max(b - a, 1)) * 100)));
   return `<span class="cal-barra" aria-hidden="true"><span style="width:${pct}%"></span></span>`;

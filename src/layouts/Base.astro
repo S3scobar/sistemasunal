@@ -20,14 +20,20 @@ interface Props {
   scripts?: (string | Script)[];
   robots?: string;
   fuentes?: string;          // familias extra de Google Fonts (p. ej. «&family=Press+Start+2P»)
-  fuentesUrl?: string;       // hoja de fuentes propia (reemplaza la del sitio)
   claseCuerpo?: string;
-  barra?: boolean;           // false en páginas sin navegación (descanso)
   movimiento?: boolean;      // desplazamiento suave y apariciones al hacer scroll
 }
-const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, barra = true, movimiento = false, fuentesUrl } = Astro.props;
+const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, movimiento = false } = Astro.props;
+// Dirección única de cada página: «/index.html» y «/» son la misma para los buscadores
+const canonica = new URL(Astro.url.pathname.replace(/index(\.html)?$/, ''), Astro.site).href;
+// Nombre del sitio en los resultados de Google (solo se lee en la portada)
+const sitio = pagina === 'inicio' && {
+  '@context': 'https://schema.org', '@type': 'WebSite', url: canonica, inLanguage: 'es-CO',
+  name: 'Sistemas UNAL Medellín',
+  alternateName: ['Sistemas UNAL', 'Ingeniería de Sistemas e Informática UNAL Medellín'],
+};
 const lista = scripts.map((s) => (typeof s === 'string' ? { src: s } : s));
-const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
+const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
 ---
 <!doctype html>
 <html lang="es" data-author="Santiago Escobar Arias" data-developer="saescobara@unal.edu.co" data-auth-token="SEA-SIS-UNAL-2026-AUTH-F45123">
@@ -41,6 +47,10 @@ const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Sla
   <title>{titulo}</title>
   {descripcion && <meta name="description" content={descripcion}>}
   {robots && <meta name="robots" content={robots}>}
+  <link rel="canonical" href={canonica}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sistemas UNAL Medellín">
+  <meta property="og:url" content={canonica}>
   <meta property="og:title" content={titulo}>
   {descripcion && <meta property="og:description" content={descripcion}>}
   <meta property="og:image" content={new URL('img/logo-sistemas.jpg', Astro.site)}>
@@ -55,12 +65,13 @@ const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Sla
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href={FUENTES}>
   {css.map((h) => <link rel="stylesheet" href={h}>)}
+  {sitio && <script is:inline type="application/ld+json" set:html={JSON.stringify(sitio)} />}
   <slot name="head" />
 </head>
 <body class={claseCuerpo} data-pagina={pagina}>
-  {barra && <Barra pagina={pagina} />}
+  <Barra pagina={pagina} />
   <slot />
-  {barra && <div id="pie"></div>}
+  <div id="pie"></div>
   {lista.map((s) => <script is:inline src={s.src} type={s.type} defer={s.defer}></script>)}
   {movimiento && <Movimiento />}
 </body>

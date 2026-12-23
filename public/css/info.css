@@ -182,6 +182,7 @@
   flex-direction: column;
   gap: 32px;
 }
+.info-contenido > [data-panel] { display: contents; }   /* los hijos conservan la separación de .info-contenido */
 
 .info-tarjeta {
   background: #fff;
