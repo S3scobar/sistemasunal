@@ -434,7 +434,7 @@ function configurarTransito() {
       esqueleto = document.createElement('div');
       esqueleto.className = 'transito';
       esqueleto.setAttribute('aria-hidden', 'true');
-      if (url.pathname.endsWith('/intercampus.html')) esqueleto.dataset.tipo = 'rutas';
+      esqueleto.dataset.tipo = url.pathname.endsWith('/intercampus.html') ? 'rutas' : limpia(url.pathname).endsWith('/') ? 'inicio' : 'interior';
       esqueleto.innerHTML = '<div class="transito__portada"><i></i><i></i><i></i></div><div class="transito__cuerpo"><i></i><i></i><i></i><i></i></div>';
       document.body.append(esqueleto);
     }, 120);

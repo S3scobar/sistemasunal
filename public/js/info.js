@@ -50,7 +50,6 @@ cargarDatos('info')
   });
 
 function inicializar() {
-  pintarCifras();
   pintarTabs();
   pintarEnlaces();
   pintarAsesoria();
@@ -58,18 +57,7 @@ function inicializar() {
   renderizarVista();
 }
 
-/* ---------- 1. Cifras clave en portada ---------- */
-
-function pintarCifras() {
-  const contenedor = $('#info-cifras');
-  if (!contenedor || !datosInfo.cifras) return;
-
-  contenedor.innerHTML = datosInfo.cifras
-    .map((c) => `<li>${esc(c.valor)}<small>${esc(c.texto)}</small></li>`)
-    .join('');
-}
-
-/* ---------- 2. Pestañas de categorías ---------- */
+/* ---------- 1. Pestañas de categorías ---------- */
 
 function pintarTabs() {
   if (datosInfo.categorias?.length && !datosInfo.categorias.some((c) => c.id === categoriaActiva)) categoriaActiva = datosInfo.categorias[0].id;
@@ -91,11 +79,12 @@ function pintarTabs() {
     if (!btn) return;
     categoriaActiva = btn.dataset.cat;
     $$('.info-tab-btn', contenedor).forEach((b) => b.classList.toggle('activo', b === btn));
+    btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     renderizarVista();
   });
 }
 
-/* ---------- 3. Buscador en vivo ---------- */
+/* ---------- 2. Buscador en vivo ---------- */
 
 function configurarBuscador() {
   const input = $('#input-busqueda');
@@ -128,7 +117,7 @@ function configurarBuscador() {
   });
 }
 
-/* ---------- 4. Renderizado principal ---------- */
+/* ---------- 3. Renderizado principal ---------- */
 
 function renderizarVista() {
   const contenedor = $('#info-contenido');

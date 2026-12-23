@@ -57,46 +57,72 @@ const ANIM_MATERIA = {
 };
 const animMateria = (m) => `<span class="aliado__anim" aria-hidden="true">${ANIM_MATERIA[m] || ''}</span>`;
 
+// Cerrada es un cupón que cuenta el beneficio; al abrirla salen los pasos, las materias y los enlaces
 function pintarAliado() {
   const a = estado.indice.destacado;
   const zona = $('#aliado');
   if (!a) { zona.hidden = true; return; }
+  const materias = a.cursos.flatMap((g) => g.materias);
+  const abierta = $('.aliado')?.open;            // si la abrieron antes de que llegaran los datos, sigue abierta
   zona.innerHTML = `
-    <article class="aliado" id="${esc(a.id)}">
-      <p class="aliado__cinta"><span>//</span> ${esc(a.cinta)}</p>
+    <details class="aliado" id="${esc(a.id)}"${abierta ? ' open' : ''}>
+      <summary class="aliado__cupon">
+        <span class="aliado__cinta"><span aria-hidden="true">//</span> ${esc(a.cinta)}</span>
+        <span class="aliado__gancho">
+          <img src="img/${esc(a.id)}.png" alt="${esc(a.nombre)}" width="220" height="219">
+          <span>
+            <strong class="aliado__titulo">${esc(a.descuento.titulo)}</strong>
+            <span class="aliado__para">${esc(a.descuento.texto)}</span>
+          </span>
+        </span>
+        <span class="aliado__corte" aria-hidden="true"></span>
+        <span class="aliado__rota" aria-hidden="true">
+          ${materias.map((m, i) => `<span${i ? '' : ' data-ve'}>${animMateria(m)}${esc(m)}</span>`).join('')}
+        </span>
+        <span class="aliado__claves">${[a.datos[0], a.datos.at(-1), a.datos.at(-2)].map((d) => `<span>${esc(d)}</span>`).join('')}</span>
+        <span class="aliado__abrir"><span class="aliado__abrir-no">Ver cómo obtenerlo</span><span class="aliado__abrir-si">Ocultar</span>${FLECHA}</span>
+      </summary>
       <div class="aliado__cuerpo">
-        <div class="aliado__marca">
-          <img src="img/${esc(a.id)}.png" alt="Logo de ${esc(a.nombre)}" width="220" height="219" loading="lazy">
+        <h3 class="aliado__lema"><span aria-hidden="true">&gt;</span> ${esc(a.lema)}</h3>
+        <p class="aliado__desc">${esc(a.descripcion)}</p>
+        <div class="aliado__descuento">
+          ${a.descuento.pasos?.length ? `
+            <p class="aliado__como">${esc(a.descuento.comoTitulo || 'Cómo usarlo')}</p>
+            <ol class="aliado__pasos">
+              ${a.descuento.pasos.map((p) => `<li><span class="aliado__paso-n" aria-hidden="true"></span><span><strong>${esc(p.titulo)}</strong> ${esc(p.texto)}</span></li>`).join('')}
+            </ol>` : ''}
+          ${a.descuento.ayuda ? `<p class="aliado__ayuda">${esc(a.descuento.ayuda)}</p>` : ''}
+          ${a.descuento.boton ? `<a class="aliado__boton aliado__boton--principal aliado__boton--codigo" href="${esc(urlSegura(a.descuento.boton.url))}">${esc(a.descuento.boton.texto)}</a>` : ''}
         </div>
-        <div class="aliado__texto">
-          <h3 class="aliado__lema"><span aria-hidden="true">&gt;</span> ${esc(a.lema)}</h3>
-          <p class="aliado__desc">${esc(a.descripcion)}</p>
-          <details class="aliado__materias">
-            <summary>Ver las ${a.cursos.reduce((n, g) => n + g.materias.length, 0)} materias</summary>
-            ${a.cursos.map((g) => `<p class="aliado__area">${esc(g.area)}</p><ul>${g.materias.map((m) => `<li><span class="aliado__nombre">${esc(m)}</span>${animMateria(m)}</li>`).join('')}</ul>`).join('')}
-          </details>
-          <ul class="aliado__datos">${a.datos.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
-          <div class="aliado__descuento">
-            <p class="aliado__descuento-titulo"><strong>${esc(a.descuento.titulo)}</strong> ${esc(a.descuento.texto)}</p>
-            ${a.descuento.pasos?.length ? `
-              <p class="aliado__como">${esc(a.descuento.comoTitulo || 'Cómo usarlo')}</p>
-              <ol class="aliado__pasos">
-                ${a.descuento.pasos.map((p) => `<li><span class="aliado__paso-n" aria-hidden="true"></span><span><strong>${esc(p.titulo)}</strong> ${esc(p.texto)}</span></li>`).join('')}
-              </ol>` : ''}
-            ${a.descuento.ayuda ? `<p class="aliado__ayuda">${esc(a.descuento.ayuda)}</p>` : ''}
-            ${a.descuento.boton ? `<a class="aliado__boton aliado__boton--principal aliado__boton--codigo" href="${esc(urlSegura(a.descuento.boton.url))}">${esc(a.descuento.boton.texto)}</a>` : ''}
-          </div>
-          <div class="aliado__acciones">
-            ${a.enlaces.map((e) => `
-              <a class="aliado__boton ${e.principal ? 'aliado__boton--principal' : ''}" href="${esc(urlSegura(e.url))}" target="_blank" rel="noopener noreferrer">
-                ${esc(e.texto)}${EXTERNO}
-              </a>`).join('')}
-          </div>
+        <details class="aliado__materias">
+          <summary>Ver las ${materias.length} materias</summary>
+          ${a.cursos.map((g) => `<p class="aliado__area">${esc(g.area)}</p><ul>${g.materias.map((m) => `<li><span class="aliado__nombre">${esc(m)}</span>${animMateria(m)}</li>`).join('')}</ul>`).join('')}
+        </details>
+        <ul class="aliado__datos">${a.datos.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+        <div class="aliado__acciones">
+          ${a.enlaces.map((e) => `
+            <a class="aliado__boton ${e.principal ? 'aliado__boton--principal' : ''}" href="${esc(urlSegura(e.url))}" target="_blank" rel="noopener noreferrer">
+              ${esc(e.texto)}${EXTERNO}
+            </a>`).join('')}
         </div>
+        <p class="aliado__nota">${esc(a.nota)}</p>
       </div>
-      <p class="aliado__nota">${esc(a.nota)}</p>
-    </article>`;
+    </details>`;
   zona.hidden = false;
+  rotarMaterias();
+}
+
+// En el cupón pasan una por una las materias que cubre
+function rotarMaterias() {
+  const nombres = $$('.aliado__rota > span');
+  if (nombres.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    nombres[i].removeAttribute('data-ve');
+    i = (i + 1) % nombres.length;
+    nombres[i].setAttribute('data-ve', '');
+  }, 2400);
 }
 
 

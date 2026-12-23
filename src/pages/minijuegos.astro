@@ -5,26 +5,53 @@ import Base from '../layouts/Base.astro';
   titulo={"Minijuegos · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"minijuegos"}
   descripcion={"Snake, Defrag y System Fighters en una consola retro para descansar entre parciales, con ranking: top 5 de cada juego y tu puesto."}
-  css={["css/base.css", "css/sistemas.css", "css/minijuegos.css", "css/sofia.css"]}
+  css={["css/base.css", "css/cabecera.css", "css/sistemas.css", "css/minijuegos.css", "css/sofia.css"]}
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", {"src": "js/minijuegos/consola.js", "type": "module"}, "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   fuentes={"&family=Press+Start+2P"}
 >
-<!-- PORTADA -->
-  <section class="portada portada--corta foto foto--entrada">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
+  <header class="cab">
+    <div class="contenedor cab__contenido">
+      <div class="culebra" id="culebra">
+        <svg aria-hidden="true"><path class="culebra__pista"/><rect class="culebra__comida" width="10" height="10"/><rect class="culebra__comida" width="10" height="10"/><rect class="culebra__comida" width="10" height="10"/><path class="culebra__cuerpo"/></svg>
+        <h1 class="cab__titulo">Minijuegos</h1>
+        <p class="cab__texto">Un descanso entre parciales</p>
       </div>
-      <p class="portada__lugar">Un descanso entre parciales · UNAL Sede Medellín</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Nuestros</span>
-        <span class="letras-varsity" data-texto="Minijuegos">Minijuegos</span>
-      </h1>
-      <p class="portada__texto">Snake, Defrag y System Fighters en una consola retro. Juega libre y, si inicias sesión, entra al top 5.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/minijuegos</span> <span class="portada__prompt-signo">$</span> ./jugar<span class="cursor"></span></p>
     </div>
-  </section>
+  </header>
+  <script>
+    // La culebrita avanza de a un cuadro (12 px) por el borde y se come tres frutas en cada vuelta
+    const caja = document.getElementById('culebra')!;
+    const [pista, cuerpo] = caja.querySelectorAll('path');
+    const frutas = [...caja.querySelectorAll('rect')];
+    const CUADRO = 12, LARGO = 8;
+    let animaciones: Animation[] = [];
+    function armar() {
+      const ancho = Math.floor((caja.clientWidth - 12) / CUADRO) * CUADRO, alto = Math.floor((caja.clientHeight - 12) / CUADRO) * CUADRO;
+      if (ancho < CUADRO || alto < CUADRO) return;
+      const d = `M6 6h${ancho}v${alto}h${-ancho}z`, cuadros = 2 * (ancho + alto) / CUADRO, vuelta = cuadros * CUADRO;
+      pista.setAttribute('d', d); cuerpo.setAttribute('d', d);
+      cuerpo.style.strokeDasharray = `${'10 2 '.repeat(LARGO - 1)}10 ${vuelta - LARGO * CUADRO + 2}`;
+      animaciones.forEach((a) => a.cancel());
+      const tiempo = { duration: cuadros * 120, iterations: Infinity };
+      const comidas = [.3, .62, .92].map((f) => Math.round(cuadros * f));
+      frutas.forEach((fruta, i) => {
+        const p = cuerpo.getPointAtLength(comidas[i] * CUADRO + 5);
+        fruta.setAttribute('x', String(p.x - 5)); fruta.setAttribute('y', String(p.y - 5));
+      });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { frutas[0].style.opacity = '1'; return; }
+      // La fruta i se ve desde que se comió la anterior hasta que llega la cabeza
+      const llega = comidas.map((c) => (c - LARGO + 1) / cuadros);
+      animaciones = [
+        cuerpo.animate([{ strokeDashoffset: vuelta }, { strokeDashoffset: 0 }], { ...tiempo, easing: `steps(${cuadros})` }),
+        ...frutas.map((fruta, i) => fruta.animate([
+          { opacity: i ? 0 : 1, offset: 0 }, { opacity: i ? 0 : 1, offset: i ? llega[i - 1] : 0 }, { opacity: 1, offset: i ? llega[i - 1] : 0 },
+          { opacity: 1, offset: llega[i] }, { opacity: 0, offset: llega[i] }, { opacity: 0, offset: 1 },
+        ], tiempo)),
+      ];
+    }
+    let anchoAntes = 0;
+    new ResizeObserver(() => { if (caja.clientWidth !== anchoAntes) { anchoAntes = caja.clientWidth; armar(); } }).observe(caja);
+  </script>
 
   <main>
     <section class="minijuegos" aria-label="Consola de minijuegos">

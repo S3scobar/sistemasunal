@@ -32,10 +32,7 @@
 
 /* ---------- 1. Buscador y Filtros ---------- */
 
-.info-buscador-wrap {
-  max-width: 760px;
-  margin: 0 auto 28px;
-}
+.info-buscador-wrap { max-width: 760px; }
 
 .info-buscador {
   position: relative;
@@ -73,6 +70,9 @@
   outline: none;
 }
 
+.cab .info-buscador__input:focus-visible { outline: none; }                    /* el foco lo marca la caja completa */
+.info-buscador__input::-webkit-search-cancel-button { display: none; }        /* ya hay un botón para limpiar */
+
 .info-buscador__input::placeholder {
   color: #7b8896;
   font-size: 15px;
@@ -104,75 +104,35 @@
 }
 
 .info-buscador__conteo {
-  margin-top: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--tinta-suave);
-  text-align: center;
-  min-height: 20px;
+  color: #c5dcf2;
 }
+.info-buscador__conteo:not(:empty) { margin-top: 10px; }
 
 .info-buscador__conteo strong {
-  color: var(--azul-marino);
+  color: #fff;
 }
 
 
 /* ---------- 2. Selector de Categorías (Tabs) ---------- */
 
-.info-tabs {
-  margin: 0 0 36px;
-}
-
-.info-tabs__lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* Una sola fila que se desliza, dentro del encabezado */
+.info-tabs { margin-inline: calc(50% - 50vw); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.info-tabs::-webkit-scrollbar { display: none; }
+.info-tabs__lista { display: flex; gap: 8px; width: max-content; margin: 0; padding: 0 max(16px, 50vw - 50%); list-style: none; }
 
 .info-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: 2px solid #c9dff7;
-  background: #fff;
-  font-family: var(--letra-universidad);
-  font-size: 13px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--azul-marino);
-  box-shadow: 0 3px 10px -4px rgba(10, 44, 82, .15);
-  transition: all .2s ease;
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid #2f6fa8; border-radius: 999px; background: #0c2b4c;
+  font-family: var(--letra-estrecha); font-weight: 700; font-size: 17px; white-space: nowrap; color: #fff; transition: background-color .2s, scale 140ms cubic-bezier(.23, 1, .32, 1);
 }
-
-.info-tab-btn:hover {
-  background: #f0f6ff;
-  border-color: var(--azul);
-  transform: translateY(-1px);
-}
-
-.info-tab-btn.activo {
-  background: var(--azul-marino);
-  color: #fff;
-  border-color: var(--azul-marino);
-  box-shadow: 0 6px 18px -4px rgba(10, 44, 82, .4);
-}
-
-.info-tab-btn svg {
-  width: 17px;
-  height: 17px;
-  color: var(--azul);
-  transition: color .2s;
-}
-
-.info-tab-btn.activo svg {
-  color: #a9d1ff;
-}
+.info-tab-btn:active { scale: .96; }
+@media (hover: hover) { .info-tab-btn:hover { background: #164a7d; } }
+.info-tab-btn svg { width: 17px; height: 17px; color: var(--cian); }
+.info-tab-btn.activo { background: var(--neon); border-color: var(--neon); color: #04182f; }
+.info-tab-btn.activo svg { color: inherit; }
+.info-tab-btn:focus-visible { outline-offset: -4px; }
+@media (min-width: 900px) { .info-tabs { margin-inline: 0; } .info-tabs__lista { flex-wrap: wrap; width: auto; padding: 0; } }
 
 
 /* ---------- 3. Tarjetas Informativas Modulares ---------- */
@@ -1018,10 +978,6 @@
   .glosario-seccion {
     padding: 22px 18px;
     border-radius: 18px;
-  }
-  .info-tab-btn {
-    padding: 8px 14px;
-    font-size: 12px;
   }
 }
 
