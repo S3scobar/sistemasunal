@@ -779,7 +779,7 @@
 .detalle {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  bottom: calc(12px + var(--barra-movil, 0px));
   z-index: 30;
   width: min(980px, 100% - 24px);
   max-height: 46vh;

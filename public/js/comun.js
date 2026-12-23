@@ -396,41 +396,13 @@ function configurarNavegacionBits() {
   }
 }
 
+// «Más» de la barra inferior: se cierra al tocar afuera o con Escape
 function configurarMenuMovil() {
-  const barra = $('#encabezado-barra');
-  const btn = $('#btn-menu');
-  const nav = $('#menu-navegacion');
-  if (!barra || !btn || !nav) return;
-
-  function toggleMenu(abrir) {
-    const estaAbierto = abrir !== undefined ? abrir : !barra.classList.contains('is-menu-abierto');
-    barra.classList.toggle('is-menu-abierto', estaAbierto);
-    btn.setAttribute('aria-expanded', String(estaAbierto));
-    btn.setAttribute('aria-label', estaAbierto ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
-  }
-
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleMenu();
-  });
-
-  nav.addEventListener('click', (e) => {
-    if (e.target.closest('a')) {
-      toggleMenu(false);
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    if (barra.classList.contains('is-menu-abierto') && !barra.contains(e.target)) {
-      toggleMenu(false);
-    }
-  });
-
+  const mas = $('#movil-mas');
+  if (!mas) return;
+  document.addEventListener('click', (e) => { if (!mas.contains(e.target)) mas.open = false; });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && barra.classList.contains('is-menu-abierto')) {
-      toggleMenu(false);
-      btn.focus();
-    }
+    if (e.key === 'Escape' && mas.open) { mas.open = false; $('summary', mas).focus(); }
   });
 }
 
