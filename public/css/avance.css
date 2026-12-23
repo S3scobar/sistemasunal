@@ -405,7 +405,7 @@ kbd { padding: 1px 7px; border: 1px solid var(--borde); border-bottom-width: 3px
   .avance {
     width: 100%;
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .avance__contenedor {
     width: 100%;
@@ -417,7 +417,7 @@ kbd { padding: 1px 7px; border: 1px solid var(--borde); border-bottom-width: 3px
     gap: 16px;
     width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .zona-avance > * {
     min-width: 0;
