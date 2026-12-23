@@ -1,40 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
+const PREGUNTAS = [
+  { id: 'corone', nombre: '¿Coroné?', texto: '¿Cuánto necesito para ganar?' },
+  { id: 'papa', nombre: 'Calculadora PAPA', texto: '¿Cómo va a quedar mi PAPA?' },
+  { id: 'unir-pdf', nombre: 'Unir PDF', texto: '¿Cómo junto estos PDF?' },
+  { id: 'imagen-pdf', nombre: 'Imagen ⇄ PDF', texto: '¿Cómo paso una foto a PDF?' },
+];
 ---
 <Base
   titulo={"¿Coroné? y más herramientas · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"herramientas"}
   descripcion={"Herramientas para estudiantes de Sistemas: ¿Coroné? calcula qué nota necesitas para ganar la materia, la Calculadora PAPA proyecta tu promedio, Unir PDF junta tus archivos e Imagen ⇄ PDF convierte fotos y páginas, sin subirlos a ningún lado."}
-  css={["css/base.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
+  css={["css/base.css", "css/cabecera.css", "css/sistemas.css", "css/herramientas.css", "css/sofia.css"]}
   scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
-<!-- PORTADA -->
-  <section class="portada portada--corta foto foto--entrada">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Hechas por y para estudiantes de Sistemas</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Caja de</span>
-        <span class="letras-varsity" data-texto="Herramientas">Herramientas</span>
-      </h1>
-      <p class="portada__texto">Utilidades rápidas para la vida académica. Abre la que necesites: cada una carga solo cuando la usas.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/herramientas</span> <span class="portada__prompt-signo">$</span> ls<span class="cursor"></span></p>
+  <Cabecera titulo="Herramientas" texto="¿Qué necesitas resolver? Todo corre en tu dispositivo.">
+    <div class="pregunta" id="pregunta" data-preguntas={JSON.stringify(PREGUNTAS)}>
+      <p class="pregunta__texto" aria-hidden="true"><span>{PREGUNTAS[0].texto}</span><i></i></p>
+      <a class="pregunta__boton" href={`#${PREGUNTAS[0].id}`} aria-label={`${PREGUNTAS[0].texto} Abrir ${PREGUNTAS[0].nombre}`}>{PREGUNTAS[0].nombre}</a>
     </div>
-  </section>
+  </Cabecera>
 
   <main>
-    <section class="seccion herramientas" aria-labelledby="herramientas-titulo">
+    <section class="seccion herramientas" aria-label="Lista de herramientas">
       <div class="contenedor">
-        <div class="seccion-titulo">
-          <p class="seccion-titulo__antetitulo">~/herramientas</p>
-          <h2 id="herramientas-titulo">Elige una herramienta</h2>
-          <p class="seccion-titulo__intro">Toca una tarjeta para abrirla. Todo corre en tu dispositivo.</p>
-        </div>
-
         <div class="herramientas__lista">
           <!-- 01 · ¿Coroné? -->
           <details class="herramienta" id="corone" data-herramienta="corone">
@@ -363,5 +354,26 @@ import Base from '../layouts/Base.astro';
   }
   addEventListener('hashchange', desdeHash);
   desdeHash();
+
+  // Encabezado: escribe una pregunta y ofrece la herramienta que la resuelve
+  const caja = document.getElementById('pregunta')!;
+  const preguntas = JSON.parse(caja.dataset.preguntas!);
+  const [texto, boton] = [caja.querySelector('span')!, caja.querySelector('a')!];
+  boton.addEventListener('click', () => {      // si el enlace ya era ese, no hay hashchange: se abre igual
+    const d = document.getElementById(boton.hash.slice(1)) as HTMLDetailsElement;
+    d.open = true;
+  });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let i = 0, letras = preguntas[0].texto.length;
+    setInterval(() => {
+      if (document.hidden || caja.matches(':hover, :focus-within')) return;
+      if (++letras > 75) {
+        i = (i + 1) % preguntas.length; letras = 1;
+        boton.href = `#${preguntas[i].id}`; boton.textContent = preguntas[i].nombre;
+        boton.setAttribute('aria-label', `${preguntas[i].texto} Abrir ${preguntas[i].nombre}`);
+      }
+      texto.textContent = preguntas[i].texto.slice(0, letras);
+    }, 45);
+  }
 </script>
 </Base>

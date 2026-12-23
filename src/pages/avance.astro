@@ -1,29 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
 ---
 <Base
   titulo={"Mi avance · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"avance"}
   descripcion={"Inicia sesión con tu cuenta UNAL para consultar tu progreso en la carrera, tu nivel, graduación estimada y tus logros desbloqueados."}
-  css={["css/base.css", "css/sistemas.css", "css/avance.css", "css/avance-extras.css", "css/avatar-sistemas.css", "css/avance-tablero.css", "css/sofia.css"]}
+  css={["css/base.css", "css/cabecera.css", "css/sistemas.css", "css/avance.css", "css/avance-extras.css", "css/avatar-sistemas.css", "css/avance-tablero.css", "css/sofia.css"]}
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/comun.js", "js/avance-lector.js", "js/sello.js", "js/avance-extras.js", "js/avatar-sistemas.js", "js/avance-metricas.js", "js/avance-graficas.js", "js/avance-curso.js", "js/avance-vistas.js", "js/avance.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
 >
-<!-- PORTADA -->
-  <section class="portada portada--corta foto foto--edificio">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
-      </div>
-      <p class="portada__lugar">Tu progreso en la carrera · UNAL Sede Medellín</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Mi</span>
-        <span class="letras-varsity" data-texto="Avance">Avance</span>
-      </h1>
-      <p class="portada__texto">Portal exclusivo para estudiantes de Ingeniería de Sistemas e Informática. Consulta tu nivel, tu proyección de graduación y tus logros académicos.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/avance</span> <span class="portada__prompt-signo">$</span> ./jugar<span class="cursor"></span></p>
-    </div>
-  </section>
+  <Cabecera titulo="Mi avance" texto="Tu camino de 10 semestres hasta el grado.">
+    <!-- public/js/avance.js enciende los que ya cursaste cuando lee tu historia -->
+    <ol class="semestres" id="semestres" aria-label="Los 10 semestres de la carrera">
+      {Array.from({ length: 10 }, (_, i) => (
+        <li style={`--i: ${i}`}>{i < 9 ? i + 1 : <svg viewBox="0 0 24 24" role="img" aria-label="10, grado"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/></svg>}</li>
+      ))}
+    </ol>
+  </Cabecera>
 
   <main>
     <section class="seccion avance" aria-label="Mi avance en la carrera">
@@ -59,9 +52,6 @@ import Base from '../layouts/Base.astro';
         <!-- TARJETA DE AUTENTICACIÓN (Visible si NO ha iniciado sesión) -->
         <div class="tarjeta-auth" id="tarjeta-auth">
           <div class="tarjeta-auth__cabecera">
-            <div class="tarjeta-auth__escudo-wrap">
-              <img src="img/logo-sistemas.jpg" alt="Logo de Sistemas" class="tarjeta-auth__escudo" width="60" height="60">
-            </div>
             <h2 class="tarjeta-auth__titulo">Acceso a Mi Avance</h2>
             <p class="tarjeta-auth__subtitulo">Ingeniería de Sistemas e Informática · UNAL Medellín</p>
             <p class="tarjeta-auth__desc">Para acceder a tus estadísticas, historia académica y logros debes iniciar sesión con tu cuenta institucional de la UNAL.</p>

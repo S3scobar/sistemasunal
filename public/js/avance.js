@@ -614,6 +614,7 @@ function dibujar() {
   juego.classList.toggle('sin-animar', sinAnimar);
   juego.hidden = false;
   juego.innerHTML = pintarTablero({ avance, historia: vista, historiaSia: historia, puntos, desbloqueados: desbloqueados.length, curva, semestres, vistas: [...estado.vistas.values()] });
+  marcarSemestres(avance.semestresCursados, semestres.some((s) => s.estado === 'curso'));
   if (!sinAnimar) animarCifras(juego);
   juego.dataset.visto = '1';
   conectarTablero(juego);
@@ -627,6 +628,20 @@ function dibujar() {
   }
 
   revisarCelebracion();
+}
+
+// Encabezado: enciende los semestres cursados y deja latiendo el que está en curso
+function marcarSemestres(cursados, enCurso) {
+  const camino = $('#semestres');
+  if (!camino) return;
+  camino.dataset.real = '';
+  $$('li', camino).forEach((li, i) => {
+    if (i < cursados) li.dataset.estado = 'hecho';
+    else if (i === cursados && enCurso) li.dataset.estado = 'curso';
+    else delete li.dataset.estado;
+  });
+  const llevas = cursados ? `Llevas ${cursados} ${cursados === 1 ? 'semestre cursado' : 'semestres cursados'}` : '';
+  $('.cab__texto').textContent = enCurso ? (llevas ? `${llevas} y uno en curso.` : 'Este es tu primer semestre.') : `${llevas || 'Tu camino de 10 semestres hasta el grado'}.`;
 }
 
 /* ---------- Eventos del tablero ---------- */

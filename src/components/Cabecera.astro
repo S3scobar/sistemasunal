@@ -1,0 +1,18 @@
+---
+// Encabezado corto de las páginas interiores: título, una línea y (en el slot) la pieza viva de cada página.
+interface Props {
+  titulo: string;
+  texto?: string;
+  tipo?: 'lado' | 'pila';   // en computador, la pieza va al lado del título o debajo
+}
+const { titulo, texto, tipo = 'lado' } = Astro.props;
+---
+<header class:list={['cab', `cab--${tipo}`]}>
+  <div class="contenedor cab__contenido">
+    <div class="cab__textos">
+      <h1 class="cab__titulo">{titulo}</h1>
+      {texto && <p class="cab__texto">{texto}</p>}
+    </div>
+    <slot />
+  </div>
+</header>

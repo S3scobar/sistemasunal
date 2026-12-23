@@ -548,6 +548,11 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
 .transito__cuerpo { display: grid; gap: 18px; width: min(1180px, 100% - 32px); margin: 40px auto 0; }
 .transito__cuerpo i { height: 120px; border-radius: 22px; }
 .transito__cuerpo i:first-child { width: 46%; height: 30px; }
+.transito[data-tipo="interior"] .transito__portada { gap: 10px; justify-items: start; padding: 80px 16px 20px; background: #061427; }
+.transito[data-tipo="interior"] .transito__portada i:nth-child(1) { width: min(62%, 340px); height: 30px; border-radius: 9px; }
+.transito[data-tipo="interior"] .transito__portada i:nth-child(2) { width: min(82%, 420px); height: 16px; border-radius: 6px; }
+.transito[data-tipo="interior"] .transito__portada i:nth-child(3) { width: 100%; height: 84px; }
+.transito[data-tipo="interior"] .transito__cuerpo { margin-top: 28px; }
 .transito[data-tipo="rutas"] .transito__portada { --hueso: #d9e4ef; --brillo: #eff5fa; justify-items: start; padding: 96px 0 0; width: min(1180px, 100% - 32px); margin: 0 auto; background: none; }
 .transito[data-tipo="rutas"] .transito__portada i:nth-child(1) { width: min(80%, 620px); height: 64px; border-radius: 14px; }
 .transito[data-tipo="rutas"] .transito__portada i:nth-child(2) { width: 100%; height: 56px; border-radius: 999px; }
@@ -562,7 +567,6 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
   text-align: center;
   padding: 72px 0 80px;
 }
-.portada--corta .portada__contenido { padding: 48px 0 52px; }
 
 .portada__lugar {
   font-family: var(--letra-universidad);
@@ -595,7 +599,6 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
   -webkit-text-stroke: .1em #fff;
   paint-order: stroke fill;
 }
-.portada--corta .letras-varsity { font-size: clamp(40px, 7vw, 82px); }
 .letras-varsity--sub {
   display: block;
   margin-top: 10px;

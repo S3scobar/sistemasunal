@@ -1,53 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
 import { prerender } from '../lib/prerender.js';
 // Lo mismo que pinta public/js/info.js, ya incluido en el HTML
-const html = await prerender('info', ['#info-cifras', '#contenedor-tabs', '#info-contenido', '#contenedor-enlaces', '#info-asesoria']);
+const html = await prerender('info', ['#contenedor-tabs', '#info-contenido', '#contenedor-enlaces', '#info-asesoria']);
 ---
 <Base
   titulo={"Información General y Guía Estudiantil · Sistemas UNAL Medellín"}
   pagina={"info"}
   descripcion={"Guía académica esencial para estudiantes de Ingeniería de Sistemas e Informática (UNAL Medellín): P.A.P.A., bolsa de créditos, horas de corresponsabilidad, citas SIA y preguntas frecuentes."}
-  css={["css/base.css", "css/info.css", "css/sofia.css"]}
+  css={["css/base.css", "css/cabecera.css", "css/info.css", "css/sofia.css"]}
   scripts={["js/config.js", "js/comun.js", "js/info.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
-<!-- PORTADA -->
-  <section class="portada portada--corta foto foto--edificio">
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
+  <Cabecera titulo="Información general" tipo="pila">
+    <!-- BUSCADOR PRINCIPAL Y FILTRO RÁPIDO -->
+    <div class="info-buscador-wrap">
+      <div class="info-buscador">
+        <svg class="info-buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="input-busqueda" class="info-buscador__input" placeholder="Busca PAPA, bolsa, cancelar…" aria-label="Buscar en la guía estudiantil" autocomplete="off">
+        <button type="button" id="btn-limpiar-busqueda" class="info-buscador__limpiar" aria-label="Limpiar búsqueda" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <p class="portada__lugar">Guía Académica y Vida Estudiantil · Facultad de Minas</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Información</span>
-        <span class="letras-varsity" data-texto="General">General</span>
-      </h1>
-      <p class="portada__texto">El ABC indispensable de la UNAL: qué es el P.A.P.A. y cómo calcularlo, cómo cuidar tu bolsa de créditos, cómo pagar tus horas de corresponsabilidad y respuestas a las dudas más frecuentes.</p>
-      <ul class="portada__cifras" id="info-cifras" aria-label="Cifras clave del estudiante UNAL" set:html={html['#info-cifras']} />
+      <div id="resultado-conteo" class="info-buscador__conteo" aria-live="polite"></div>
     </div>
-  </section>
+
+    <!-- SELECTOR DE CATEGORÍAS (TABS) -->
+    <nav class="info-tabs" aria-label="Categorías de información">
+      <ul id="contenedor-tabs" class="info-tabs__lista" set:html={html['#contenedor-tabs']} />
+    </nav>
+  </Cabecera>
 
   <main>
     <section class="seccion info" aria-label="Módulo de Información General">
       <div class="contenedor">
-
-        <!-- BUSCADOR PRINCIPAL Y FILTRO RÁPIDO -->
-        <div class="info-buscador-wrap">
-          <div class="info-buscador">
-            <svg class="info-buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="input-busqueda" class="info-buscador__input" placeholder="Buscar tema, concepto o pregunta (ej. PAPA, bolsa, corresponsabilidad, 3.0, SIA, cancelar)..." aria-label="Buscar en la guía estudiantil" autocomplete="off">
-            <button type="button" id="btn-limpiar-busqueda" class="info-buscador__limpiar" aria-label="Limpiar búsqueda" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-          <div id="resultado-conteo" class="info-buscador__conteo" aria-live="polite"></div>
-        </div>
-
-        <!-- SELECTOR DE CATEGORÍAS (TABS) -->
-        <nav class="info-tabs" aria-label="Categorías de información">
-          <ul id="contenedor-tabs" class="info-tabs__lista" set:html={html['#contenedor-tabs']} />
-        </nav>
 
         <!-- CONTENIDO DINÁMICO PRINCIPAL -->
         <div id="info-contenido" class="info-contenido" set:html={html['#info-contenido']} />

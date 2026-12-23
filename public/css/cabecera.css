@@ -1,0 +1,101 @@
+/* =========================================================
+   ENCABEZADO DE LAS PÁGINAS INTERIORES (src/components/Cabecera.astro)
+   Corto, con una pieza que se mueve y es distinta en cada página
+   ========================================================= */
+
+.cab {
+  position: relative;
+  color: #fff;
+  background:
+    linear-gradient(rgba(92, 200, 255, .06) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(92, 200, 255, .06) 1px, transparent 1px) 0 0 / 44px 44px,
+    #061427;
+  border-bottom: 1px solid rgba(143, 210, 255, .16);
+}
+.cab__contenido { display: grid; gap: 14px; padding-block: 18px 20px; }
+.cab__contenido > * { min-width: 0; }
+.cab__titulo { font-family: var(--letra-titulo); font-weight: 400; font-size: clamp(29px, 3.6vw, 44px); line-height: 1.1; text-wrap: balance; }
+.cab__texto { margin-top: 5px; font-size: clamp(15px, 1.4vw, 17px); line-height: 1.4; color: #c5dcf2; }
+.cab :focus-visible { outline: 3px solid var(--cian); outline-offset: 3px; }
+.cab ~ main > :first-child { padding-top: 28px; }
+
+@media (min-width: 900px) {
+  .cab__contenido { padding-block: 30px 32px; }
+  .cab--lado .cab__contenido { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 48px; align-items: center; }
+  .cab ~ main > :first-child { padding-top: 44px; }
+}
+
+/* ---------- Malla: el camino de una materia ---------- */
+.camino { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.12fr) 18px minmax(0, 1fr); align-items: center; }
+.camino__materia {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 4px; height: 90px; padding: 9px; border-radius: 14px; text-align: left; cursor: pointer;
+  font-family: var(--letra-estrecha); font-weight: 600; font-size: 14px; line-height: 1.14; color: #fff; transition: scale 140ms cubic-bezier(.23, 1, .32, 1);
+}
+.camino__materia:active:not(:disabled) { scale: .96; }
+.camino__materia:disabled { cursor: default; border-style: dashed; }
+.camino__materia small { font-size: 13px; font-weight: 600; }
+.camino__materia span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.camino__materia--antes { border: 1.5px solid var(--libre); background: #1d1c1a; }
+.camino__materia--antes small { color: #ffc94a; }
+.camino__materia--despues { border: 1.5px solid var(--cian); background: #0c2b4c; }
+.camino__materia--despues small { color: var(--cian); }
+.camino__materia--actual span { -webkit-line-clamp: 3; }
+.camino__materia--actual small:last-child { text-decoration: underline; text-underline-offset: 2px; }
+.camino__materia--actual { height: 112px; border: 0; border-radius: 16px; background: var(--neon); color: #04182f; font-weight: 700; font-size: 16px; }
+.camino > svg { width: 18px; height: 12px; fill: none; stroke: var(--libre); stroke-width: 2.5; stroke-dasharray: 4 4; animation: camino-pulso 1s linear infinite; }
+.camino > svg:last-of-type { stroke: var(--cian); }
+@keyframes camino-pulso { from { stroke-dashoffset: 8; } to { stroke-dashoffset: 0; } }
+@media (min-width: 900px) { .camino__materia { font-size: 16px; padding: 11px 13px; } .camino__materia--actual { font-size: 19px; } }
+
+/* ---------- Convenios: cinta. Avanza sola, se detiene al tocarla y se puede deslizar con el dedo ---------- */
+.cinta { display: flex; margin-inline: calc(50% - 50vw); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cinta::-webkit-scrollbar { display: none; }
+.cinta ul { flex: none; display: flex; gap: 10px; margin: 0; padding: 0 10px 0 0; list-style: none; animation: cinta 34s linear infinite; }
+.cinta:is(:hover, :focus-within) ul { animation-play-state: paused; }
+@keyframes cinta { to { transform: translateX(-100%); } }
+.cinta a {
+  display: flex; align-items: center; height: 46px; padding: 0 18px; border: 1.5px solid #2f6fa8; border-radius: 14px; background: #0c2b4c;
+  font-family: var(--letra-estrecha); font-weight: 700; font-size: 18px; white-space: nowrap; color: #fff; text-decoration: none; transition: scale 140ms cubic-bezier(.23, 1, .32, 1), background-color 140ms;
+}
+.cinta a:active { scale: .96; }
+.cinta a:focus-visible { outline-offset: -4px; }
+@media (hover: hover) { .cinta a:hover { background: #164a7d; } }
+@media (min-width: 900px) { .cinta { margin-inline: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); } }
+
+/* ---------- Herramientas: pregunta y respuesta ---------- */
+.pregunta { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border: 1.5px solid #2f6fa8; border-radius: 16px; background: #0c2b4c; }
+.pregunta__texto { flex: 1; min-width: 0; height: 40px; font-family: var(--mono); font-size: 14px; line-height: 20px; color: #fff; }
+.pregunta__texto i { display: inline-block; width: 8px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--neon); }
+.pregunta__boton {
+  flex: none; display: grid; place-items: center; width: 132px; height: 46px; border-radius: 12px; background: var(--neon); color: #04182f;
+  font-family: var(--letra-estrecha); font-weight: 700; font-size: 17px; text-decoration: none; transition: scale 140ms cubic-bezier(.23, 1, .32, 1);
+}
+.pregunta__boton:active { scale: .96; }
+@media (min-width: 900px) { .pregunta__texto { height: 24px; font-size: 16px; line-height: 24px; } .pregunta__boton { width: 160px; } }
+
+/* ---------- Minijuegos: la culebrita le da la vuelta al título ---------- */
+.culebra { position: relative; padding: 30px 32px 26px; }
+.culebra svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.culebra__pista { stroke: #12345a; stroke-width: 2; }
+.culebra__cuerpo { stroke: #5ee38a; stroke-width: 10; }
+.culebra__comida { fill: #ff5d5d; opacity: 0; }
+[data-pagina="minijuegos"] .cab__contenido { max-width: 660px; padding-block: 14px; }
+[data-pagina="minijuegos"] .cab__texto { margin-top: 3px; }
+
+/* ---------- Mi avance: los 10 semestres ---------- */
+.semestres { display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; background: linear-gradient(#3f7db5, #3f7db5) center / calc(100% - 28px) 2px no-repeat; }
+.semestres li {
+  display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #3f7db5; border-radius: 50%; background: #0c2b4c;
+  font-family: var(--letra-estrecha); font-weight: 700; font-size: 15px; line-height: 1; animation: semestre-pasa 5s calc(var(--i) * .32s) infinite;
+}
+.semestres svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes semestre-pasa { 0%, 40%, 100% { background: #0c2b4c; border-color: #3f7db5; color: #fff; } 6%, 30% { background: var(--neon); border-color: var(--cian); color: #04182f; } }
+/* Con la historia ya leída: quedan encendidos los cursados y late el que está en curso */
+.semestres[data-real] li { animation: none; }
+.semestres[data-real] li[data-estado="hecho"] { background: var(--neon); border-color: var(--cian); color: #04182f; animation: semestre-llega .4s calc(var(--i) * 70ms) backwards cubic-bezier(.23, 1, .32, 1); }
+.semestres[data-real] li[data-estado="curso"] { border-color: var(--libre); color: #ffd66b; animation: semestre-late 1.8s ease-out infinite; }
+@keyframes semestre-llega { from { scale: .7; background: #0c2b4c; color: #fff; } }
+@keyframes semestre-late { from { box-shadow: 0 0 0 0 rgba(247, 182, 26, .55); } 70%, to { box-shadow: 0 0 0 10px rgba(247, 182, 26, 0); } }
+@media (min-width: 900px) { .semestres { background-size: calc(100% - 40px) 2px; } .semestres li { width: 40px; height: 40px; font-size: 19px; } .semestres svg { width: 23px; height: 23px; } }
+
+@media (prefers-reduced-motion: reduce) { .cinta ul, .camino > svg, .semestres li, .semestres[data-real] li[data-estado] { animation: none; } }
