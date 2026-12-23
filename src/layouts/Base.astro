@@ -48,6 +48,7 @@ const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=B
   {descripcion && <meta name="description" content={descripcion}>}
   {robots && <meta name="robots" content={robots}>}
   <link rel="canonical" href={canonica}>
+  {pagina === 'inicio' && <meta name="google-site-verification" content="z_awMGdp_gA98YhY3eeNekNO4E7-7CHDBJc5F64LEhg">}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sistemas UNAL Medellín">
   <meta property="og:url" content={canonica}>
