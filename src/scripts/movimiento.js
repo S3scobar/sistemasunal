@@ -45,6 +45,7 @@ if (!reducir) {
 
   // El pie y las secciones que cargan después cambian el alto de la página: recalcular posiciones
   let espera;
-  new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(() => ScrollTrigger.refresh(), 150); })
+  // true: si la página se está moviendo espera a que pare; recalcular a la mitad corta el desplazamiento
+  new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(() => ScrollTrigger.refresh(true), 150); })
     .observe(document.body);
 }

@@ -200,7 +200,7 @@ function pintarSemestreEnCurso(punto, s) {
 
 function pintarCursando() {
   const c = estado.curso;
-  if (!c.cargado) return '<p class="tb-vacio">Cargando tus materias en curso…</p>';
+  if (!c.cargado) return '<p class="cargando">Cargando tus materias en curso…</p>';
   const elegidas = c.elegidas || [];
   const llevas = CURSO.totalCreditos(elegidas);
   const restantes = Math.max(0, c.objetivo - llevas);

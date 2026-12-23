@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
-const { calcularViaje } = createRequire(import.meta.url)('../public/js/intercampus.js');
+const { calcularViaje, calcularMetro } = createRequire(import.meta.url)('../public/js/intercampus.js');
 const datos = JSON.parse(readFileSync(new URL('../public/data/intercampus.json', import.meta.url), 'utf8'));
 const min = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
 const horas = (id) => datos.rutas.find((r) => r.id === id).franjas.flatMap((f) => f.horarios).map(min);
@@ -19,9 +19,9 @@ test('los horarios vienen en orden (de eso depende la próxima salida)', () => {
 test('en semestre usa el reloj', () => {
   const v = viaje();
   assert.equal(v.sale, min('10:05'));
-  assert.equal(v.falta, 'Sale en 5 min');
+  assert.equal(v.falta, 'sale en 5 min');
   assert.equal(v.detalle, 'Llegas a El Volador cerca de las 10:20. Después salen 10:35, 11:05 y 11:10.');
-  assert.equal(viaje({ reloj: martes('10:05') }).falta, 'Sale ya');
+  assert.equal(viaje({ reloj: martes('10:05') }).falta, 'sale ya');
 });
 
 test('de Río a Robledo cambia en El Volador', () => {
@@ -33,10 +33,18 @@ test('noche, viernes y fin de semana', () => {
   assert.equal(viaje({ reloj: martes('21:00') }).rotulo, 'Primera de mañana');
   assert.equal(viaje({ reloj: { m: min('21:00'), dia: 5, fecha: '2026-10-09' } }).rotulo, 'Primera del lunes');
   const domingo = viaje({ reloj: { m: min('10:00'), dia: 0, fecha: '2026-10-11' } });
-  assert.deepEqual([domingo.rotulo, domingo.falta, domingo.desde], ['Primera del lunes', 'Hoy no hay rutas', -1]);
+  assert.deepEqual([domingo.rotulo, domingo.falta, domingo.desde], ['Primera del lunes', 'hoy no hay rutas', -1]);
 });
 
-test('terminado el semestre muestra un día de clase de referencia, sin decir «sale en»', () => {
-  const v = viaje({ reloj: { m: min('20:59'), dia: 3, fecha: '2026-12-23' } });
-  assert.deepEqual([v.terminado, v.m, v.falta], [true, 600, '5 min de espera']);
+test('terminado el semestre usa la hora real, sin prometer que «sale en»', () => {
+  const v = viaje({ reloj: { m: min('13:52'), dia: 3, fecha: '2026-12-23' } });
+  assert.deepEqual([v.terminado, v.sale, v.rotulo, v.falta], [true, min('13:55'), 'En día de clase sale a las', '3 min de espera']);
+  assert.equal(viaje({ reloj: { m: min('23:00'), dia: 6, fecha: '2026-12-26' } }).rotulo, 'Primera del otro día');
+});
+
+test('metro: ordena las salidas y dice desde dónde sale', () => {
+  const viajes = [{ m: min('19:30'), desde: 'vol', texto: 'Sale de El Volador.' }, { m: min('05:30'), desde: 'metro', texto: 'A.' }, { m: min('05:30'), desde: 'metro', texto: 'B.' }];
+  const v = calcularMetro({ viajes, hora: null, reloj: martes('10:00'), fin: datos.finPeriodo });
+  assert.deepEqual([v.sale, v.desdeDonde, v.detalle], [min('19:30'), 'vol', 'Sale de El Volador. Es la última del día.']);
+  assert.equal(calcularMetro({ viajes, hora: min('05:00'), reloj: martes('10:00'), fin: datos.finPeriodo }).detalle, 'A. Después sale 19:30.');
 });

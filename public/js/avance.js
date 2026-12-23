@@ -1117,7 +1117,7 @@ async function inicializarAutenticacion() {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
-  const sesion = await ServicioAuth.obtenerSesion();
+  const sesion = await ServicioAuth.obtenerSesion().finally(() => { $('#avance-esqueleto').hidden = true; });
   if (sesion && sesion.usuario) {
     await entrarConAutorizacion(sesion.usuario);
   } else {
