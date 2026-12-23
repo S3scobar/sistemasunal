@@ -22,7 +22,7 @@ body[data-pagina="admin"] main {
     var(--fondo);
   color: var(--luz);
 }
-.admin { padding: 36px 0 72px; }
+.admin { padding: calc(var(--bajo-barra) + 36px) 0 72px; }
 .admin__contenedor { max-width: 920px; display: grid; gap: 20px; }
 .admin__contenedor > *, .admin__contenedor > * > * { min-width: 0; }
 
@@ -151,7 +151,7 @@ body[data-pagina="admin"] main {
 .admin__aviso { position: fixed; left: 50%; bottom: calc(22px + var(--barra-movil, 0px)); transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--neon); background: #0b2142; color: #fff; font-size: 14.5px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
 
 @media (max-width: 640px) {
-  .admin { padding: 24px 0 64px; }
+  .admin { padding: calc(var(--bajo-barra) + 24px) 0 64px; }
   .admin__herramientas { grid-template-columns: 1fr; }
   .admin__miembro-fila .admin__boton { width: 100%; }
   .admin__admin { grid-template-columns: 1fr; }

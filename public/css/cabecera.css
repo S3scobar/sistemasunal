@@ -12,7 +12,7 @@
     #061427;
   border-bottom: 1px solid rgba(143, 210, 255, .16);
 }
-.cab__contenido { display: grid; gap: 14px; padding-block: 18px 20px; }
+.cab__contenido { display: grid; gap: 14px; padding-block: calc(var(--bajo-barra) + 16px) 20px; }
 .cab__contenido > * { min-width: 0; }
 .cab__titulo { font-family: var(--letra-titulo); font-weight: 400; font-size: clamp(29px, 3.6vw, 44px); line-height: 1.1; text-wrap: balance; }
 .cab__texto { margin-top: 5px; font-size: clamp(15px, 1.4vw, 17px); line-height: 1.4; color: #c5dcf2; }
@@ -20,7 +20,7 @@
 .cab ~ main > :first-child { padding-top: 28px; }
 
 @media (min-width: 900px) {
-  .cab__contenido { padding-block: 30px 32px; }
+  .cab__contenido { padding-block: calc(var(--bajo-barra) + 30px) 32px; }
   .cab--lado .cab__contenido { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 48px; align-items: center; }
   .cab ~ main > :first-child { padding-top: 44px; }
 }
@@ -79,7 +79,7 @@
 .culebra__pista { stroke: #12345a; stroke-width: 2; }
 .culebra__cuerpo { stroke: #5ee38a; stroke-width: 10; }
 .culebra__comida { fill: #ff5d5d; opacity: 0; }
-[data-pagina="minijuegos"] .cab__contenido { max-width: 660px; padding-block: 14px; }
+[data-pagina="minijuegos"] .cab__contenido { max-width: 660px; padding-block: calc(var(--bajo-barra) + 14px) 14px; }
 [data-pagina="minijuegos"] .cab__texto { margin-top: 3px; }
 
 /* ---------- Mi avance: los 10 semestres ---------- */

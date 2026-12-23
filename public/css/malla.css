@@ -18,7 +18,6 @@
    ========================================================= */
 
 .contenedor--ancho { width: min(1500px, 100% - 32px); }
-.barra__escudo { border-radius: 50%; }
 
 
 /* ---------- 0. Apartado Unidad Compartida / Drive ---------- */

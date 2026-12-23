@@ -22,7 +22,7 @@
   --medio: #7b90a8;
   --suave: #dfe8f2;
   --sale: cubic-bezier(.23, 1, .32, 1);
-  padding: 56px 0 96px;
+  padding: calc(var(--bajo-barra) + 48px) 0 96px;
   color: var(--texto);
   font-size: 17px;
 }
@@ -172,7 +172,7 @@
   .rutas .franjas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .rutas { padding: 28px 0 56px; font-size: 16px; }
+  .rutas { padding: calc(var(--bajo-barra) + 26px) 0 56px; font-size: 16px; }
   .rutas__cab { gap: 12px; }
   .rutas__cab .rutas__aviso { font-size: 15px; }
   .rutas__bloque { margin-top: 40px; }

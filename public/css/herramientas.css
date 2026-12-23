@@ -566,7 +566,7 @@ body[data-pagina="herramientas"] {
 .papa__datos dd[data-tono="ok"] { color: var(--c-ok); }
 .papa__datos dd[data-tono="mal"] { color: var(--c-mal); }
 .papa__diag { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--c-luz); background: rgba(47, 168, 255, .1); border-left: 3px solid var(--neon); text-wrap: pretty; }
-@media (min-width: 901px) { .papa__salida { position: sticky; top: 90px; } }
+@media (min-width: 901px) { .papa__salida { position: sticky; top: 94px; } }
 
 @media (prefers-reduced-motion: reduce) { .papa__fila { animation: none; } }
 @media (max-width: 900px) { .papa__rejilla { grid-template-columns: minmax(0, 1fr); } }
