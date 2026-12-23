@@ -204,197 +204,6 @@ function dibujarEscudo() {
 function pintarBarra() {
   configurarMenuMovil();
   configurarTransito();
-  configurarNavegacionBits();
-}
-
-function configurarNavegacionBits() {
-  const nav = $('#menu-navegacion');
-  if (!nav) return;
-  const glider = $('#nav-glider');
-  const contenedorParticulas = $('#nav-particulas');
-  const enlaces = Array.from(nav.querySelectorAll('.nav__enlace'));
-  const actualBtn = nav.querySelector('[aria-current="page"]');
-
-  function posicionarGlider(enlace, suave = true) {
-    if (!glider || !enlace || window.innerWidth <= 1140) {
-      if (glider) glider.style.opacity = '0';
-      return;
-    }
-    const rectNav = nav.getBoundingClientRect();
-    const rectEl = enlace.getBoundingClientRect();
-    const x = rectEl.left - rectNav.left;
-    const w = rectEl.width;
-
-    glider.style.transition = suave
-      ? 'transform .22s cubic-bezier(0.2, 0.8, 0.2, 1), width .22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity .15s ease'
-      : 'none';
-    glider.style.transform = `translateX(${x}px)`;
-    glider.style.width = `${w}px`;
-    glider.style.opacity = '1';
-  }
-
-  if (actualBtn) {
-    requestAnimationFrame(() => posicionarGlider(actualBtn, false));
-  }
-
-  window.addEventListener('resize', () => {
-    const act = nav.querySelector('[aria-current="page"]');
-    if (act) posicionarGlider(act, false);
-  }, { passive: true });
-
-  // Efecto de llegada al cargar la página si venimos de otra
-  try {
-    const raw = sessionStorage.getItem('sistemasunal.nav.transmision');
-    if (raw) {
-      const datos = JSON.parse(raw);
-      sessionStorage.removeItem('sistemasunal.nav.transmision');
-      if (Date.now() - datos.tiempo < 3500 && datos.destino === document.body.dataset.pagina && actualBtn) {
-        actualBtn.classList.add('nav__enlace--llegada');
-        crearChispasLlegada(actualBtn);
-        setTimeout(() => actualBtn.classList.remove('nav__enlace--llegada'), 600);
-      }
-    }
-  } catch (_) {}
-
-  enlaces.forEach((enlace) => {
-    enlace.addEventListener('pointerenter', () => {
-      posicionarGlider(enlace, true);
-    });
-
-    enlace.addEventListener('click', (e) => {
-      const destinoId = enlace.getAttribute('data-id');
-      const actualId = document.body.dataset.pagina;
-
-      if (destinoId === actualId) {
-        e.preventDefault();
-        actualBtn?.classList.add('nav__enlace--pulso');
-        setTimeout(() => actualBtn?.classList.remove('nav__enlace--pulso'), 350);
-        return;
-      }
-
-      // Si el usuario presiona Ctrl, Cmd, Shift o clic rueda, navegación estándar nativa
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-
-      e.preventDefault();
-      const urlDestino = enlace.href;
-
-      let redirigido = false;
-      const redirigir = () => {
-        if (redirigido) return;
-        redirigido = true;
-        window.location.href = urlDestino;
-      };
-
-      // SEGURO A PRUEBA DE FALLOS: NUNCA se queda trabado; pase lo que pase redirige a los 200ms
-      const fallbackTimer = setTimeout(redirigir, 200);
-
-      try {
-        sessionStorage.setItem('sistemasunal.nav.transmision', JSON.stringify({
-          origen: actualId,
-          destino: destinoId,
-          tiempo: Date.now()
-        }));
-
-        dispararTransmisionBits(actualBtn || enlace, enlace, () => {
-          clearTimeout(fallbackTimer);
-          redirigir();
-        });
-      } catch (_) {
-        clearTimeout(fallbackTimer);
-        redirigir();
-      }
-    });
-  });
-
-  nav.addEventListener('pointerleave', () => {
-    if (actualBtn) posicionarGlider(actualBtn, true);
-  });
-
-  function crearChispasLlegada(boton) {
-    if (!contenedorParticulas) return;
-    const rectNav = nav.getBoundingClientRect();
-    const rectB = boton.getBoundingClientRect();
-    const cx = rectB.left + rectB.width / 2 - rectNav.left;
-    const cy = rectNav.height - 4;
-    const bits = ['1', '0', '1', '0', '1', '0'];
-
-    bits.forEach((char, i) => {
-      const ang = (i / bits.length) * Math.PI * 2;
-      const dist = 14 + Math.random() * 8;
-      const dx = Math.cos(ang) * dist;
-      const dy = Math.sin(ang) * dist * 0.5;
-
-      const p = document.createElement('span');
-      p.className = 'bit-particula';
-      p.textContent = char;
-      p.style.left = `${cx}px`;
-      p.style.top = `${cy}px`;
-      p.style.setProperty('--cx', `${dx}px`);
-      p.style.setProperty('--cy', `${dy}px`);
-      p.style.animation = 'bitChispa 240ms ease-out forwards';
-      contenedorParticulas.appendChild(p);
-
-      setTimeout(() => p.remove(), 260);
-    });
-  }
-
-  function dispararTransmisionBits(origen, destino, onComplete) {
-    if (!contenedorParticulas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onComplete();
-      return;
-    }
-
-    const rectNav = nav.getBoundingClientRect();
-    const rectA = origen.getBoundingClientRect();
-    const rectB = destino.getBoundingClientRect();
-
-    const x1 = rectA.left + rectA.width / 2 - rectNav.left;
-    const x2 = rectB.left + rectB.width / 2 - rectNav.left;
-    // La transmisión viaja por el riel inferior (NO corta el texto de las palabras)
-    const yRail = rectNav.height - 4;
-
-    posicionarGlider(destino, true);
-
-    // Segmento láser en el riel inferior
-    const minX = Math.min(x1, x2);
-    const maxX = Math.max(x1, x2);
-    const segmento = document.createElement('div');
-    segmento.className = 'nav__bus-segmento-activo';
-    segmento.style.left = `${minX}px`;
-    segmento.style.width = `${maxX - minX}px`;
-    segmento.style.top = `${yRail}px`;
-    contenedorParticulas.appendChild(segmento);
-
-    // Ráfaga de bits a lo largo del riel
-    const NUM_BITS = 8;
-    const chars = ['1', '0', '1', '1', '0', '1', '0', '1'];
-    const dx = x2 - x1;
-
-    for (let i = 0; i < NUM_BITS; i++) {
-      const bit = document.createElement('span');
-      bit.className = 'bit-particula';
-      bit.textContent = chars[i];
-      bit.style.left = `${x1}px`;
-      bit.style.top = `${yRail}px`;
-      bit.style.setProperty('--dx', `${dx}px`);
-      bit.style.setProperty('--dy', '0px');
-      bit.style.animation = `bitVuelo 160ms ${i * 12}ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards`;
-      contenedorParticulas.appendChild(bit);
-
-      setTimeout(() => bit.remove(), 300);
-    }
-
-    // Impacto
-    setTimeout(() => {
-      destino.classList.add('is-recibiendo-bits');
-    }, 120);
-
-    // Finalizar transición y redirigir
-    setTimeout(() => {
-      segmento.remove();
-      onComplete();
-    }, 180);
-  }
 }
 
 // «Más» de la barra inferior: se cierra al tocar afuera o con Escape
@@ -414,22 +223,34 @@ function configurarTransito() {
   const limpia = (ruta) => ruta.replace(/index\.html$/, '');
   let esqueleto = null, espera, limite;
 
+  // Escritorio: la pastilla viaja a la pestaña tocada (en celular la mueve la transición de CSS)
+  const pastilla = $('.nav__fondo'), casa = pastilla?.parentElement;
+  const mudar = (tab) => {
+    const a = pastilla.getBoundingClientRect();
+    tab.prepend(pastilla);
+    const b = pastilla.getBoundingClientRect();
+    if (!b.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    pastilla.animate([{ transform: `translateX(${a.left - b.left}px) scaleX(${a.width / b.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 280, easing: 'cubic-bezier(.77, 0, .175, 1)' });
+  };
+
   const quitar = () => {
     clearTimeout(espera); clearTimeout(limite);
     esqueleto?.remove(); esqueleto = null;
     if (fondo) fondo.style.cssText = lugarInicial;
+    if (pastilla && pastilla.parentElement !== casa) casa.prepend(pastilla);
   };
 
   document.addEventListener('click', (e) => {
     const enlace = e.target.closest?.('a[href]');
-    if (!enlace || enlace.target || enlace.hasAttribute('download') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (e.defaultPrevented && !enlace.closest('.nav')) return;          // el menú de escritorio navega por su cuenta
+    if (!enlace || e.defaultPrevented || enlace.target || enlace.hasAttribute('download') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const url = new URL(enlace.href, location.href);
     if (url.origin !== location.origin || !/(\/|\.html)$/.test(url.pathname) || limpia(url.pathname) === limpia(location.pathname)) return;
 
     quitar();
     const tab = enlace.closest('.movil__panel') ? $('#movil-mas summary') : $$('.movil > a').find((t) => limpia(t.pathname) === limpia(url.pathname));
     if (fondo && tab) fondo.style.cssText = tab.getAttribute('style');
+    const deArriba = $$('.nav a').find((t) => limpia(t.pathname) === limpia(url.pathname));
+    if (pastilla && deArriba) mudar(deArriba);
     espera = setTimeout(() => {
       esqueleto = document.createElement('div');
       esqueleto.className = 'transito';

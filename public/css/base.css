@@ -57,7 +57,7 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;   /* con «hidden» la barra no se queda fija al bajar */
   max-width: 100vw;
 }
 
@@ -67,7 +67,7 @@ body {
   line-height: 1.55;
   color: var(--tinta);
   background: url(../img/textura.svg), var(--papel);
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
@@ -124,372 +124,57 @@ a { color: var(--azul); }
 .foto--edificio::before { background-image: url(../img/campus-edificio.jpg); }
 
 
-/* ---------- 3. Barra superior y navegación ---------- */
+/* ---------- 3. Barra superior y navegación ----------
+   Igual que en la web de Minas: dos cápsulas de vidrio que flotan quietas (marca y pestañas). La barra no ocupa
+   alto, el contenido pasa por debajo; cada página deja libre --bajo-barra al comienzo. */
 
-.barra {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(6, 20, 38, 0.92);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border-bottom: 1px solid rgba(47, 168, 255, 0.25);
-  box-shadow: 0 4px 24px rgba(2, 10, 20, 0.65);
-}
+:root { --bajo-barra: 80px; }
 
-/* Rayo láser continuo en el borde inferior */
-.barra__bus-laser {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, rgba(47, 168, 255, 0.25) 20%, #00f0ff 50%, rgba(47, 168, 255, 0.25) 80%, transparent 100%);
-  background-size: 200% 100%;
-  animation: laserBus 6s linear infinite;
-  pointer-events: none;
+.vidrio {
+  position: relative;
+  background: linear-gradient(140deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .76));
+  -webkit-backdrop-filter: blur(16px) saturate(1.9); backdrop-filter: blur(16px) saturate(1.9);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .85), inset 0 -10px 18px -12px rgba(255, 255, 255, .95), 0 14px 34px -16px rgba(10, 44, 82, .55);
 }
-@keyframes laserBus {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+@media (prefers-reduced-transparency: reduce) { .vidrio { background: #f7f8fa; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
-.barra .contenedor {
-  width: min(1380px, 100% - 32px);
-}
-
-.barra__contenido {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-}
+.barra { position: sticky; top: 14px; z-index: 100; height: 0; }
+.barra__contenido { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 
 .barra__marca {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #fff;
-  text-decoration: none;
-  flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px; height: 66px; padding: 0 24px 0 10px; border-radius: 999px; text-decoration: none;
+  transition: scale 140ms cubic-bezier(.23, 1, .32, 1);
 }
+.barra__marca:active { scale: .97; }
+.barra__marca img { width: 48px; height: 48px; border-radius: 50%; }
+/* mismas letras con contorno de los títulos, en pequeño */
+.barra__marca .letras-varsity { font-size: 23px; -webkit-text-stroke-width: 4px; }
+.barra__marca .letras-varsity::before { -webkit-text-stroke-width: 6.5px; filter: none; }
 
-.barra__escudo {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.nav { display: flex; gap: 2px; padding: 8px; border-radius: 999px; isolation: isolate; }
+.nav a {
+  position: relative; display: flex; align-items: center; min-height: 50px; padding: 0 12px; border-radius: 999px;
+  font-family: var(--letra-universidad); font-size: 13.5px; letter-spacing: .02em; white-space: nowrap; text-decoration: none; color: var(--azul-marino);
+  transition: background-color 160ms, scale 140ms cubic-bezier(.23, 1, .32, 1);
 }
-
-.barra__escudo-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(47, 168, 255, 0.6);
-  background: #fff;
-  display: block;
-  box-shadow: 0 0 12px rgba(47, 168, 255, 0.3);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-
-.barra__marca:hover .barra__escudo-img {
-  transform: scale(1.05);
-  border-color: #00f0ff;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.6);
-}
-
-/* Nodo LED con pulso de sistema online */
-.barra__nodo-led {
-  position: absolute;
-  bottom: 0;
-  right: -1px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #10b981;
-  border: 2px solid #061426;
-  box-shadow: 0 0 8px #10b981;
-}
-.barra__nodo-led::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 1px solid #10b981;
-  animation: pingLed 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes pingLed {
-  0% { transform: scale(1); opacity: 0.9; }
-  75%, 100% { transform: scale(2.5); opacity: 0; }
-}
-
-.barra__texto {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--letra-universidad);
-  font-size: 13px;
-  line-height: 1.15;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.barra__texto-titulo {
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-.barra__texto-sub {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .04em;
-  text-transform: none;
-  color: var(--cian);
-  line-height: 1.25;
-  margin-top: 1px;
-}
-.barra__prompt-sig {
-  color: #00f0ff;
-  font-weight: 700;
-  margin-right: 3px;
-}
-
-/* Track de navegación */
-.nav {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  background: rgba(3, 11, 22, 0.75);
-  border: 1px solid rgba(47, 168, 255, 0.22);
-  border-radius: 999px;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Planeador cyber que se desliza suavemente entre pestañas */
-.nav__glider {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(47, 168, 255, 0.22));
-  border: 1px solid rgba(0, 240, 255, 0.4);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-  pointer-events: none;
-  transition: transform .22s cubic-bezier(0.2, 0.8, 0.2, 1), width .22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity .15s ease;
-  opacity: 0;
-  z-index: 1;
-}
-
-/* Contenedor de partículas flotantes y bits voladores */
-.nav__particulas {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  overflow: visible;
-}
-
-.nav a,
-.nav__enlace {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-sizing: border-box;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1.5px solid transparent;
-  font-family: var(--letra-universidad);
-  font-size: 11.5px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  color: #c2ddf7;
-  line-height: 1.2;
-  transition: color .18s ease, transform .12s ease, background .18s ease, border-color .18s ease;
-  user-select: none;
-}
-
-.nav a:hover,
-.nav__enlace:hover {
-  color: #ffffff;
-}
-
-/* Pestaña activa: tarjeta luminosa de ingeniería */
-.nav a[aria-current="page"],
-.nav__enlace[aria-current="page"] {
-  background: #ffffff;
-  color: var(--azul-marino);
-  border-color: #2fa8ff;
-  font-weight: 700;
-  box-shadow: 0 0 18px rgba(47, 168, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.nav a[aria-current="page"] .nav__label,
-.nav__enlace[aria-current="page"] .nav__label {
-  color: var(--azul-marino);
-}
-
-.nav a:focus-visible,
-.nav__enlace:focus-visible {
-  outline: 3px solid #00f0ff;
-  outline-offset: 2px;
-}
-
-/* Distintivo especial "EXP" para Mi avance (primera pestaña) */
-.nav__enlace--avance .nav__chip-exp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(0, 240, 255, 0.15);
-  border: 1px solid rgba(0, 240, 255, 0.5);
-  color: #00f0ff;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  line-height: 1;
-}
-
-.nav__enlace[aria-current="page"].nav__enlace--avance .nav__chip-exp {
-  background: var(--azul-marino);
-  color: #00f0ff;
-  border-color: #00f0ff;
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
-}
-
-/* Bus de datos en el track de navegación */
-.nav__bus-linea {
-  position: absolute;
-  bottom: 2px;
-  left: 12px;
-  right: 12px;
-  height: 1px;
-  background: rgba(47, 168, 255, 0.18);
-  pointer-events: none;
-  border-radius: 999px;
-}
-
-/* Segmento láser activo que se ilumina al transmitir bits en el riel inferior */
-.nav__bus-segmento-activo {
-  position: absolute;
-  height: 2px;
-  background: linear-gradient(90deg, #2fa8ff, #00f0ff, #2fa8ff);
-  box-shadow: 0 0 8px #00f0ff, 0 0 16px rgba(47, 168, 255, 0.85);
-  border-radius: 999px;
-  pointer-events: none;
-  animation: brillarSegmento .2s ease-out forwards;
-  z-index: 3;
-}
-@keyframes brillarSegmento {
-  0% { opacity: 0; transform: scaleY(0.5); }
-  30% { opacity: 1; transform: scaleY(1.5); }
-  100% { opacity: 0.85; transform: scaleY(1); }
-}
-
-/* Partículas de bits transmitiéndose por el riel inferior */
-.bit-particula {
-  position: absolute;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-  color: #00f0ff;
-  text-shadow: 0 0 6px #00f0ff, 0 0 14px rgba(47, 168, 255, 0.9);
-  pointer-events: none;
-  user-select: none;
-  transform: translate(-50%, -50%);
-  will-change: transform, opacity;
-  z-index: 10;
-  opacity: 0;
-}
-
-@keyframes bitVuelo {
-  0% {
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  85% {
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
-    opacity: 0;
-  }
-}
-
-@keyframes bitChispa {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) scale(0.2);
-    opacity: 0;
-  }
-}
-
-/* Animaciones de recepción y llegada */
-.nav__enlace.is-recibiendo-bits {
-  animation: flashRecepcion .22s ease-out forwards;
-}
-@keyframes flashRecepcion {
-  0% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.8); }
-  50% { transform: scale(1.04); box-shadow: 0 0 20px rgba(0, 240, 255, 0.9); border-color: #00f0ff; color: #ffffff; }
-  100% { transform: scale(1); }
-}
-
-.nav__enlace--llegada {
-  animation: llegadaOnda .5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes llegadaOnda {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.9), inset 0 0 12px rgba(0, 240, 255, 0.6);
-    filter: brightness(1.25);
-  }
-  50% {
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.8), inset 0 0 6px rgba(0, 240, 255, 0.4);
-  }
-  100% {
-    box-shadow: 0 0 18px rgba(47, 168, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
-    filter: brightness(1);
-  }
-}
-
-.nav__enlace--pulso {
-  animation: pulsoActivo .32s ease-out;
-}
-@keyframes pulsoActivo {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(0, 240, 255, 0.8); }
-  100% { transform: scale(1); }
-}
+.nav a:active { scale: .95; }
+.nav__fondo { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--neon); view-transition-name: pestana; }
+@media (hover: hover) { .nav a:not([aria-current], :has(.nav__fondo)):hover { background: rgba(255, 255, 255, .85); } }
+.barra :focus-visible { outline: 3px solid var(--azul-oscuro); outline-offset: 2px; }
 
 /* Barra inferior (celular y tablet): vidrio claro, cuatro módulos y «Más» */
 .movil { display: none; }
-@media (max-width: 1140px) {
-  :root { --barra-movil: 78px; }   /* espacio que deben respetar los elementos flotantes */
+@media (max-width: 1200px) {
+  :root { --barra-movil: 78px; --bajo-barra: 62px; }   /* --barra-movil: espacio que deben respetar los elementos flotantes */
   .nav { display: none; }
-  .barra__contenido { min-height: 58px; padding-block: 8px; }
+  .barra { top: 10px; }
+  .barra__marca { height: 52px; padding: 0 18px 0 7px; gap: 8px; }
+  .barra__marca img { width: 38px; height: 38px; }
+  .barra__marca .letras-varsity { font-size: 19px; -webkit-text-stroke-width: 3.5px; }
+  .barra__marca .letras-varsity::before { -webkit-text-stroke-width: 5.5px; }
+  [data-pagina="inicio"] .barra { display: none; }   /* el logo ya está en la portada */
+  [data-pagina="inicio"] { --bajo-barra: 0px; }
+  body:has(.pestanas-juego) .barra { position: relative; }   /* en Mi avance las pestañas ocupan su lugar al bajar */
   .pie::after { content: ''; height: var(--barra-movil); }
 
   .movil {
@@ -548,12 +233,12 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
 .transito__cuerpo { display: grid; gap: 18px; width: min(1180px, 100% - 32px); margin: 40px auto 0; }
 .transito__cuerpo i { height: 120px; border-radius: 22px; }
 .transito__cuerpo i:first-child { width: 46%; height: 30px; }
-.transito[data-tipo="interior"] .transito__portada { gap: 10px; justify-items: start; padding: 80px 16px 20px; background: #061427; }
+.transito[data-tipo="interior"] .transito__portada { gap: 10px; justify-items: start; padding: calc(var(--bajo-barra) + 14px) 16px 20px; background: #061427; }
 .transito[data-tipo="interior"] .transito__portada i:nth-child(1) { width: min(62%, 340px); height: 30px; border-radius: 9px; }
 .transito[data-tipo="interior"] .transito__portada i:nth-child(2) { width: min(82%, 420px); height: 16px; border-radius: 6px; }
 .transito[data-tipo="interior"] .transito__portada i:nth-child(3) { width: 100%; height: 84px; }
 .transito[data-tipo="interior"] .transito__cuerpo { margin-top: 28px; }
-.transito[data-tipo="rutas"] .transito__portada { --hueso: #d9e4ef; --brillo: #eff5fa; justify-items: start; padding: 96px 0 0; width: min(1180px, 100% - 32px); margin: 0 auto; background: none; }
+.transito[data-tipo="rutas"] .transito__portada { --hueso: #d9e4ef; --brillo: #eff5fa; justify-items: start; padding: calc(var(--bajo-barra) + 34px) 0 0; width: min(1180px, 100% - 32px); margin: 0 auto; background: none; }
 .transito[data-tipo="rutas"] .transito__portada i:nth-child(1) { width: min(80%, 620px); height: 64px; border-radius: 14px; }
 .transito[data-tipo="rutas"] .transito__portada i:nth-child(2) { width: 100%; height: 56px; border-radius: 999px; }
 .transito[data-tipo="rutas"] .transito__portada i:nth-child(3) { width: 100%; height: 340px; border-radius: 28px; }
@@ -565,7 +250,7 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 72px 0 80px;
+  padding: calc(var(--bajo-barra) + 40px) 0 80px;
 }
 
 .portada__lugar {
@@ -1170,62 +855,8 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
 
 /* ---------- Tablet y móvil ---------- */
 
-/* En escritorios medianos (1141px a 1360px) ajustamos holgadamente los enlaces para que quepan con holgura */
-@media (min-width: 1141px) and (max-width: 1600px) {
-  .barra .contenedor {
-    width: min(100% - 32px, 1600px);
-  }
-  .barra__contenido {
-    gap: 12px;
-    min-height: 60px;
-  }
-  .barra__marca {
-    gap: 10px;
-    flex-shrink: 0;
-  }
-  .barra__escudo,
-  .barra__escudo-img {
-    width: 38px;
-    height: 38px;
-  }
-  .barra__texto {
-    font-size: 12px;
-    letter-spacing: .06em;
-    white-space: nowrap;
-  }
-  .barra__texto small {
-    font-size: 11px;
-  }
-  .nav {
-    gap: 3px;
-  }
-  .nav a, .nav__enlace {
-    height: 34px;
-    padding: 0 9px;
-    font-size: 10.5px;
-    letter-spacing: .05em;
-  }
-}
-
-/* Con ocho pestañas, en pantallas grandes la barra usa más ancho que el contenido para que todo quepa */
-@media (min-width: 1601px) {
-  .barra .contenedor { width: min(100% - 64px, 1760px); }
-}
-
-/* Con ocho pestañas, de 1141px a 1300px la barra se aprieta un poco más (marca y enlaces) */
-@media (min-width: 1141px) and (max-width: 1300px) {
-  .barra__contenido { gap: 8px; }
-  .barra__marca { gap: 8px; }
-  .barra__escudo,
-  .barra__escudo-img { width: 34px; height: 34px; }
-  .barra__texto { font-size: 10.5px; letter-spacing: .03em; }
-  .barra__texto small { font-size: 10px; }
-  .nav { gap: 1px; padding: 3px 4px; }
-  .nav a, .nav__enlace { padding: 0 7px; gap: 4px; font-size: 9.5px; letter-spacing: .03em; }
-}
-
 @media (max-width: 720px) {
-  .portada__contenido { padding: 48px 0 56px; }
+  .portada__contenido { padding: calc(var(--bajo-barra) + 40px) 0 56px; }
   .portada__cifras li { min-width: 50%; }
   .portada__cifras li:nth-child(odd) { border-left: 0; }
   .portada__cifras li:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, .25); }
@@ -1255,35 +886,6 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
     text-align: center;
     padding: 8px 14px;
     width: 100%;
-  }
-  .barra__escudo,
-  .barra__escudo-img {
-    width: 36px;
-    height: 36px;
-  }
-  .barra__texto {
-    font-size: 11px;
-    letter-spacing: .04em;
-    white-space: normal;
-    max-width: 220px;
-    line-height: 1.15;
-  }
-  .barra__texto small {
-    font-size: 10px;
-  }
-}
-
-@media (max-width: 360px) {
-  .barra__marca {
-    gap: 8px;
-  }
-  .barra__escudo,
-  .barra__escudo-img {
-    width: 32px;
-    height: 32px;
-  }
-  .barra__texto {
-    font-size: 10px;
   }
 }
 

@@ -15,7 +15,7 @@ if (!reducir) {
   const lenis = new Lenis({
     lerp: 0.1,
     wheelMultiplier: 0.95,
-    anchors: { offset: -80 },          // la barra fija no tapa el título al saltar a un ancla
+    anchors: { offset: -94 },          // la barra fija no tapa el título al saltar a un ancla
     allowNestedScroll: true,           // listas, chat de sofIA y modales con scroll propio siguen funcionando
     prevent: (nodo) => Boolean(nodo.closest?.('dialog, [data-lenis-prevent], .sofia-ventana')),
   });

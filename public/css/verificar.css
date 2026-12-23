@@ -24,7 +24,7 @@ body[data-pagina="verificar"] {
 }
 .verificar {
   min-height: 70vh;
-  padding: 56px 0 80px;
+  padding: calc(var(--bajo-barra) + 44px) 0 80px;
   color: var(--luz);
   background:
     linear-gradient(rgba(47, 168, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
