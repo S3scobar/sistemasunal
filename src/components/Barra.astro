@@ -1,6 +1,6 @@
 ---
 // Barra superior: se dibuja al compilar (antes la armaba comun.js al cargar, lo que hacía saltar la página).
-// comun.js sigue encargándose del menú móvil y de la animación de la navegación.
+// comun.js le da vida a la navegación de escritorio. En pantallas de hasta 1140 px la reemplaza la barra inferior.
 interface Props { pagina: string }
 const { pagina } = Astro.props;
 const PAGINAS = [
@@ -13,6 +13,23 @@ const PAGINAS = [
   { id: 'herramientas', texto: 'Herramientas', url: 'herramientas.html' },
   { id: 'info', texto: 'Información general', url: 'info.html' },
 ];
+
+// Barra inferior del celular: cuatro módulos a la vista y el resto en «Más»
+const ICONOS = {
+  inicio: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  intercampus: 'M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M9 18h5M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  avance: 'M16 7h6v6M22 7l-8.5 8.5-5-5L2 17',
+  malla: 'M4 3h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M16 3h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M10 15h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1M6 9v3h12V9M12 12v3',
+  mas: 'M5 12h.01M12 12h.01M19 12h.01',
+  herramientas: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z',
+  convenios: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42zM7.5 7.5h.01',
+  info: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 16v-4M12 8h.01',
+  minijuegos: 'M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258A4 4 0 0 0 17.32 5z',
+};
+const pag = (id) => PAGINAS.find((p) => p.id === id);
+const FIJAS = [pag('inicio'), { ...pag('intercampus'), texto: 'Rutas' }, pag('avance'), pag('malla')];
+const EN_MAS = [pag('herramientas'), pag('info'), pag('convenios'), pag('minijuegos')];
+const enMas = !FIJAS.some((p) => p.id === pagina);
 ---
 <header class="barra" id="encabezado-barra">
   <div class="barra__bus-laser" aria-hidden="true"></div>
@@ -27,15 +44,6 @@ const PAGINAS = [
         <small class="barra__texto-sub"><span class="barra__prompt-sig">&gt;</span> UNAL · Sede Medellín</small>
       </span>
     </a>
-    <button class="barra__boton-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-navegacion" aria-label="Abrir menú de navegación">
-      <span class="barra__icono barra__icono--abrir" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </span>
-      <span class="barra__icono barra__icono--cerrar" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </span>
-      <span class="barra__boton-texto">Menú</span>
-    </button>
     <nav class="nav" id="menu-navegacion" aria-label="Módulos del sitio">
       <div class="nav__bus-linea" aria-hidden="true"></div>
       <div class="nav__glider" id="nav-glider" aria-hidden="true"></div>
@@ -50,3 +58,21 @@ const PAGINAS = [
     </nav>
   </div>
 </header>
+
+<nav class="movil" aria-label="Navegación principal">
+  {FIJAS.map((p) => (
+    <a class="movil__tab" href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS[p.id]}/></svg>{p.texto}
+    </a>
+  ))}
+  <details class="movil__mas" id="movil-mas">
+    <summary class:list={['movil__tab', { 'movil__tab--activa': enMas }]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS.mas}/></svg>Más</summary>
+    <div class="movil__panel">
+      {EN_MAS.map((p) => (
+        <a href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS[p.id]}/></svg>{p.texto}
+        </a>
+      ))}
+    </div>
+  </details>
+</nav>

@@ -148,7 +148,7 @@ body[data-pagina="admin"] main {
 .admin__tipos input { width: 20px; height: 20px; accent-color: var(--neon); }
 .admin__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
-.admin__aviso { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--neon); background: #0b2142; color: #fff; font-size: 14.5px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+.admin__aviso { position: fixed; left: 50%; bottom: calc(22px + var(--barra-movil, 0px)); transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--neon); background: #0b2142; color: #fff; font-size: 14.5px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
 
 @media (max-width: 640px) {
   .admin { padding: 24px 0 64px; }

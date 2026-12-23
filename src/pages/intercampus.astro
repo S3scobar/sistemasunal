@@ -1,55 +1,173 @@
 ---
 import Base from '../layouts/Base.astro';
-import { prerender } from '../lib/prerender.js';
-// Lo mismo que pinta public/js/intercampus.js, ya incluido en el HTML
-const html = await prerender('intercampus', ['#intercampus-tabs', '#intercampus-contenido']);
+import datos from '../../public/data/intercampus.json';
+// Toda la página sale en el HTML; public/js/intercampus.js solo mueve la próxima salida, el mapa y los selectores.
+
+const enMinutos = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const NOMBRES = { rob: 'Robledo', vol: 'El Volador', rio: 'Río' };
+const CLAVE = { 'robledo-volador': 'rob-vol', 'volador-robledo': 'vol-rob', 'rio-volador': 'rio-vol' };
+const rutas = datos.rutas.map((r) => ({ ...r, clave: CLAVE[r.id] }));
+const INICIAL = 'rob-vol';
+
+const fin = new Date(`${datos.finPeriodo}T12:00:00Z`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const yaTermino = new Date().toISOString().slice(0, 10) > datos.finPeriodo;
+
+// Línea del día: de 5:00 a 21:00, con 14 px de margen a cada lado (la mitad del control deslizante)
+const DESDE = 300, HASTA = 1260;
+const posicion = (m) => `${(((m - DESDE) / (HASTA - DESDE)) * 100).toFixed(2)}%`;
+
+// Metro: los recorridos con varias paradas se dibujan como línea; las salidas sueltas se agrupan por campus
+const estaciones = datos.metro.estaciones.map((e) => {
+  const corto = e.nombre.replace('Estación Metro ', '');
+  const recorridos = [], sueltas = {};
+  e.rutas.forEach((r) => {
+    const pasa = e.paradas.filter((p) => r.horarios[p] && r.horarios[p] !== '—').map((p) => ({ nombre: p === corto ? `Estación ${corto}` : p, hora: r.horarios[p] }));
+    if (pasa.length === 1) (sueltas[pasa[0].nombre] ??= []).push(pasa[0].hora);
+    else recorridos.push(pasa[0].nombre.startsWith('Estación') ? pasa : [...pasa, { nombre: `Estación ${corto}` }]);
+  });
+  return { id: e.id, corto, recorridos, sueltas: Object.entries(sueltas) };
+});
+
+const LAMINAS = [
+  ['intercampus-info', 'Así funciona el Intercampus'], ['robledo-volador', 'Salidas de Robledo a El Volador'],
+  ['volador-robledo', 'Salidas de El Volador a Robledo'], ['rio-volador', 'Salidas de Río a El Volador'], ['rutas-metro', 'Rutas a las estaciones del metro'],
+];
+const TRAMO = { A: 'M588 408C560 330 500 300 420 292', B: 'M420 292C330 284 330 170 250 150C200 138 170 150 132 128' };
 ---
 <Base
-  titulo={"Rutas Intercampus · Ingeniería de Sistemas e Informática UNAL Medellín"}
+  titulo={"Rutas Intercampus UNAL Medellín · Horarios de buses y metro"}
   pagina={"intercampus"}
-  descripcion={"Horarios oficiales de buses intercampus (Robledo, El Volador y Río) y rutas a estaciones del Metro (Hospital, Suramericana y Caribe) - Semestre 2026-2S."}
+  descripcion={`Horarios del bus intercampus de la UNAL Medellín (Robledo, El Volador y Río) y rutas a las estaciones Hospital, Suramericana y Caribe del metro. Semestre ${datos.semestre}.`}
   css={["css/base.css", "css/sistemas.css", "css/intercampus.css", "css/sofia.css"]}
   scripts={["js/comun.js", "js/intercampus.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
-<!-- PORTADA -->
-  <section class="portada portada--corta foto foto--entrada">
-    <div class="portada__codigo" aria-hidden="true"></div>
-    <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="115" height="115">
+  <main class="rutas" id="rutas" data-fin={datos.finPeriodo}>
+    <div class="contenedor">
+      <header class="rutas__cab">
+        <h1 class="letras-varsity rutas__titulo" data-texto="Rutas intercampus">Rutas intercampus</h1>
+        <p>Toca un campus en el mapa y mira qué bus sale primero.</p>
+        <p class="rutas__aviso" id="rutas-aviso" hidden={!yaTermino}>El semestre {datos.semestre} terminó el {fin}. Estos horarios quedan como referencia.</p>
+      </header>
+
+      <div class="mapa">
+        <div class="mapa__dibujo">
+          <svg viewBox="0 0 760 560" aria-hidden="true">
+            <path class="mapa__rio" d="M820 -60C760 100 700 200 720 330S800 520 780 640"/>
+            <g class="mapa__calles">
+              <path d="M-40 250C120 230 210 260 300 380S420 560 440 640"/><path d="M60 -40C80 90 40 260 90 640"/>
+              <path d="M-40 60C200 40 420 90 640 40S1000 60 1240 40"/><path d="M700 -40C680 160 720 340 690 640"/>
+              <path d="M180 640C260 520 440 500 700 520S1000 500 1240 540"/>
+            </g>
+            <path class="mapa__cerro" d="M330 60C420 20 540 60 560 140S500 250 420 236 280 100 330 60Z"/>
+            <path class="mapa__cerro mapa__cerro--alto" d="M380 92C430 70 500 90 510 142S470 206 424 196 340 116 380 92Z"/>
+            {Object.values(TRAMO).map((d) => <><path class="tramo" d={d}/><path class="tramo tramo--guion" d={d}/></>)}
+            <path class="tramo tramo--vivo" id="mapa-viaje" d={TRAMO.B}/>
+            <g id="mapa-bus" class="mapa__bus">
+              <g><circle r="25"/><path transform="translate(-14 -14) scale(1.17)" d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M9 18h5M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></g>
+            </g>
+          </svg>
+          {[['rob', '17.4%', '22.9%'], ['vol', '55.3%', '52.1%'], ['rio', '77.4%', '72.9%']].map(([c, x, y]) => (
+            <button type="button" class="campus" data-de={c} data-rol={c === 'rob' ? 'origen' : c === 'vol' ? 'destino' : ''} style={`left:${x};top:${y}`}><span class="solo-lectores">Salgo de </span>{NOMBRES[c]}</button>
+          ))}
+        </div>
+
+        <section class="salida" id="salida" aria-label="Próxima salida">
+          <div>
+            <span class="salida__rotulo">Salgo de</span>
+            <div class="seg" role="group" aria-label="Salgo de" style="--n:3;--i:0">
+              {['rob', 'vol', 'rio'].map((c) => <button type="button" data-de={c} aria-pressed={String(c === 'rob')}>{NOMBRES[c]}</button>)}
+            </div>
+          </div>
+          <div>
+            <span class="salida__rotulo">Voy a</span>
+            <div class="seg" role="group" aria-label="Voy a" style="--n:2;--i:1">
+              {['rob', 'vol'].map((c) => <button type="button" data-a={c} aria-pressed={String(c === 'vol')}>{NOMBRES[c]}</button>)}
+            </div>
+          </div>
+          <div class="salida__reloj">
+            <span class="salida__rotulo" id="salida-rotulo">Próxima salida</span>
+            <span class="salida__hora" id="salida-hora">--:--</span>
+            <p class="salida__falta" id="salida-falta">Calculando la próxima salida…</p>
+          </div>
+          <p class="salida__detalle" id="salida-detalle" role="status"></p>
+        </section>
       </div>
-      <p class="portada__lugar">Movilidad Universitaria · UNAL Sede Medellín</p>
-      <h1 class="portada__titulo">
-        <span class="portada__antetitulo">Rutas</span>
-        <span class="letras-varsity" data-texto="Intercampus">Intercampus</span>
-      </h1>
-      <p class="portada__texto">Horarios oficiales de los buses universitarios entre Robledo, El Volador y Río, y rutas a las estaciones del Metro (Hospital, Suramericana y Caribe) para el semestre 2026-2S.</p>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas/rutas</span> <span class="portada__prompt-signo">$</span> ./horarios<span class="cursor"></span></p>
+
+      <section class="dia" aria-label="Salidas a lo largo del día">
+        <div class="dia__cab">
+          <label for="dia-hora"><span id="dia-modo">Salidas desde las</span> <output for="dia-hora" id="dia-valor">--:--</output></label>
+          <button type="button" id="dia-ahora" hidden>Volver a la hora actual</button>
+        </div>
+        <div class="dia__riel">
+          {rutas.map((r) => (
+            <div class="dia__marcas" data-ruta={r.clave} hidden={r.clave !== INICIAL} aria-hidden="true">
+              {r.franjas.flatMap((f) => f.horarios).map(enMinutos).map((m) => <i data-m={m} style={`left:${posicion(m)}`}></i>)}
+            </div>
+          ))}
+          <input type="range" id="dia-hora" min={DESDE} max={HASTA} step="5" value="600">
+        </div>
+        <div class="dia__horas" aria-hidden="true"><span>5:00</span><span>9:00</span><span>13:00</span><span>17:00</span><span>21:00</span></div>
+      </section>
+
+      <section aria-labelledby="t-salidas">
+        <h2 class="rutas__sub" id="t-salidas">Todas las salidas</h2>
+        {rutas.map((r) => (
+          <div data-ruta={r.clave} hidden={r.clave !== INICIAL}>
+            <h3 class="rutas__ruta">{r.origen} → {r.destino}</h3>
+            <ol class="franjas">
+              {r.franjas.map((f) => (
+                <li>
+                  <b>Franja {f.franja}</b>
+                  <div class="franjas__horas">{f.horarios.map((h) => <button type="button" data-m={enMinutos(h)}>{h}</button>)}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="t-metro">
+        <div class="metro__cab">
+          <h2 class="rutas__sub" id="t-metro">Al metro</h2>
+          <div class="seg seg--gris" role="group" aria-label="Estación" style="--n:3;--i:0">
+            {estaciones.map((e, i) => <button type="button" data-metro={e.id} aria-pressed={String(i === 0)}>{e.corto}</button>)}
+          </div>
+        </div>
+        {estaciones.map((e, i) => (
+          <div class="metro" data-estacion={e.id} hidden={i !== 0}>
+            {e.recorridos.map((paradas) => (
+              <ol class="recorrido" style={`--n:${paradas.length}`}>
+                {paradas.map((p) => <li>{p.hora ? <b>{p.hora}</b> : <b class="recorrido__fin">Llegada</b>}{p.nombre}</li>)}
+              </ol>
+            ))}
+            {e.sueltas.map(([campus, horas]) => (
+              <div class="metro__suelta">
+                <p>De <b>{campus}</b> a la Estación {e.corto}</p>
+                <ul>{horas.map((h) => <li>{h}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="t-como">
+        <h2 class="rutas__sub" id="t-como">Cómo funciona</h2>
+        <ul class="como">
+          <li><b>Escoge tu campus</b><p>Toca en el mapa desde dónde sales y mira la próxima ruta.</p></li>
+          <li><b>De Río a Robledo, cambia</b><p>No hay ruta directa: vas de Río a El Volador y allí tomas la que sube a Robledo.</p></li>
+          <li><b>Busca por franja</b><p>Las salidas se agrupan en ocho franjas. Toca una hora para ver a qué hora llegas.</p></li>
+        </ul>
+        <p class="rutas__nota">Horarios del semestre {datos.semestre}, de lunes a viernes. En vacaciones pueden cambiar. Las horas de llegada son un cálculo con los tiempos de las rutas del metro. El mapa es ilustrativo.</p>
+        <details class="laminas">
+          <summary>Ver las láminas oficiales</summary>
+          <ul>
+            {LAMINAS.map(([archivo, texto]) => (
+              <li><a href={`img/intercampus/${archivo}.png`} target="_blank" rel="noopener"><img src={`img/intercampus/${archivo}.png`} alt="" width="576" height="1024" loading="lazy">{texto}</a></li>
+            ))}
+          </ul>
+        </details>
+      </section>
     </div>
-  </section>
-
-  <main>
-    <section class="seccion intercampus" aria-label="Rutas y horarios intercampus">
-      <div class="contenedor">
-
-        <!-- SELECTOR DE RUTA (TABS) -->
-        <ul class="intercampus__tabs" id="intercampus-tabs" aria-label="Selector de ruta intercampus" set:html={html['#intercampus-tabs']} />
-
-        <!-- CONTENIDO DINÁMICO DE LA RUTA -->
-        <div id="intercampus-contenido" set:html={html['#intercampus-contenido']} />
-
-      </div>
-    </section>
   </main>
-
-  <!-- MODAL PARA AMPLIAR LÁMINAS OFICIALES -->
-  <div class="modal-visor" id="modal-visor" hidden>
-    <div class="modal-visor__cuerpo">
-      <button class="modal-visor__cerrar" id="modal-visor-cerrar" type="button" aria-label="Cerrar vista previa">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <img id="modal-visor-img" src="" alt="">
-    </div>
-  </div>
 </Base>

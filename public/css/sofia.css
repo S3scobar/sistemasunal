@@ -29,7 +29,7 @@
 
 .sofia-flotante-wrap {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + var(--barra-movil, 0px));
   right: 24px;
   z-index: 999;
   display: flex;
@@ -191,11 +191,11 @@
 
 .sofia-ventana {
   position: fixed;
-  bottom: 98px;
+  bottom: calc(98px + var(--barra-movil, 0px));
   right: 24px;
   width: 410px;
   max-width: calc(100vw - 32px);
-  height: min(640px, calc(100vh - 120px));
+  height: min(640px, calc(100vh - 120px - var(--barra-movil, 0px)));
   background: var(--sofia-fondo-tarjeta);
   border: 1.5px solid var(--sofia-borde);
   border-radius: 22px;
@@ -703,7 +703,7 @@
 
 @media (max-width: 480px) {
   .sofia-flotante-wrap {
-    bottom: 16px;
+    bottom: calc(12px + var(--barra-movil, 0px));
     right: 16px;
   }
 
@@ -713,11 +713,11 @@
   }
 
   .sofia-ventana {
-    bottom: 82px;
+    bottom: calc(76px + var(--barra-movil, 0px));
     right: 12px;
     left: 12px;
     width: auto;
-    height: min(580px, calc(100vh - 96px));
+    height: min(580px, calc(100vh - 96px - var(--barra-movil, 0px)));
     border-radius: 18px;
   }
 

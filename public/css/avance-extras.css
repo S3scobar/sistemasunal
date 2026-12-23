@@ -110,7 +110,7 @@
 
 /* ---------- Confeti y avisos ---------- */
 .confeti { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 2147483000; }
-.aviso-flotante { position: fixed; left: 50%; bottom: 22px; z-index: 2147483001; max-width: min(92vw, 420px); padding: 11px 16px; border-radius: 10px; text-align: center;
+.aviso-flotante { position: fixed; left: 50%; bottom: calc(22px + var(--barra-movil, 0px)); z-index: 2147483001; max-width: min(92vw, 420px); padding: 11px 16px; border-radius: 10px; text-align: center;
   font-family: var(--mono, monospace); font-size: 13px; color: #04101f; background: #8fd2ff; box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
   opacity: 0; transform: translate(-50%, 14px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
 .aviso-flotante.is-visible { opacity: 1; transform: translate(-50%, 0); }

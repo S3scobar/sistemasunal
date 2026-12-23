@@ -171,7 +171,7 @@ body:is([data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="conven
 body:is([data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .seccion-titulo__antetitulo { color: var(--azul); }
 
 /* Botones de selección: de píldora a "chip" de código */
-body:is([data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) :is(.intercampus__tab-btn, .filtro, .intercampus__filtro-btn) {
+body:is([data-pagina="convenios"], [data-pagina="avance"]) .filtro {
   border-radius: 8px;
   border-width: 1px;
   font-family: var(--mono);
@@ -180,18 +180,15 @@ body:is([data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="av
   letter-spacing: .02em;
   text-transform: none;
 }
-body[data-pagina="intercampus"] .intercampus__tab-btn.activo,
 body[data-pagina="convenios"] .filtro[aria-pressed="true"] {
   background: #04111f;
   border-color: var(--neon);
   color: var(--neon);
   box-shadow: 0 0 18px rgba(47, 168, 255, .3);
 }
-body[data-pagina="intercampus"] .intercampus__tab-btn.activo svg { color: var(--neon); }
 
 /* Tarjetas: esquinas más rectas, borde fino y sombra "offset" */
 body[data-pagina="convenios"] .item,
-body[data-pagina="intercampus"] :is(.franja-card, .paso-card, .lamina-card, .proxima-salida, .guia-intercampus),
 body[data-pagina="malla"] :is(.malla__marco, .malla-drive) {
   border: 1px solid #b9cde4;
   border-radius: 12px;
@@ -199,7 +196,6 @@ body[data-pagina="malla"] :is(.malla__marco, .malla-drive) {
 }
 
 /* Horas, créditos y códigos en monoespaciada */
-body[data-pagina="intercampus"] :is(.hora-chip, .proxima-salida__hora, .proxima-salida__tiempo),
 body[data-pagina="malla"] :is(.materia__cred, .materia__codigo) {
   font-family: var(--mono);
 }
