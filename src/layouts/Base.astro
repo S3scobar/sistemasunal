@@ -20,14 +20,12 @@ interface Props {
   scripts?: (string | Script)[];
   robots?: string;
   fuentes?: string;          // familias extra de Google Fonts (p. ej. «&family=Press+Start+2P»)
-  fuentesUrl?: string;       // hoja de fuentes propia (reemplaza la del sitio)
   claseCuerpo?: string;
-  barra?: boolean;           // false en páginas sin navegación (descanso)
   movimiento?: boolean;      // desplazamiento suave y apariciones al hacer scroll
 }
-const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, barra = true, movimiento = false, fuentesUrl } = Astro.props;
+const { titulo, descripcion, pagina, css = [], scripts = [], robots, fuentes = '', claseCuerpo, movimiento = false } = Astro.props;
 const lista = scripts.map((s) => (typeof s === 'string' ? { src: s } : s));
-const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
+const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Graduate${fuentes}&display=swap`;
 ---
 <!doctype html>
 <html lang="es" data-author="Santiago Escobar Arias" data-developer="saescobara@unal.edu.co" data-auth-token="SEA-SIS-UNAL-2026-AUTH-F45123">
@@ -58,9 +56,9 @@ const FUENTES = fuentesUrl || `https://fonts.googleapis.com/css2?family=Alfa+Sla
   <slot name="head" />
 </head>
 <body class={claseCuerpo} data-pagina={pagina}>
-  {barra && <Barra pagina={pagina} />}
+  <Barra pagina={pagina} />
   <slot />
-  {barra && <div id="pie"></div>}
+  <div id="pie"></div>
   {lista.map((s) => <script is:inline src={s.src} type={s.type} defer={s.defer}></script>)}
   {movimiento && <Movimiento />}
 </body>

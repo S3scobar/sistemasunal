@@ -27,8 +27,6 @@
   'use strict';
 
   if (typeof document === 'undefined') return;
-  const esPaginaDescanso = document.body?.dataset?.pagina === 'descanso' || (window.location.pathname || '').endsWith('descanso.html');
-  if (esPaginaDescanso) return;
 
   /* ==========================================================================
      1. CONSTANTES Y ENLACES OFICIALES
