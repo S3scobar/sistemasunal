@@ -45,6 +45,17 @@ import Base from '../layouts/Base.astro';
           </div>
         </div>
 
+        <!-- Si en este navegador hay una sesión guardada, se muestra el esqueleto del tablero mientras se comprueba -->
+        <div class="esqueleto avance-esqueleto" id="avance-esqueleto" role="status" hidden><span class="solo-lectores">Cargando tu avance…</span><i></i><i></i><i></i><i></i><i></i></div>
+        <script is:inline>
+          try {
+            if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) {
+              document.getElementById('avance-esqueleto').hidden = false;
+              setTimeout(() => { document.getElementById('avance-esqueleto').hidden = true; }, 9000);
+            }
+          } catch {}
+        </script>
+
         <!-- TARJETA DE AUTENTICACIÓN (Visible si NO ha iniciado sesión) -->
         <div class="tarjeta-auth" id="tarjeta-auth">
           <div class="tarjeta-auth__cabecera">

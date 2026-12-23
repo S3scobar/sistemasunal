@@ -203,6 +203,7 @@ function dibujarEscudo() {
 // La barra la dibuja src/components/Barra.astro al compilar; aquí solo se le da vida.
 function pintarBarra() {
   configurarMenuMovil();
+  configurarTransito();
   configurarNavegacionBits();
 }
 
@@ -404,6 +405,48 @@ function configurarMenuMovil() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mas.open) { mas.open = false; $('summary', mas).focus(); }
   });
+}
+
+// Al tocar un enlace del sitio: la pestaña responde de una vez y, si la página tarda, se ve su esqueleto
+function configurarTransito() {
+  const fondo = $('.movil__fondo');
+  const lugarInicial = fondo?.getAttribute('style');
+  const limpia = (ruta) => ruta.replace(/index\.html$/, '');
+  let esqueleto = null, espera, limite;
+
+  const quitar = () => {
+    clearTimeout(espera); clearTimeout(limite);
+    esqueleto?.remove(); esqueleto = null;
+    if (fondo) fondo.style.cssText = lugarInicial;
+  };
+
+  document.addEventListener('click', (e) => {
+    const enlace = e.target.closest?.('a[href]');
+    if (!enlace || enlace.target || enlace.hasAttribute('download') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented && !enlace.closest('.nav')) return;          // el menú de escritorio navega por su cuenta
+    const url = new URL(enlace.href, location.href);
+    if (url.origin !== location.origin || !/(\/|\.html)$/.test(url.pathname) || limpia(url.pathname) === limpia(location.pathname)) return;
+
+    quitar();
+    const tab = enlace.closest('.movil__panel') ? $('#movil-mas summary') : $$('.movil > a').find((t) => limpia(t.pathname) === limpia(url.pathname));
+    if (fondo && tab) fondo.style.cssText = tab.getAttribute('style');
+    espera = setTimeout(() => {
+      esqueleto = document.createElement('div');
+      esqueleto.className = 'transito';
+      esqueleto.setAttribute('aria-hidden', 'true');
+      if (url.pathname.endsWith('/intercampus.html')) esqueleto.dataset.tipo = 'rutas';
+      esqueleto.innerHTML = '<div class="transito__portada"><i></i><i></i><i></i></div><div class="transito__cuerpo"><i></i><i></i><i></i><i></i></div>';
+      document.body.append(esqueleto);
+    }, 120);
+    limite = setTimeout(quitar, 10000);   // si la navegación se cancela, la página vuelve a quedar usable
+  });
+  window.addEventListener('pageshow', quitar);   // al volver con «atrás»
+
+  // Con la página ya quieta se piden las otras pestañas, para que abrirlas sea inmediato (las guarda sw.js)
+  window.addEventListener('load', () => setTimeout(() => {
+    if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+    $$('.movil > a:not([aria-current])').forEach((a) => fetch(a.href, { priority: 'low' }).catch(() => {}));
+  }, 1500));
 }
 
 // Contacto de una persona: chips de WhatsApp, correo e Instagram (solo iconos accesibles)

@@ -636,3 +636,10 @@ body[data-pagina="avance"] main::after { bottom: -200px; right: -140px; backgrou
 .tarjeta-auth__separador span {
   padding: 0 12px;
 }
+
+/* ---------- Esqueleto del tablero mientras se comprueba la sesión ---------- */
+.avance-esqueleto { --hueso: #12304f; --brillo: #1d4a75; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.avance-esqueleto i { height: 92px; border-radius: 14px; }
+.avance-esqueleto i:first-of-type, .avance-esqueleto i:last-of-type { grid-column: 1 / -1; height: 150px; }
+.avance-esqueleto i:last-of-type { height: 320px; }
+.avance-esqueleto:not([hidden]) ~ .tarjeta-auth { display: none; }

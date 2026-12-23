@@ -30,6 +30,15 @@ const pag = (id) => PAGINAS.find((p) => p.id === id);
 const FIJAS = [pag('inicio'), { ...pag('intercampus'), texto: 'Rutas' }, pag('avance'), pag('malla')];
 const EN_MAS = [pag('herramientas'), pag('info'), pag('convenios'), pag('minijuegos')];
 const enMas = !FIJAS.some((p) => p.id === pagina);
+
+// Ancho de cada pestaña y dónde empieza (en %): el fondo azul se desliza hasta la elegida sin medir nada
+const ANCHOS = [1, 1, 1.25, 1.7, 1];
+const total = ANCHOS.reduce((a, b) => a + b);
+const lugares = ANCHOS.map((w, i) => {
+  const x = ANCHOS.slice(0, i).reduce((a, b) => a + b, 0);
+  return `--x:${((x / total) * 100).toFixed(2)}%;--d:${((1 - (x + w) / total) * 100).toFixed(2)}%`;
+});
+const activa = enMas ? 4 : FIJAS.findIndex((p) => p.id === pagina);
 ---
 <header class="barra" id="encabezado-barra">
   <div class="barra__bus-laser" aria-hidden="true"></div>
@@ -59,14 +68,15 @@ const enMas = !FIJAS.some((p) => p.id === pagina);
   </div>
 </header>
 
-<nav class="movil" aria-label="Navegación principal">
-  {FIJAS.map((p) => (
-    <a class="movil__tab" href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>
+<nav class="movil" aria-label="Navegación principal" style={`grid-template-columns:${ANCHOS.map((a) => `${a}fr`).join(' ')}`}>
+  <span class="movil__fondo" style={lugares[activa]} aria-hidden="true"></span>
+  {FIJAS.map((p, i) => (
+    <a class="movil__tab" style={lugares[i]} href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS[p.id]}/></svg>{p.texto}
     </a>
   ))}
   <details class="movil__mas" id="movil-mas">
-    <summary class:list={['movil__tab', { 'movil__tab--activa': enMas }]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS.mas}/></svg>Más</summary>
+    <summary class="movil__tab" style={lugares[4]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONOS.mas}/></svg>Más</summary>
     <div class="movil__panel">
       {EN_MAS.map((p) => (
         <a href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>

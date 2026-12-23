@@ -301,7 +301,7 @@
   border-top: 1px solid var(--linea);
   animation: aparecer .2s ease-out both;
 }
-.item__panel .cargando { padding: 24px 0; }
+.item__panel .cargando { margin: 24px 0; }
 
 .detalle__que { margin-top: 18px; font-size: 17px; color: var(--tinta); }
 
