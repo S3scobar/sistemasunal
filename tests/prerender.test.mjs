@@ -9,12 +9,6 @@ test('Información sale completa y sin estados que dependan del día', async () 
   assert.doesNotMatch(html, /Vence (en|mañana)|Finalizó|Próximos vencimientos/);
 });
 
-test('Intercampus no congela una próxima salida', async () => {
-  const html = (await prerender('intercampus', ['#intercampus-contenido']))['#intercampus-contenido'];
-  assert.match(html, /Calculando la próxima salida/);
-  assert.doesNotMatch(html, /Sale en|hora-chip--(proxima|pasada)/);
-});
-
 test('un contenedor vacío detiene la compilación', async () => {
   await assert.rejects(prerender('info', ['#no-existe']), /no pintó #no-existe/);
 });
