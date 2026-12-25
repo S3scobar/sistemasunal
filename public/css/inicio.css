@@ -388,17 +388,6 @@ a.banderin:focus-visible { outline: 3px solid #a9d1ff; outline-offset: 6px; bord
 .banderin--con-logo .banderin__tela { padding-left: 24%; }
 .banderin--con-logo .banderin__nombre { font-size: min(8cqw, 62cqw / var(--letras)); }
 
-/* Turing Box (manual de identidad v1.0): el logo horizontal a color sobre papel, con la retícula del cubo en
-   tinta al 10 % y el espectro en el borde del palo. La punta casi no se angosta, para respetar el aire del logo. */
-.banderin--turing-box .banderin__tela {
-  padding-left: 13%;
-  background:
-    linear-gradient(#1f6bff, #7c4dff 50%, #e5348f) left / 5% 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.7' height='16'%3E%3Cpath d='M0 0L27.7 16M0 16L27.7 0M0 0H27.7M0 8H27.7' stroke='%2316112e' stroke-opacity='.1' fill='none'/%3E%3C/svg%3E"),
-    #fff;
-  clip-path: polygon(0 0, 100% 12%, 100% 88%, 0 100%);
-}
-.banderin__logotipo { display: block; width: 76cqw; height: auto; }
 .grupo__tipo {
   padding-left: 22px;
   font-family: var(--letra-universidad);
