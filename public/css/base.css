@@ -130,13 +130,20 @@ a { color: var(--azul); }
 
 :root { --bajo-barra: 80px; }
 
+/* Liquid Glass: vidrio delgado, borde especular y un brillo que sigue al puntero. En Chromium, comun.js añade
+   además la refracción de los bordes (--refraccion); en los demás navegadores queda el desenfoque. */
 .vidrio {
   position: relative;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .76));
-  -webkit-backdrop-filter: blur(16px) saturate(1.9); backdrop-filter: blur(16px) saturate(1.9);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .85), inset 0 -10px 18px -12px rgba(255, 255, 255, .95), 0 14px 34px -16px rgba(10, 44, 82, .55);
+  background:
+    radial-gradient(140px circle at var(--lx, 22%) var(--ly, 0%), rgba(255, 255, 255, .7), transparent 70%),
+    linear-gradient(140deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .56) 55%, rgba(255, 255, 255, .66));
+  -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.06); backdrop-filter: var(--refraccion,) blur(10px) saturate(2.1) brightness(1.06);
+  box-shadow:
+    inset 1.5px 1.5px 1px -.5px #fff, inset -1.5px -1.5px 1px -.5px rgba(255, 255, 255, .85),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 0 0 16px 2px rgba(255, 255, 255, .45),
+    0 0 0 .5px rgba(10, 44, 82, .14), 0 16px 36px -16px rgba(10, 44, 82, .6);
 }
-@media (prefers-reduced-transparency: reduce) { .vidrio { background: #f7f8fa; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .vidrio { background: #f7f8fa; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 .barra { position: sticky; top: 14px; z-index: 100; height: 0; }
 .barra__contenido { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
@@ -158,7 +165,11 @@ a { color: var(--azul); }
   transition: background-color 160ms, scale 140ms cubic-bezier(.23, 1, .32, 1);
 }
 .nav a:active { scale: .95; }
-.nav__fondo { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--neon); view-transition-name: pestana; }
+.nav__fondo {
+  position: absolute; z-index: -1; inset: 0; border-radius: inherit; view-transition-name: pestana;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), transparent 48%), color-mix(in srgb, var(--neon) 82%, transparent);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .9), inset 0 -1.5px 0 rgba(255, 255, 255, .45), 0 6px 14px -8px rgba(10, 44, 82, .7);
+}
 @media (hover: hover) { .nav a:not([aria-current], :has(.nav__fondo)):hover { background: rgba(255, 255, 255, .85); } }
 .barra :focus-visible { outline: 3px solid var(--azul-oscuro); outline-offset: 2px; }
 
@@ -201,9 +212,6 @@ a { color: var(--azul); }
   .movil {
     position: fixed; z-index: 90; bottom: 10px; left: 50%; translate: -50% 0; width: min(100% - 20px, 540px);
     display: grid; padding: 5px; border-radius: 26px;
-    background: linear-gradient(140deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .8));
-    -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 1px rgba(10, 44, 82, .08), 0 14px 34px -12px rgba(10, 44, 82, .55);
     view-transition-name: movil;
   }
   .movil__tab {
@@ -216,13 +224,13 @@ a { color: var(--azul); }
   .movil svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
   .movil__mas summary svg { stroke-width: 4; }
   body:has(.movil__mas[open]) .sofia-flotante-wrap { visibility: hidden; }   /* no tapa las opciones de «Más» */
-  .movil__fondo { position: absolute; z-index: -1; inset: 5px; background: var(--neon); clip-path: inset(0 var(--d) 0 var(--x) round 21px); transition: clip-path 280ms cubic-bezier(.77, 0, .175, 1); }
+  .movil__fondo { position: absolute; z-index: -1; inset: 5px; background: linear-gradient(180deg, rgba(255, 255, 255, .55), transparent 48%), color-mix(in srgb, var(--neon) 82%, transparent); clip-path: inset(0 var(--d) 0 var(--x) round 21px); transition: clip-path 280ms cubic-bezier(.77, 0, .175, 1); }
   .movil__mas[open] > .movil__tab { background: rgba(47, 168, 255, .22); }
   .movil :focus-visible { outline: 3px solid var(--azul-oscuro); outline-offset: 2px; }
 
   .movil__panel {
     position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; min-width: 236px; padding: 8px; border-radius: 22px;
-    background: #fff; box-shadow: 0 0 0 1px rgba(10, 44, 82, .08), 0 18px 40px -14px rgba(10, 44, 82, .6);
+    background: linear-gradient(140deg, rgba(255, 255, 255, .99), rgba(255, 255, 255, .97)); box-shadow: inset 1.5px 1.5px 1px -.5px #fff, 0 0 0 .5px rgba(10, 44, 82, .14), 0 18px 40px -14px rgba(10, 44, 82, .6);
     transform-origin: 90% 100%; animation: movil-abrir 180ms cubic-bezier(.23, 1, .32, 1);
   }
   .movil__panel a { display: flex; align-items: center; gap: 14px; min-height: 50px; padding: 0 16px; border-radius: 15px; font-weight: 600; font-size: 17px; color: var(--azul-marino); text-decoration: none; }
