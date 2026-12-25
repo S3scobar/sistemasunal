@@ -603,24 +603,43 @@ body[data-pagina="inicio"] .estrato {
   .estrato__tramo b { font-size: 12px; }
 }
 
+/* ---------- Portada: cifras y conectados en vidrio oscuro sobre la foto ---------- */
+body[data-pagina="inicio"] .portada .vidrio.vidrio--noche {
+  border: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(160px circle at var(--lx, 18%) var(--ly, 0%), rgba(143, 210, 255, .28), transparent 70%),
+    linear-gradient(140deg, rgba(20, 60, 104, .46), rgba(4, 16, 32, .42) 55%, rgba(20, 60, 104, .38));
+  -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.1); backdrop-filter: var(--refraccion,) blur(10px) saturate(1.8) brightness(1.1);
+  box-shadow:
+    inset 1px 1px 1px -.5px rgba(255, 255, 255, .75), inset -1px -1px 1px -.5px rgba(143, 210, 255, .6),
+    inset 0 0 0 .5px rgba(143, 210, 255, .45), inset 0 0 18px 2px rgba(143, 210, 255, .14),
+    0 18px 40px -18px rgba(0, 0, 0, .75);
+}
+/* En dos columnas la de la izquierda no lleva línea: sin el borde del panel se asomaba por el canto */
+@media (max-width: 720px) { body[data-pagina="inicio"] .portada .vidrio--noche li:nth-child(odd) { border-left: 0; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-pagina="inicio"] .portada .vidrio.vidrio--noche { background: #061a30; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+
 /* ---------- Carrusel de la Semana de Sistemas ---------- */
 .semana { padding: 72px 0 88px; overflow: hidden; background: #04111f; color: #fff; }
 .semana__cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
 .semana__ruta { flex-basis: 100%; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--cian); }
 .semana h2 { margin: 0; font-family: var(--letra-titulo); font-weight: 400; font-size: clamp(24px, 3.4vw, 36px); color: #fff; }
-.semana__pausa { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--mono); font-size: 13px; color: #c9dcf0; cursor: pointer; }
 .semana__pista { display: flex; width: max-content; animation: semana-pasar 60s linear infinite; }
 .semana__fotos { display: flex; gap: 14px; margin: 0; padding: 0 14px 0 0; list-style: none; }
 .semana__fotos li { flex: none; overflow: hidden; border: 1px solid rgba(143, 210, 255, .28); border-radius: 14px; }
 .semana__fotos img { display: block; width: auto; height: clamp(150px, 22vw, 240px); }
 .semana__ventana + .semana__ventana { margin-top: 14px; }
 .semana__pista--vuelta { animation-direction: reverse; }
-.semana__ventana:hover .semana__pista, .semana__ventana:focus-within .semana__pista, .semana:has(.semana__pausa input:checked) .semana__pista { animation-play-state: paused; }
+.semana__ventana:hover .semana__pista, .semana__ventana:focus-within .semana__pista { animation-play-state: paused; }
 .semana__ventana:focus-visible { outline: 3px solid var(--cian); outline-offset: -3px; }
 @keyframes semana-pasar { to { translate: -50% 0; } }
 /* Sin movimiento: se desliza con la mano */
 @media (prefers-reduced-motion: reduce) {
   .semana__ventana { overflow-x: auto; }
   .semana__pista { animation: none; }
-  .semana__fotos--copia, .semana__pausa { display: none; }
+  .semana__fotos--copia { display: none; }
 }

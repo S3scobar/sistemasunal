@@ -718,6 +718,15 @@ body:has(.toast-autor:not(.is-hiding)) .sofia-globo-bienvenida { display: none; 
   background: #fff;
   box-shadow: 0 20px 48px -10px rgba(10, 44, 82, 0.35);
 }
+/* La tarjeta flota sobre la página: vidrio, algo más denso que el de la barra para leer sin esfuerzo */
+.toast-autor__tarjeta.vidrio {
+  border: 0;
+  background:
+    radial-gradient(180px circle at var(--lx, 22%) var(--ly, 0%), rgba(255, 255, 255, .7), transparent 70%),
+    linear-gradient(140deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .74) 55%, rgba(255, 255, 255, .82));
+}
+.toast-autor__tarjeta.vidrio .toast-autor__cargo { color: var(--tinta); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .toast-autor__tarjeta.vidrio { border: 2px solid var(--azul-marino); background: #fff; } }
 .toast-autor__cerrar {
   position: absolute;
   top: 8px;
