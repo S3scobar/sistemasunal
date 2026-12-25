@@ -204,6 +204,7 @@ function dibujarEscudo() {
 function pintarBarra() {
   configurarMenuMovil();
   configurarTransito();
+  configurarVidrio();
   configurarDecodificado();
 }
 
@@ -246,6 +247,40 @@ function configurarMenuMovil() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mas.open) { mas.open = false; $('summary', mas).focus(); }
   });
+}
+
+// Liquid Glass: el brillo sigue al puntero y, en Chromium, los bordes de cada cápsula refractan lo que pasa debajo
+function configurarVidrio() {
+  const vidrios = $$('.vidrio');
+  vidrios.forEach((el) => el.addEventListener('pointermove', (e) => {
+    const caja = el.getBoundingClientRect();
+    el.style.setProperty('--lx', `${e.clientX - caja.left}px`);
+    el.style.setProperty('--ly', `${e.clientY - caja.top}px`);
+  }, { passive: true }));
+
+  // Safari y Firefox no admiten un filtro SVG en backdrop-filter: allí se queda solo el desenfoque
+  if (!navigator.userAgentData?.brands.some((b) => b.brand === 'Chromium')) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  document.body.append(svg);
+
+  // Mapa de desplazamiento: rojo mueve en X y azul en Y; el centro gris no mueve nada, así solo se curva el borde
+  const mapa = (w, h, r) => {
+    const borde = Math.min(14, h / 4);
+    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><linearGradient id="x"><stop stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#00f"/></linearGradient><rect width="100%" height="100%" fill="#000"/><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${borde}" y="${borde}" width="${w - borde * 2}" height="${h - borde * 2}" rx="${Math.max(r - borde, 0)}" fill="#800080" style="filter:blur(${borde / 2}px)"/></svg>`)}`;
+  };
+
+  const observador = new ResizeObserver((cambios) => cambios.forEach(({ target }) => {
+    const w = target.offsetWidth, h = target.offsetHeight;
+    if (!w || !h) return;
+    const i = vidrios.indexOf(target), r = Math.min(parseFloat(getComputedStyle(target).borderRadius) || 0, h / 2);
+    svg.querySelector(`#refraccion-${i}`)?.remove();
+    svg.insertAdjacentHTML('beforeend', `<filter id="refraccion-${i}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="${w}" height="${h}" result="mapa"/><feDisplacementMap in="SourceGraphic" in2="mapa" scale="-28" xChannelSelector="R" yChannelSelector="B"/></filter>`);
+    svg.querySelector(`#refraccion-${i} feImage`).setAttribute('href', mapa(w, h, r));
+    target.style.setProperty('--refraccion', `url(#refraccion-${i})`);
+  }));
+  vidrios.forEach((el) => observador.observe(el));
 }
 
 // Al tocar un enlace del sitio: la pestaña responde de una vez y, si la página tarda, se ve su esqueleto

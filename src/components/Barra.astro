@@ -56,7 +56,7 @@ const activa = enMas ? 4 : FIJAS.findIndex((p) => p.id === pagina);
   </div>
 </header>
 
-<nav class="movil" aria-label="Navegación principal" style={`grid-template-columns:${ANCHOS.map((a) => `${a}fr`).join(' ')}`}>
+<nav class="movil vidrio" aria-label="Navegación principal" style={`grid-template-columns:${ANCHOS.map((a) => `${a}fr`).join(' ')}`}>
   <span class="movil__fondo" style={lugares[activa]} aria-hidden="true"></span>
   {FIJAS.map((p, i) => (
     <a class="movil__tab" style={lugares[i]} href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>
