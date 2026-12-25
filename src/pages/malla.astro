@@ -12,16 +12,7 @@ const html = await prerender('malla', ['#leyenda', '#malla-rejilla', '#pestanas'
   css={["css/base.css", "css/cabecera.css", "css/sistemas.css", "css/malla.css", "css/sofia.css"]}
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/avance-lector.js", "js/comun.js", "js/malla.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
 >
-  <Cabecera titulo="Malla curricular" texto="Toca una materia para seguir su camino.">
-    <!-- public/js/malla.js lo recorre con todas las materias; aquí va el primer paso -->
-    <div class="camino" id="camino" role="group" aria-label="Camino de una materia">
-      <button type="button" class="camino__materia camino__materia--antes" data-ir="antes"><small>Necesita</small><span>Fundamentos de Programación</span></button>
-      <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h18"/></svg>
-      <button type="button" class="camino__materia camino__materia--actual" data-ir="ficha"><small>Semestre 3</small><span>Programación Orientada a Objetos</span><small>Ver ficha</small></button>
-      <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h18"/></svg>
-      <button type="button" class="camino__materia camino__materia--despues" data-ir="despues"><small>Te abre</small><span>Estructura de Datos</span></button>
-    </div>
-  </Cabecera>
+  <Cabecera titulo="Malla curricular" texto="Toca una materia para ver qué necesita y qué te abre." />
 
   <main>
 

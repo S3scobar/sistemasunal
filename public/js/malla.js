@@ -331,7 +331,6 @@ Promise.all([cargarDatos('malla/componentes'), cargarDatos('malla/plan'), cargar
   .then(async (datos) => {
     prepararDatos(datos);
     iniciarMalla();
-    iniciarCamino();
     await cargarProgresoUsuario();
     pintarLeyenda();
     pintarMalla();
@@ -447,51 +446,6 @@ function pintarMalla() {
           </ul>
         </section>`).join('')}
     </div>`;
-}
-
-/* ---------- Encabezado: el camino de una materia (lo que necesita y lo que te abre) ---------- */
-
-function iniciarCamino() {
-  const caja = $('#camino');
-  if (!caja || window.EN_COMPILACION) return;                // al compilar ya viene el primer paso en malla.astro
-  const INICIO = '3010435';                                   // Fundamentos de Programación
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Primero las obligatorias: son las que sigue el recorrido automático
-  const abreDe = (codigo) => (estado.dependientes.get(codigo) || []).map((c) => estado.asignaturas.get(c)).sort((x, y) => y.obligatoria - x.obligatoria);
-  let actual = estado.asignaturas.has('3007744') ? '3007744' : estado.asignaturas.keys().next().value;
-  let reloj;
-
-  const pintar = (boton, etiqueta, materia, vacio) => {
-    boton.disabled = !materia;
-    $('small', boton).textContent = etiqueta;
-    $('span', boton).textContent = materia ? materia.nombre : vacio;
-  };
-  function ir(codigo, sentido = 1) {
-    actual = codigo;
-    const a = estado.asignaturas.get(codigo);
-    const antes = a.prerrequisitos.map((c) => estado.asignaturas.get(c)).filter(Boolean);
-    const abre = abreDe(codigo);
-    const [bAntes, bActual, bDespues] = $$('.camino__materia', caja);
-    pintar(bAntes, antes.length > 1 ? `Necesita 1 de ${antes.length}` : 'Necesita', antes[0], 'Nada: puedes empezar aquí');
-    pintar(bActual, a.semestre ? `Semestre ${a.semestre}` : 'Optativa', a);
-    pintar(bDespues, abre.length > 1 ? `Te abre 1 de ${abre.length}` : 'Te abre', abre[0], 'Ninguna: final del camino');
-    bAntes.dataset.codigo = antes[0]?.codigo || '';
-    bDespues.dataset.codigo = abre[0]?.codigo || '';
-    if (!quieto) $$('.camino__materia', caja).forEach((b, i) => b.animate([{ opacity: .3, translate: `${14 * sentido}px` }, { opacity: 1, translate: '0px' }], { duration: 300, delay: i * 35, fill: 'backwards', easing: 'cubic-bezier(.23, 1, .32, 1)' }));
-  }
-
-  caja.addEventListener('click', (evento) => {
-    const boton = evento.target.closest('.camino__materia');
-    if (!boton) return;
-    clearInterval(reloj);                                     // la persona toma el control
-    if (boton.dataset.ir === 'ficha') seleccionar(actual, { desplazar: true });
-    else if (boton.dataset.codigo) ir(boton.dataset.codigo, boton.dataset.ir === 'antes' ? -1 : 1);
-  });
-  ir(actual);
-  if (!quieto) reloj = setInterval(() => {
-    if (document.hidden || caja.matches(':hover, :focus-within')) return;
-    ir(abreDe(actual).find((m) => m.obligatoria)?.codigo || INICIO);
-  }, 3400);
 }
 
 function iniciarMalla() {
