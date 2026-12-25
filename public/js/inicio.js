@@ -156,15 +156,15 @@ function pintarGrupos(grupos) {
   const banderines = grupos.map((grupo) => {
     const etiqueta = grupo.enlace ? 'a' : 'span';
     const destino = grupo.enlace ? `href="${esc(grupo.enlace)}" target="_blank" rel="noopener"` : '';
-    // Un grupo con manual de marca trae su logotipo y va en lugar del nombre escrito
+    // Un grupo con manual de marca trae su logo completo: va en lugar del nombre escrito y sin parche
     const nombre = grupo.logotipo
-      ? `<img class="banderin__logotipo" src="${esc(grupo.logotipo)}" alt="${esc(grupo.nombre)}" width="166" height="52">`
+      ? `<img class="banderin__logotipo" src="${esc(grupo.logotipo)}" alt="${esc(grupo.nombre)}" width="237" height="70">`
       : `<span class="banderin__nombre">${esc(grupo.nombre)}</span>`;
     return `
       <li class="grupo" style="--color: ${esc(grupo.color)}; --letras: ${grupo.nombre.length}">
         <${etiqueta} class="banderin banderin--${esc(grupo.id)} ${grupo.logo ? 'banderin--con-logo' : ''}" ${destino}>
           <span class="banderin__tela">${nombre}</span>
-          ${grupo.logo ? `<img class="banderin__logo" src="${esc(grupo.logo)}" alt="${grupo.logotipo ? '' : 'Logo de ' + esc(grupo.nombre)}" loading="lazy">` : ''}
+          ${grupo.logo ? `<img class="banderin__logo" src="${esc(grupo.logo)}" alt="Logo de ${esc(grupo.nombre)}" loading="lazy">` : ''}
         </${etiqueta}>
         <span class="grupo__tipo">${esc(grupo.tipo)}</span>
       </li>`;
