@@ -604,10 +604,10 @@ body[data-pagina="inicio"] .estrato {
 }
 
 /* ---------- Portada: letras sobre la foto y datos que se descifran ---------- */
-.portada { display: flex; min-height: min(100svh, 880px); color: #fff; }
+.portada { display: flex; color: #fff; }
 .portada.foto::before { filter: none; }
 .portada.foto::after { background: linear-gradient(rgba(6, 20, 39, .5), rgba(6, 20, 39, .42) 24%, rgba(6, 20, 39, .88) 56%, #061427 90%); }
-.portada__contenido { display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--bajo-barra) + 62px) 0 140px; }
+.portada__contenido { display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--bajo-barra) + 62px) 0 48px; }
 .portada__lugar { font-family: var(--mono); font-size: clamp(12px, 1.2vw, 14px); letter-spacing: .08em; text-transform: uppercase; color: var(--cian); }
 .portada__lugar::before { content: '// '; }
 .portada__titulo { margin: 14px 0 0; font-weight: 400; line-height: 1; text-transform: uppercase; }
@@ -615,7 +615,6 @@ body[data-pagina="inicio"] .estrato {
 .portada__antetitulo { font-family: var(--letra-universidad); font-size: clamp(20px, 5.6vw, 30px); letter-spacing: .14em; color: #cfe6ff; }
 .portada__nombre { margin-top: 8px; font-family: var(--letra-titulo); font-size: clamp(44px, 14.4vw, 100px); color: var(--azul); -webkit-text-stroke: .13em #e8f5ff; paint-order: stroke fill; }
 .portada__apellido { margin-top: 10px; font-family: var(--letra-titulo); font-size: clamp(24px, 7.4vw, 52px); }
-.portada__texto { max-width: 480px; margin-top: 16px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; color: #c5dcf2; }
 .portada__prompt, .portada__cifras { font-family: var(--mono); font-size: clamp(15px, 4.4vw, 19px); }
 .portada__prompt { margin-top: 36px; color: var(--cian); }
 .portada__prompt-signo { color: var(--neon); }
@@ -628,6 +627,7 @@ body[data-pagina="inicio"] .estrato {
 .en-linea::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #28c840; }
 .en-linea__num { color: var(--neon); }
 @media (min-width: 721px) {
+  .portada { min-height: min(100svh, 880px); }
   .portada.foto::after { background: linear-gradient(rgba(6, 20, 39, 0) 68%, #061427), linear-gradient(90deg, rgba(6, 20, 39, .95), rgba(6, 20, 39, .8) 45%, rgba(6, 20, 39, .25)); }
   .portada__contenido { justify-content: center; padding-block: calc(var(--bajo-barra) + 48px) 72px; }
   .portada__nombre { font-size: clamp(64px, 7.6vw, 100px); }

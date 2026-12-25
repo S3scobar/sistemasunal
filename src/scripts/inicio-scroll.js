@@ -21,7 +21,7 @@ gsap.to(barra, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max',
 const portada = document.querySelector('.portada');
 if (portada) {
   gsap.timeline({ scrollTrigger: { trigger: portada, start: 'top top', end: 'bottom top', scrub: 0.6 } })
-    .to(portada.querySelector('.portada__contenido'), { yPercent: -14, autoAlpha: 0.25, ease: 'none' }, 0)
+    .to(portada.querySelector('.portada__contenido'), { yPercent: innerWidth > 720 ? -14 : 0, autoAlpha: 0.25, ease: 'none' }, 0)   // en celular no sube: dejaba un hueco debajo
     .fromTo(portada, { backgroundPositionY: '50%' }, { backgroundPositionY: '62%', ease: 'none' }, 0);
 }
 
