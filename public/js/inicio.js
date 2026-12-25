@@ -31,7 +31,7 @@ const ICONO_SELLO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 function pintarPrograma(p) {
   $('#portada-cifras').innerHTML = p.cifras
-    .map((c) => `<li>${esc(c.valor)}<small>${esc(c.texto)}</small></li>`)
+    .map((c) => `<li><span class="solo-lectores">${esc(c.valor)} ${esc(c.texto)}</span><span aria-hidden="true"><b>${esc(c.valor)}</b><span>${/^\d/.test(c.valor) ? ' ' : ' · '}${esc(c.texto)}</span></span></li>`)
     .join('');
 
   const acreditacion = p.acreditacion;
