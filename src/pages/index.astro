@@ -3,6 +3,33 @@ import Base from '../layouts/Base.astro';
 import { prerender } from '../lib/prerender.js';
 // public/js/inicio.js se ejecuta aquí, al compilar; el navegador ya no lo necesita
 const html = await prerender('inicio', ['#portada-cifras', '#programa-contenido', '#perfil-contenido', '#grupos-contenido']);
+
+// Fotos de la carrera en dos filas: [archivo, ancho, alto, qué se ve]
+const filas = [
+  [
+    ['visita', 1067, 600, 'Estudiantes de Sistemas en una visita a la empresa Perficient'],
+    ['maraton', 1066, 600, 'Sala de cómputo llena durante la maratón de programación'],
+    ['turing-medallas', 515, 591, 'Integrantes de Turing Box celebrando con sus medallas'],
+    ['auditorio', 1066, 600, 'Charla en el auditorio frente al mural'],
+    ['trofeo', 840, 600, 'Equipo ganador con su trofeo de Python'],
+    ['aperture', 800, 600, 'Puesto del grupo Aperture en la feria'],
+    ['codigo', 600, 600, 'Un equipo resolviendo un problema frente a la pantalla'],
+    ['grupo', 800, 600, 'Participantes reunidos en las escaleras de la Facultad de Minas'],
+    ['turing-competencia', 518, 569, 'Turing Box durante una competencia'],
+    ['panel', 450, 600, 'Invitados del panel en el auditorio'],
+  ],
+  [
+    ['microfutbol', 1066, 600, 'Equipos del torneo de microfútbol en la cancha'],
+    ['turing-equipo', 552, 418, 'Equipo de Turing Box en un evento'],
+    ['feria', 1066, 600, 'Puesto del grupo QPT AI en la feria'],
+    ['globos', 800, 600, 'Competidores de la maratón con sus globos'],
+    ['charla-empresa', 450, 600, 'Charla de una empresa sobre el perfil que busca'],
+    ['observacion', 800, 600, 'Grupos en la prueba de observación'],
+    ['medallas', 450, 600, 'Ganadores con sus medallas'],
+    ['foto-general', 600, 600, 'Foto general frente al bloque de la Facultad'],
+    ['carrera', 600, 600, 'Juego por equipos en la cancha'],
+  ],
+];
 ---
 <Base
   titulo={"Sistemas UNAL Medellín · Ingeniería de Sistemas e Informática"}
@@ -52,6 +79,38 @@ const html = await prerender('inicio', ['#portada-cifras', '#programa-contenido'
     <section class="grupos" id="grupos" aria-labelledby="grupos-titulo">
       <div class="contenedor" id="grupos-contenido" set:html={html['#grupos-contenido']} />
     </section>
+
+    <!-- LA SEMANA DE SISTEMAS: carrusel de fotos -->
+    <section class="semana" id="semana" aria-labelledby="semana-titulo">
+      <div class="contenedor semana__cabecera">
+        <p class="semana__ruta" aria-hidden="true">~/sistemas $ ls fotos/</p>
+        <h2 id="semana-titulo">Así se vive Sistemas</h2>
+        <label class="semana__pausa"><input type="checkbox"> Pausar</label>
+      </div>
+      {filas.map((fila, n) => (
+        <div class="semana__ventana" tabindex="0" role="region" aria-label={`Fotos de la carrera, fila ${n + 1}`}>
+          <div class:list={['semana__pista', { 'semana__pista--vuelta': n === 1 }]}>
+            {[false, true].map((copia) => (
+              <ul class:list={['semana__fotos', { 'semana__fotos--copia': copia }]} aria-hidden={copia ? 'true' : undefined}>
+                {fila.map(([nombre, ancho, alto, texto]) => (
+                  <li><img src={`img/semana/${nombre}.webp`} alt={copia ? '' : texto} width={ancho} height={alto} loading="lazy" decoding="async"></li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <script>
+      // Las fotos se piden todas cuando el carrusel se acerca: ni se gastan antes ni entran en blanco
+      const semana = document.getElementById('semana');
+      if (semana) new IntersectionObserver(([tramo], observador) => {
+        if (!tramo.isIntersecting) return;
+        semana.querySelectorAll('img').forEach((foto) => { foto.loading = 'eager'; });
+        observador.disconnect();
+      }, { rootMargin: '600px' }).observe(semana);
+    </script>
 
   </main>
 </Base>

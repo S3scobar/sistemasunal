@@ -726,3 +726,26 @@
     font-size: 12px;
   }
 }
+
+/* ---------- Portada del chat ---------- */
+.sofia-portada {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: auto 0;
+  padding: 0 4px;
+  text-align: center;
+  color: var(--sofia-texto);
+}
+.sofia-portada__avatar {
+  width: clamp(48px, 6vh, 72px);
+  height: clamp(48px, 6vh, 72px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.28), rgba(0, 68, 170, 0.18) 60%, transparent 72%);
+}
+.sofia-portada__avatar svg { width: 100%; height: 100%; }
+.sofia-portada__titulo { margin: 0; font-family: var(--letra-titulo); font-size: 20px; color: #fff; }
+.sofia-portada__texto { max-width: 36ch; margin: 0; font-size: 14px; line-height: 1.45; color: var(--sofia-texto-suave); }
+.sofia-portada__chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 4px; }
+.sofia-portada__chips .sofia-chip { width: 100%; min-height: 44px; border-radius: 14px; text-align: left; }
+.sofia-portada__chips .sofia-chip:last-child:nth-child(odd) { grid-column: 1 / -1; text-align: center; }

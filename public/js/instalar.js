@@ -1,6 +1,7 @@
 /* ==============================================================================
    PORTAL WEB · INGENIERÍA DE SISTEMAS E INFORMÁTICA · UNAL SEDE MEDELLÍN
-   Botón "Instalar app": crea el acceso directo en el celular o el computador.
+   Botón "Instalar": el navegador lo hace solo donde puede (Android, Chrome y Edge) y donde no,
+   se abre el paso a paso. Igual que en las otras webs de la Facultad.
    Autoría: Santiago Escobar Arias · saescobara@unal.edu.co
    Firma de autoría: SEA-SIS-UNAL-2026-AUTH-F45123
    Todos los derechos reservados © 2026. Ver LICENSE.
@@ -8,93 +9,113 @@
 (() => {
   'use strict';
 
-  const yaInstalada = () =>
-    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
   // Service worker: hace que el navegador reconozca la web como app y permite ver lo último guardado sin internet
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   }
 
-  if (yaInstalada()) return;
+  const botones = document.querySelectorAll('[data-instalar]');
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) return;
+
+  const ua = navigator.userAgent || '';
+  const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // el iPad se hace pasar por Mac
+  const ios = ipad || /iPhone|iPod/.test(ua);
+  const enApp = (ios || /Android/.test(ua)) && /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|GSA\/|\bLine\//.test(ua);
+  const equipo = enApp ? 'en-app' : ios ? (/CriOS|FxiOS|EdgiOS|OPT\//.test(ua) ? 'ios-otro' : ipad ? 'ipad' : 'iphone') : /Android/.test(ua) ? 'android' : 'pc';
+  const pestana = ios ? 'iphone' : /Android/.test(ua) ? 'android' : 'pc';
 
   let oferta = null;                                   // evento beforeinstallprompt (Chrome, Edge, Android)
-  const ua = navigator.userAgent || '';
-  const esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const esMovil = esIOS || /Android/i.test(ua);
+  let ventana = null;
 
-  const ICONO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg>';
+  const icono = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const PUNTOS = icono('M5 12h.01M12 12h.01M19 12h.01');
+  const PUNTOS_V = icono('M12 5h.01M12 12h.01M12 19h.01');
+  const COMPARTIR = icono('M12 3v12m0-12L8 7m4-4 4 4M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2');
+  const BAJAR = icono('m6 9 6 6 6-6');
+  const MAS = icono('M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8 12h8');
+  const MONITOR = icono('M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 21h8M12 7v6m-3-3 3 3 3-3');
 
-  function ocultarBotones() { document.querySelectorAll('[data-instalar]').forEach((b) => b.remove()); }
+  const paso = (titulo, texto, dibujo = '', solo = '') =>
+    `<li${solo && ` data-pasos="${solo}"`}><div><b>${titulo}</b><p>${texto}</p></div>${dibujo && `<div class="dib" aria-hidden="true">${dibujo}</div>`}</li>`;
+  const direccion = (boton) => `<span class="dib__barra"><span>sistemasunal</span><i class="toca">${boton}</i></span>`;
 
-  function ayuda() {
-    let pasos;
-    if (esIOS) {
-      pasos = ['Abre esta página en <b>Safari</b>.', 'Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).', 'Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.'];
-    } else if (esMovil) {
-      pasos = ['Toca el menú <b>⋮</b> del navegador.', 'Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.', 'Confirma con <b>Instalar</b>.'];
-    } else {
-      pasos = ['En Chrome o Edge, busca el icono de <b>instalar</b> en la barra de direcciones (a la derecha).', 'O abre el menú <b>⋮</b> y elige <b>Instalar Sistemas UNAL</b> (o <b>Guardar y compartir → Instalar</b>).', 'Si usas Firefox o Safari de escritorio, abre esta página en Chrome o Edge.'];
-    }
-    const d = document.createElement('dialog');
-    d.className = 'instalar-dialogo';
-    d.setAttribute('aria-labelledby', 'instalar-titulo');
-    d.innerHTML = `
-      <p class="instalar-dialogo__etiqueta">~/app $ ./instalar</p>
-      <h2 class="instalar-dialogo__titulo" id="instalar-titulo">Instala la app</h2>
-      <ol class="instalar-dialogo__pasos">${pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
-      <button type="button" class="instalar-dialogo__cerrar">Entendido</button>`;
-    document.body.appendChild(d);
-    const cerrar = () => { d.close(); d.remove(); };
-    d.querySelector('.instalar-dialogo__cerrar').addEventListener('click', cerrar);
-    d.addEventListener('click', (e) => { if (e.target === d) cerrar(); });
-    d.addEventListener('close', () => d.remove());
-    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  const PLANTILLA = `
+    <div class="inst__c">
+      <button type="button" class="inst__x" data-cerrar aria-label="Cerrar">${icono('M18 6 6 18M6 6l12 12')}</button>
+      <div class="inst__cab"><img src="img/app/icono-192.png" alt="" width="64" height="64"><div><h2 id="instalar-t">Instala Sistemas</h2><p>Se abre como una app y lo último que viste funciona sin internet.</p></div></div>
+      <div class="inst__equipos" role="group" aria-label="Tu equipo">
+        <button type="button" data-equipo="iphone">iPhone</button><button type="button" data-equipo="android">Android</button><button type="button" data-equipo="pc">Computador</button>
+      </div>
+
+      <ol class="inst__p" data-pasos="iphone ipad ios-otro">
+        ${paso('Toca los tres puntos y luego Compartir', `Están al lado de la dirección. Si ya ves el ícono ${COMPARTIR} en la barra, tócalo de una.`, `${direccion(PUNTOS)}<span class="dib__fila dib__fila--ini">${COMPARTIR}Compartir</span>`, 'iphone')}
+        ${paso('Toca Compartir y luego Ver más', 'Compartir es el cuadro con la flecha hacia arriba, en la barra de arriba.', `${direccion(COMPARTIR)}<span class="dib__fila">Ver más${BAJAR}</span>`, 'ipad')}
+        ${paso('Toca Compartir en la barra de la dirección', 'Es el cuadro con la flecha hacia arriba. Si no lo ves, abre esta página en Safari.', direccion(COMPARTIR), 'ios-otro')}
+        ${paso('Baja y elige Agregar a Inicio', '¿No aparece? Al final de la lista toca Editar acciones. Si abriste la página desde otra app, ábrela en Safari.', `<span class="dib__fila dib__fila--gris">Agregar a marcadores</span><span class="dib__fila toca">Agregar a Inicio${MAS}</span>`)}
+        ${paso('Deja encendido «Abrir como app web» y toca Agregar', 'Listo: Sistemas queda en tu pantalla de inicio.', '<span class="dib__fila">Abrir como app web<i class="dib__si"></i></span><span class="dib__ok toca">Agregar</span>')}
+      </ol>
+
+      <div data-pasos="en-app">
+        <p class="inst__n">Estás dentro de otra app y desde aquí no se puede instalar. Pásate al navegador:</p>
+        <ol class="inst__p">
+          ${paso('Toca el menú de esta app', `Suele ser ${PUNTOS}, arriba a la derecha.`)}
+          ${paso('Elige abrir en el navegador', 'En iPhone debe ser Safari. En Android, Chrome.')}
+          ${paso('Allá, toca Instalar otra vez', 'También puedes copiar el enlace y pegarlo en el navegador.')}
+        </ol>
+        <button type="button" class="inst__copiar">Copiar enlace</button>
+      </div>
+
+      <ol class="inst__p" data-pasos="android">
+        ${paso('Abre el menú del navegador', `Son los tres puntos ${PUNTOS_V}, arriba a la derecha en Chrome.`)}
+        ${paso('Toca Agregar a la pantalla principal', 'En otros navegadores dice «Instalar app».')}
+        ${paso('Confirma con Instalar', 'Sistemas aparece con tus demás apps.')}
+      </ol>
+
+      <ol class="inst__p" data-pasos="pc">
+        ${paso('En Chrome o Edge, busca el ícono de instalar', `Está a la derecha de la dirección: ${MONITOR}.`)}
+        ${paso('¿No sale? Ábrelo desde el menú', `Toca ${PUNTOS_V}, luego Guardar y compartir, e Instalar.`)}
+        ${paso('En Safari de Mac', 'Menú Archivo, Agregar al Dock. En Firefox no se puede: usa Chrome o Edge.')}
+      </ol>
+    </div>`;
+
+  function ver(cual) {
+    ventana.querySelectorAll('[data-pasos]').forEach((n) => { n.hidden = !n.dataset.pasos.split(' ').includes(cual); });
+    const activa = cual === 'en-app' ? pestana : cual === 'ipad' || cual === 'ios-otro' ? 'iphone' : cual;
+    ventana.querySelectorAll('[data-equipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.equipo === activa)));
+  }
+
+  function crearVentana() {
+    ventana = document.createElement('dialog');
+    ventana.className = 'inst';
+    ventana.setAttribute('aria-labelledby', 'instalar-t');
+    ventana.innerHTML = PLANTILLA;
+    ventana.addEventListener('click', async (e) => {
+      if (e.target === ventana || e.target.closest('[data-cerrar]')) { ventana.close(); return; }
+      const elegido = e.target.closest('[data-equipo]')?.dataset.equipo;
+      if (elegido) { ver(elegido === pestana ? equipo : elegido); return; }
+      const copiar = e.target.closest('.inst__copiar');
+      if (!copiar) return;
+      try { await navigator.clipboard.writeText(`${location.origin}/`); copiar.textContent = 'Enlace copiado'; } catch { copiar.textContent = location.host; }
+    });
+    document.body.appendChild(ventana);
+  }
+
+  function abrirPasos() {
+    if (!ventana) crearVentana();
+    ver(equipo);
+    ventana.showModal();
   }
 
   async function instalar() {
-    if (!oferta) { ayuda(); return; }
+    if (!oferta) { abrirPasos(); return; }
     const evento = oferta;
-    oferta = null;
-    try {
-      evento.prompt();
-      const { outcome } = await evento.userChoice;
-      if (outcome === 'accepted') ocultarBotones();
-    } catch (_) { ayuda(); }
+    oferta = null;                                     // cada oferta sirve una sola vez
+    try { await evento.prompt(); } catch { abrirPasos(); }
   }
 
-  function crearBoton() {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'instalar-btn';
-    b.setAttribute('data-instalar', '');
-    b.innerHTML = `${ICONO}<span>Instalar app</span>`;
-    b.addEventListener('click', instalar);
-    return b;
-  }
-
-  function colocarBotones() {
-    // Pie de página (todas las páginas)
-    const redes = document.querySelector('.pie__marca');
-    if (redes && !redes.querySelector('[data-instalar]')) {
-      const fila = document.createElement('div');
-      fila.className = 'instalar-fila';
-      fila.appendChild(crearBoton());
-      redes.appendChild(fila);
-    }
-    // Portada del inicio
-    const portada = document.querySelector('body[data-pagina="inicio"] .portada__contenido');
-    if (portada && !portada.querySelector('[data-instalar]')) {
-      const fila = document.createElement('div');
-      fila.className = 'instalar-fila instalar-fila--portada';
-      fila.appendChild(crearBoton());
-      const prompt = portada.querySelector('.portada__prompt');
-      portada.insertBefore(fila, prompt || null);
-    }
-  }
-
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); oferta = e; });
-  window.addEventListener('appinstalled', () => { oferta = null; ocultarBotones(); });
-
-  colocarBotones();
+  const mostrar = (si) => botones.forEach((b) => { b.hidden = !si; });
+  botones.forEach((b) => b.addEventListener('click', instalar));
+  mostrar(true);
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); oferta = e; mostrar(true); });
+  window.addEventListener('appinstalled', () => { oferta = null; mostrar(false); });
 })();

@@ -1439,6 +1439,7 @@ ${mejorFaq.respuesta}`,
         </div>`;
     }
 
+    contenedor.querySelector('.sofia-portada')?.remove();
     contenedor.appendChild(fila);
     contenedor.scrollTop = contenedor.scrollHeight;
 
@@ -1517,14 +1518,22 @@ ${mejorFaq.respuesta}`,
       'Auxilios de Bienestar',
       'WhatsApp de una materia',
     ];
-    agregarMensajeAlDOM(
-      'bot',
-      `¡Hola! Soy **sofIA**, tu asistente holográfica de Ingeniería de Sistemas e Informática de la UNAL Medellín.
+    pintarPortada(contenedor, chipsIniciales);
+  }
 
-Estoy conectada a toda la información del portal: malla, fechas del calendario, Unidad de Drive con parciales y talleres, grupos de WhatsApp de estudio, convenios y trámites. ¿En qué te doy una mano?`,
-      chipsIniciales,
-      false
-    );
+  /* La portada del chat: se ve entera desde arriba y no cuenta como mensaje del historial */
+  function pintarPortada(contenedor, chips) {
+    estadoSofia.mensajes = [];
+    contenedor.innerHTML = `
+      <section class="sofia-portada">
+        <div class="sofia-portada__avatar" aria-hidden="true">${renderizarAvatarCortana()}</div>
+        <h2 class="sofia-portada__titulo">¡Hola! Soy sofIA</h2>
+        <p class="sofia-portada__texto">Tu asistente de Ingeniería de Sistemas. Pregúntame por materias, fechas, convenios o trámites.</p>
+        <div class="sofia-portada__chips">
+          ${chips.map((chip) => `<button type="button" class="sofia-chip" data-consulta="${escapeHtml(chip)}">${escapeHtml(chip)}</button>`).join('')}
+        </div>
+      </section>`;
+    contenedor.scrollTop = 0;
   }
 
   /* ==========================================================================
@@ -1550,7 +1559,7 @@ Estoy conectada a toda la información del portal: malla, fechas del calendario,
     setTimeout(() => {
       document.getElementById('sofia-input')?.focus();
       const contenedor = document.getElementById('sofia-mensajes');
-      if (contenedor) contenedor.scrollTop = contenedor.scrollHeight;
+      if (contenedor && estadoSofia.mensajes.length) contenedor.scrollTop = contenedor.scrollHeight;
     }, 200);
   }
 

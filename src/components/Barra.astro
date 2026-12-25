@@ -43,9 +43,11 @@ const activa = enMas ? 4 : FIJAS.findIndex((p) => p.id === pagina);
 <header class="barra">
   <div class="contenedor barra__contenido">
     <a class="barra__marca vidrio" href="index.html" aria-label="Ingeniería de Sistemas e Informática, UNAL Medellín: ir al inicio">
-      <img src="img/logo-sistemas.jpg" alt="" width="48" height="48" fetchpriority="high">
+      <img src="img/sello-sistemas.webp" alt="" width="48" height="48" fetchpriority="high">
       <span class="letras-varsity" data-texto="Sistemas" aria-hidden="true">Sistemas</span>
     </a>
+    <!-- Sale oculto: js/instalar.js lo muestra si la web aún no está instalada -->
+    <button type="button" class="barra__instalar vidrio" data-instalar aria-label="Instalar la aplicación" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 12-4-4m4 4 4-4M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>Instalar</span></button>
     <nav class="nav vidrio" aria-label="Módulos del sitio">
       {PAGINAS.map((p) => (
         <a href={p.url} aria-current={p.id === pagina ? 'page' : undefined}>{p.id === pagina && <span class="nav__fondo"></span>}{p.texto}</a>
