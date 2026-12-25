@@ -194,7 +194,7 @@ function mostrarErrorDeCarga(contenedor, error) {
 /* ---------- Escudo oficial (pie y barra superior) ---------- */
 
 function dibujarEscudo() {
-  return `<img src="img/logo-sistemas.jpg" alt="Logo de Ingeniería de Sistemas e Informática · Facultad de Minas" class="barra__escudo-img">`;
+  return `<img src="img/logo-sistemas.webp" alt="Logo de Ingeniería de Sistemas e Informática · Facultad de Minas" class="barra__escudo-img">`;
 }
 
 
@@ -366,7 +366,7 @@ function pintarPie() {
   $('#pie').outerHTML = `
     <footer class="pie">
       <div class="pie__marca">
-        <span class="pie__escudo"><img src="img/logo-sistemas.jpg" alt="Logo oficial de Ingeniería de Sistemas e Informática" class="pie__escudo-img"></span>
+        <span class="pie__escudo"><img src="img/logo-sistemas.webp" alt="Logo oficial de Ingeniería de Sistemas e Informática" class="pie__escudo-img"></span>
         <div class="pie__redes">
           <a class="pie__red" href="https://www.instagram.com/sistemasunalmed/" target="_blank" rel="noopener noreferrer" title="Instagram de la representación de Ingeniería de Sistemas">
             ${ICONO_PIE.ig}@sistemasunalmed
@@ -426,7 +426,7 @@ function mostrarMensajeAutor() {
         </svg>
       </button>
       <div class="toast-autor__cabecera">
-        <img src="img/logo-sistemas.jpg" alt="" class="toast-autor__logo" width="48" height="48">
+        <img src="img/logo-sistemas.webp" alt="" class="toast-autor__logo" width="48" height="48">
         <p class="toast-autor__titulos">
           <span class="toast-autor__nombre">Santiago Escobar Arias</span>
           <span class="toast-autor__cargo">Representante de Sistemas, creador de la web</span>

@@ -21,7 +21,7 @@ function pintarPerfil(avance, puntos, totalLogros, desbloqueados) {
   const pasoXp = (avance.aprobados / avance.exigidos) * 100;
   const pasoCurso = Math.min(100 - pasoXp, (avance.inscritos / avance.exigidos) * 100);
   const faltan = EXTRAS.faltanParaSiguienteNivel(avance);
-  const avatar = typeof AVATAR_SISTEMAS !== 'undefined' ? AVATAR_SISTEMAS.renderAvatarJugador() : '<img src="img/logo-sistemas.jpg" alt="" width="88" height="88">';
+  const avatar = typeof AVATAR_SISTEMAS !== 'undefined' ? AVATAR_SISTEMAS.renderAvatarJugador() : '<img src="img/logo-sistemas.webp" alt="" width="88" height="88">';
   return `
     <section class="perfil" aria-label="Tu perfil">
       <div class="perfil__avatar">
