@@ -53,8 +53,7 @@ body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::after { bottom: 16px; right: 18px; }
 
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__logo {
-  border-color: var(--neon);
-  box-shadow: 0 0 0 4px rgba(47, 168, 255, .25), 0 0 34px rgba(47, 168, 255, .45), 0 10px 30px rgba(0, 0, 0, .5);
+  filter: drop-shadow(0 0 16px rgba(47, 168, 255, .55)) drop-shadow(0 10px 18px rgba(0, 0, 0, .5));
 }
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__lugar {
   font-family: var(--mono);

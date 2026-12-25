@@ -117,7 +117,7 @@ const AVATAR_SISTEMAS = (() => {
   // Genera el SVG del arquetipo seleccionado con su género y accesorios integrados
   function dibujarAvatarSvg(config) {
     if (config.b === 'logo') {
-      return `<img src="img/logo-sistemas.jpg" alt="Logo de Sistemas" class="avatar-img-circulo" width="88" height="88">`;
+      return `<img src="img/logo-sistemas.webp" alt="Logo de Sistemas" class="avatar-img-circulo" width="88" height="88">`;
     }
 
     const col = COLORES[config.c] || COLORES.cian;
