@@ -41,25 +41,51 @@ const filas = [
 >
 <!-- PORTADA -->
   <section class="portada foto foto--entrada">
-    <div class="portada__codigo" aria-hidden="true"></div>
     <div class="contenedor portada__contenido">
-      <div class="portada__logo-wrap">
-        <img class="portada__logo" src="img/logo-sistemas.webp" alt="Logo oficial de Ingeniería de Sistemas e Informática · Facultad de Minas" width="132" height="132">
-      </div>
-      <p class="portada__lugar">Facultad de Minas · Universidad Nacional de Colombia · Sede Medellín</p>
+      <p class="portada__lugar">Facultad de Minas · UNAL Medellín</p>
 
       <h1 class="portada__titulo">
         <span class="portada__antetitulo">Ingeniería de</span>
-        <span class="letras-varsity" data-texto="Sistemas">Sistemas</span>
-        <span class="letras-varsity letras-varsity--sub" data-texto="e Informática">e Informática</span>
+        <span class="portada__nombre">Sistemas</span>
+        <span class="portada__apellido">e Informática</span>
       </h1>
+      <p class="portada__texto">Tu malla, tu avance, las rutas y los convenios en un solo lugar.</p>
 
-      <ul class="portada__cifras vidrio vidrio--noche" id="portada-cifras" aria-label="Datos clave del programa" set:html={html['#portada-cifras']} />
-      <div class="en-linea vidrio vidrio--noche" id="en-linea" hidden aria-live="polite">
-        <span class="en-linea__linea"><span class="en-linea__signo">$</span> <span class="en-linea__cmd">who | wc -l</span></span>
-        <span class="en-linea__salida"><b class="en-linea__num">0</b> <span class="en-linea__txt">conectados</span></span>
-      </div>
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas</span> <span class="portada__prompt-signo">$</span> ./explorar<span class="cursor"></span></p>
+      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas</span> <span class="portada__prompt-signo">$</span> ./descifrar<span class="cursor"></span></p>
+      <ul class="portada__cifras" id="portada-cifras" aria-label="Datos clave del programa" set:html={html['#portada-cifras']} />
+      <script is:inline>
+        // Los datos entran como un hash que se va descifrando; tocarlos lo repite
+        (() => {
+          const lista = document.getElementById('portada-cifras');
+          const filas = [...lista.querySelectorAll('[aria-hidden]')].map((fila) => {
+            const [valor, texto] = fila.children;
+            const resto = fila.appendChild(document.createElement('i'));
+            return { valor, texto, resto, v: valor.textContent, t: texto.textContent };
+          });
+          let reloj;
+          const descifrar = () => {
+            clearInterval(reloj);
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let n = 0;
+            const paso = () => {
+              filas.forEach((f, i) => {
+                const todo = f.v + f.t, k = Math.max(0, n - 14 - i * 9);
+                f.valor.textContent = f.v.slice(0, k);
+                f.texto.textContent = todo.slice(f.v.length, Math.max(f.v.length, k));
+                f.resto.textContent = todo.slice(k).replace(/[^ ·]/g, () => ((Math.random() * 16) | 0).toString(16));
+              });
+              n += 1;
+              if (filas.every((f) => !f.resto.textContent)) clearInterval(reloj);
+            };
+            paso();
+            reloj = setInterval(paso, 55);
+          };
+          lista.addEventListener('click', descifrar);
+          descifrar();
+        })();
+      </script>
+
+      <p class="en-linea" id="en-linea" hidden aria-live="polite"><b class="en-linea__num">0</b> <span class="en-linea__txt">conectados</span> ahora</p>
     </div>
   </section>
 

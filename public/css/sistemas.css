@@ -21,94 +21,12 @@ body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus
   --mono: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
-/* --- Portada --- */
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada::after {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(47, 168, 255, .16), transparent 60%),
-    linear-gradient(rgba(6, 22, 44, .78), rgba(6, 22, 44, .92));
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(92, 200, 255, .09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(92, 200, 255, .09) 1px, transparent 1px);
-  background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::before,
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::after {
-  content: '{ }  < />  01  ;  =>  [ ]  &&  ||  0x1F  10110';
-  position: absolute;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .4em;
-  white-space: nowrap;
-  color: rgba(47, 168, 255, .28);
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::before { top: 16px; left: 18px; }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::after { bottom: 16px; right: 18px; }
-
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__logo {
-  filter: drop-shadow(0 0 16px rgba(47, 168, 255, .55)) drop-shadow(0 10px 18px rgba(0, 0, 0, .5));
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__lugar {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .12em;
-  color: var(--neon);
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__lugar::before { content: '// '; opacity: .7; }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"], [data-pagina="minijuegos"]) .portada__antetitulo { font-family: var(--mono); font-weight: 700; letter-spacing: .22em; color: var(--cian); }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__antetitulo::before { content: '<'; margin-right: .5em; color: var(--neon); }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__antetitulo::after { content: '/>'; margin-left: .5em; color: var(--neon); }
+/* --- Letras --- */
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .letras-varsity {
   text-shadow: 0 0 30px rgba(92, 200, 255, .35);
 }
 
-/* Cifras como panel de terminal */
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras {
-  position: relative;
-  margin-top: 40px;
-  padding-top: 26px;
-  border: 1px solid rgba(47, 168, 255, .55);
-  border-radius: 12px;
-  background: rgba(4, 16, 32, .78);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 0 28px rgba(47, 168, 255, .18);
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras::before {
-  content: '';
-  position: absolute;
-  top: 9px; left: 12px;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: #ff5f57;
-  box-shadow: 14px 0 0 #febc2e, 28px 0 0 #28c840;
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras li {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: 0;
-  color: var(--neon);
-}
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras li + li { border-left: 1px dashed rgba(92, 200, 255, .35); }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras small { font-family: var(--mono); color: #9fc4e6; }
-
-/* Línea de comando con cursor */
-.portada__prompt { display: none; }
-body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__prompt {
-  display: block;
-  margin-top: 26px;
-  font-family: var(--mono);
-  font-size: 14px;
-  color: #cfe6ff;
-}
-.portada__prompt-ruta { color: var(--cian); }
-.portada__prompt-signo { color: var(--neon); }
+/* Cursor de línea de comandos */
 .cursor {
   display: inline-block;
   width: .55em; height: 1.05em;
@@ -149,12 +67,6 @@ body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .grupos .seccion-titulo h2::after,
 body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .grupos .seccion-titulo__antetitulo::before { color: var(--neon); }
 
-@media (max-width: 640px) {
-  body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::before,
-  body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__codigo::after { font-size: 11px; letter-spacing: .25em; }
-  body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__cifras li { font-size: 19px; }
-  body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .portada__prompt { font-size: 12.5px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .cursor, body:is([data-pagina="inicio"], [data-pagina="malla"], [data-pagina="intercampus"], [data-pagina="convenios"], [data-pagina="avance"]) .seccion-titulo h2::after { animation: none; }
 }
@@ -255,29 +167,3 @@ body[data-pagina="malla"] .malla-drive__btn-principal:hover { background: #0a2c5
 body[data-pagina="malla"] .malla-drive__acceso-secundario { font-family: var(--mono); font-size: 12.5px; }
 body[data-pagina="malla"] .malla-drive__nota { font-family: var(--mono); font-size: 12px; border-left-color: var(--neon); background: #eef5fb; }
 body[data-pagina="malla"] .malla-drive__nota svg { color: #0b73e0; }
-
-/* --- Contador de personas conectadas (solo inicio): mini terminal --- */
-.en-linea { display: none; }
-body[data-pagina="inicio"] .en-linea:not([hidden]) {
-  display: block; width: max-content; max-width: 100%;
-  margin: 22px auto 0; padding: 8px 14px 9px;
-  text-align: left;
-  font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: #cfe6ff;
-  background: rgba(3, 9, 20, .72);
-  border: 1px solid rgba(47, 168, 255, .28);
-  border-radius: 5px;
-}
-.en-linea__linea, .en-linea__salida { display: block; white-space: nowrap; }
-.en-linea__signo { color: var(--neon); }
-.en-linea__cmd {
-  display: inline-block; overflow: hidden; vertical-align: bottom;
-  width: 11ch; color: var(--cian);
-  animation: en-linea-teclear .85s steps(11) both;
-}
-.en-linea__salida { animation: en-linea-salida 0s linear 1s both; }
-.en-linea__num { color: var(--neon); font-weight: 700; }
-@keyframes en-linea-teclear { from { width: 0; } to { width: 11ch; } }
-@keyframes en-linea-salida { from { visibility: hidden; } to { visibility: visible; } }
-@media (prefers-reduced-motion: reduce) {
-  .en-linea__cmd, .en-linea__salida { animation: none; }
-}

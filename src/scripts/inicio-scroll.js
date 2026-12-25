@@ -22,7 +22,6 @@ const portada = document.querySelector('.portada');
 if (portada) {
   gsap.timeline({ scrollTrigger: { trigger: portada, start: 'top top', end: 'bottom top', scrub: 0.6 } })
     .to(portada.querySelector('.portada__contenido'), { yPercent: -14, autoAlpha: 0.25, ease: 'none' }, 0)
-    .to(portada.querySelector('.portada__logo-wrap'), { scale: 0.9, ease: 'none' }, 0)
     .fromTo(portada, { backgroundPositionY: '50%' }, { backgroundPositionY: '62%', ease: 'none' }, 0);
 }
 
