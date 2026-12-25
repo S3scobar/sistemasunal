@@ -204,7 +204,6 @@ function dibujarEscudo() {
 function pintarBarra() {
   configurarMenuMovil();
   configurarTransito();
-  configurarVidrio();
   configurarDecodificado();
 }
 
@@ -419,7 +418,7 @@ function mostrarMensajeAutor() {
   toast.id = 'toast-autor';
   toast.setAttribute('aria-label', 'Mensaje del creador del portal');
   toast.innerHTML = `
-    <div class="toast-autor__tarjeta">
+    <div class="toast-autor__tarjeta${document.body.dataset.pagina === 'inicio' ? ' vidrio' : ''}">
       <button class="toast-autor__cerrar" id="toast-autor-cerrar" type="button" aria-label="Cerrar mensaje">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"/>
@@ -482,6 +481,7 @@ document.addEventListener('click', (e) => {
 pintarBarra();
 pintarPie();
 mostrarMensajeAutor();
+configurarVidrio();   // al final, para que la tarjeta de bienvenida también refracte
 
 
 /* ---------- Asistente Virtual sofIA (carga automática en todas las páginas salvo el panel) ---------- */

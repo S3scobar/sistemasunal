@@ -615,6 +615,26 @@ body[data-pagina="inicio"] .estrato {
   .estrato__tramo b { font-size: 12px; }
 }
 
+/* ---------- Portada: cifras y conectados en vidrio oscuro sobre la foto ---------- */
+body[data-pagina="inicio"] .portada .vidrio.vidrio--noche {
+  border: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(160px circle at var(--lx, 18%) var(--ly, 0%), rgba(143, 210, 255, .28), transparent 70%),
+    linear-gradient(140deg, rgba(20, 60, 104, .46), rgba(4, 16, 32, .42) 55%, rgba(20, 60, 104, .38));
+  -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.1); backdrop-filter: var(--refraccion,) blur(10px) saturate(1.8) brightness(1.1);
+  box-shadow:
+    inset 1px 1px 1px -.5px rgba(255, 255, 255, .75), inset -1px -1px 1px -.5px rgba(143, 210, 255, .6),
+    inset 0 0 0 .5px rgba(143, 210, 255, .45), inset 0 0 18px 2px rgba(143, 210, 255, .14),
+    0 18px 40px -18px rgba(0, 0, 0, .75);
+}
+/* En dos columnas la de la izquierda no lleva línea: sin el borde del panel se asomaba por el canto */
+@media (max-width: 720px) { body[data-pagina="inicio"] .portada .vidrio--noche li:nth-child(odd) { border-left: 0; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-pagina="inicio"] .portada .vidrio.vidrio--noche { background: #061a30; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+
 /* ---------- Carrusel de la Semana de Sistemas ---------- */
 .semana { padding: 72px 0 88px; overflow: hidden; background: #04111f; color: #fff; }
 .semana__cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
