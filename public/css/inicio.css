@@ -640,19 +640,18 @@ body[data-pagina="inicio"] .portada .vidrio.vidrio--noche {
 .semana__cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
 .semana__ruta { flex-basis: 100%; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--cian); }
 .semana h2 { margin: 0; font-family: var(--letra-titulo); font-weight: 400; font-size: clamp(24px, 3.4vw, 36px); color: #fff; }
-.semana__pausa { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--mono); font-size: 13px; color: #c9dcf0; cursor: pointer; }
 .semana__pista { display: flex; width: max-content; animation: semana-pasar 60s linear infinite; }
 .semana__fotos { display: flex; gap: 14px; margin: 0; padding: 0 14px 0 0; list-style: none; }
 .semana__fotos li { flex: none; overflow: hidden; border: 1px solid rgba(143, 210, 255, .28); border-radius: 14px; }
 .semana__fotos img { display: block; width: auto; height: clamp(150px, 22vw, 240px); }
 .semana__ventana + .semana__ventana { margin-top: 14px; }
 .semana__pista--vuelta { animation-direction: reverse; }
-.semana__ventana:hover .semana__pista, .semana__ventana:focus-within .semana__pista, .semana:has(.semana__pausa input:checked) .semana__pista { animation-play-state: paused; }
+.semana__ventana:hover .semana__pista, .semana__ventana:focus-within .semana__pista { animation-play-state: paused; }
 .semana__ventana:focus-visible { outline: 3px solid var(--cian); outline-offset: -3px; }
 @keyframes semana-pasar { to { translate: -50% 0; } }
 /* Sin movimiento: se desliza con la mano */
 @media (prefers-reduced-motion: reduce) {
   .semana__ventana { overflow-x: auto; }
   .semana__pista { animation: none; }
-  .semana__fotos--copia, .semana__pausa { display: none; }
+  .semana__fotos--copia { display: none; }
 }
