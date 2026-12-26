@@ -109,7 +109,7 @@ const memoriaDatos = new Map();
 
 function cargarDatos(ruta) {
   if (!memoriaDatos.has(ruta)) {
-    const peticion = fetch(`data/${ruta}.json`).then((respuesta) => {
+    const peticion = fetch(ruta === 'intercampus' ? 'https://ingenieria-de-minas-y-metalurgia.github.io/Minas/data/intercampus.json' : `data/${ruta}.json`).then((respuesta) => {
       if (!respuesta.ok) throw new Error(`No se pudo cargar data/${ruta}.json (${respuesta.status})`);
       return respuesta.json();
     });
