@@ -32,10 +32,7 @@
         const { v } = await (await fetch('/version.json', { cache: 'no-store' })).json();
         if (!v || v === actual || aviso.firstChild) return;
         aviso.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>';
-        aviso.querySelector('button').addEventListener('click', async () => {
-          try { await Promise.all((await caches.keys()).map((c) => caches.delete(c))); } catch { /* sin caché: basta recargar */ }
-          location.reload();
-        });
+        aviso.querySelector('button').addEventListener('click', () => location.reload());   // al recargar, sw.js trae solo lo que cambió
       } catch { /* sin internet: se revisa al volver */ }
     };
     document.addEventListener('visibilitychange', revisar);

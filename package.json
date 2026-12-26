@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "node tools/generar-config.js && astro dev",
-    "build": "node tools/generar-config.js && astro build && node tools/minificar.mjs",
+    "build": "node tools/generar-config.js && astro build && node tools/minificar.mjs && node tools/version.mjs",
     "preview": "astro preview",
     "build:sql": "node tools/generar-sql-malla.js",
     "test": "node --test \"tests/**/*.test.mjs\"",
