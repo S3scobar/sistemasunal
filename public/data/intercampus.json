@@ -42,7 +42,7 @@
       "subtitulo": "Hacia Campus El Volador",
       "imagen": "img/intercampus/robledo-volador.png",
       "franjas": [
-        { "franja": 1, "horarios": ["05:45"] },
+        { "franja": 1, "horarios": ["03:33"] },
         { "franja": 2, "horarios": ["07:10", "07:25", "07:40", "07:45", "07:50", "08:05", "08:35"] },
         { "franja": 3, "horarios": ["09:05", "09:10", "09:25", "09:40", "09:45", "09:50", "09:55", "10:05", "10:35"] },
         { "franja": 4, "horarios": ["11:05", "11:10", "11:25", "11:40", "11:45", "11:50", "11:55", "12:05", "12:35"] },

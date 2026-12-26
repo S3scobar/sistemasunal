@@ -1,5 +1,5 @@
 ---
-// El diseño y los horarios viven en Minas-medellin (su vista /compartido/rutas). Aquí solo van los colores.
+// El diseño y los horarios se editan en Minas-medellin. Aquí queda una copia (rutas-minas.html) que se actualiza sola: .github/workflows/rutas-minas.yml
 import Base from '../layouts/Base.astro';
 ---
 <Base titulo={"Rutas Intercampus UNAL Medellín · Horarios de buses y metro"}
@@ -12,10 +12,10 @@ import Base from '../layouts/Base.astro';
     <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Rutas intercampus</h1>
     <script is:inline>
       addEventListener('message', (e) => {
-        if (e.origin === 'https://minas-medellin.vercel.app' && e.data?.rutasAlto) document.getElementById('rutas-minas').style.height = `${e.data.rutasAlto}px`;
+        if (e.origin === location.origin && e.data?.rutasAlto) document.getElementById('rutas-minas').style.height = `${e.data.rutasAlto}px`;
       });
     </script>
-    <iframe id="rutas-minas" title="Rutas intercampus: horarios y mapa" src="https://minas-medellin.vercel.app/compartido/rutas?acento=2fa8ff&oscuro=0a2c52" style="display:block;width:100%;border:0;height:2400px"></iframe>
+    <iframe id="rutas-minas" title="Rutas intercampus: horarios y mapa" src="rutas-minas.html#acento=2fa8ff&oscuro=0a2c52" style="display:block;width:100%;border:0;height:2400px"></iframe>
     <p style="text-align:center;padding:8px 16px 32px">Horarios compartidos con Minas Medellín. <a href="https://minas-medellin.vercel.app/rutas" target="_blank" rel="noopener">Abrir las rutas en Minas Medellín</a></p>
   </main>
 </Base>
