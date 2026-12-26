@@ -15,7 +15,30 @@
   }
 
   const botones = document.querySelectorAll('[data-instalar]');
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) return;
+  // App instalada: no hay nada que instalar, pero sí avisar cuando se publica una versión nueva (la app puede quedar abierta días)
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    const actual = document.querySelector('meta[name="version"]')?.content;
+    if (!actual) return;
+    const aviso = document.createElement('div');
+    aviso.className = 'version-nueva';
+    aviso.setAttribute('role', 'status');
+    document.body.appendChild(aviso);
+    const revisar = async () => {
+      if (document.hidden || aviso.firstChild) return;
+      try {
+        const { v } = await (await fetch('/version.json', { cache: 'no-store' })).json();
+        if (!v || v === actual || aviso.firstChild) return;
+        aviso.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>';
+        aviso.querySelector('button').addEventListener('click', async () => {
+          try { await Promise.all((await caches.keys()).map((c) => caches.delete(c))); } catch { /* sin caché: basta recargar */ }
+          location.reload();
+        });
+      } catch { /* sin internet: se revisa al volver */ }
+    };
+    document.addEventListener('visibilitychange', revisar);
+    window.addEventListener('load', revisar);
+    return;
+  }
 
   const ua = navigator.userAgent || '';
   const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // el iPad se hace pasar por Mac
@@ -66,10 +89,14 @@
       </div>
 
       <ol class="inst__p" data-pasos="android">
-        ${paso('Abre el menú del navegador', `Son los tres puntos ${PUNTOS_V}, arriba a la derecha en Chrome.`)}
+        ${paso('Abre el menú del navegador', `Son los tres puntos ${PUNTOS_V} de Chrome, a la derecha.`)}
         ${paso('Toca Agregar a la pantalla principal', 'En otros navegadores dice «Instalar app».')}
         ${paso('Confirma con Instalar', 'Sistemas aparece con tus demás apps.')}
       </ol>
+
+      <div data-pasos="instalada">
+        <p class="inst__n">Ya la tienes instalada: ábrela desde tus apps con el ícono de Sistemas. Se actualiza sola.</p>
+      </div>
 
       <ol class="inst__p" data-pasos="pc">
         ${paso('En Chrome o Edge, busca el ícono de instalar', `Está a la derecha de la dirección: ${MONITOR}.`)}
@@ -82,6 +109,7 @@
     ventana.querySelectorAll('[data-pasos]').forEach((n) => { n.hidden = !n.dataset.pasos.split(' ').includes(cual); });
     const activa = cual === 'en-app' ? pestana : cual === 'ipad' || cual === 'ios-otro' ? 'iphone' : cual;
     ventana.querySelectorAll('[data-equipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.equipo === activa)));
+    ventana.querySelector('.inst__equipos').hidden = cual === 'instalada';
   }
 
   function crearVentana() {
@@ -100,13 +128,20 @@
     document.body.appendChild(ventana);
   }
 
-  function abrirPasos() {
+  function abrirPasos(cual = equipo) {
     if (!ventana) crearVentana();
-    ver(equipo);
+    ver(cual);
     ventana.showModal();
   }
 
+  // Android, Chrome y Edge avisan cuando dejan instalar; si ya está instalada, no avisan nunca
   async function instalar() {
+    if (!oferta && !ios && !enApp && 'onbeforeinstallprompt' in window) {
+      const instaladas = await navigator.getInstalledRelatedApps?.().catch(() => []);
+      if (instaladas?.length) { abrirPasos('instalada'); return; }
+      // Toque apenas cargada la página: el aviso puede venir en camino
+      if (performance.now() < 8000) await new Promise((listo) => { window.addEventListener('beforeinstallprompt', listo, { once: true }); setTimeout(listo, 2000); });
+    }
     if (!oferta) { abrirPasos(); return; }
     const evento = oferta;
     oferta = null;                                     // cada oferta sirve una sola vez
@@ -114,7 +149,7 @@
   }
 
   const mostrar = (si) => botones.forEach((b) => { b.hidden = !si; });
-  botones.forEach((b) => b.addEventListener('click', instalar));
+  botones.forEach((b) => b.addEventListener('click', () => instalar()));
   mostrar(true);
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); oferta = e; mostrar(true); });
   window.addEventListener('appinstalled', () => { oferta = null; mostrar(false); });
