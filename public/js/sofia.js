@@ -18,7 +18,7 @@
    - Unidad Compartida de Google Drive con material de estudio y parciales
    - Convenios y auxilios de Bienestar Universitario
    - Rutas de transporte intercampus
-   - Semilleros y comunidades estudiantiles (AtarraIA, UNAlgoritmo, etc.)
+   - Semilleros y comunidades estudiantiles (UNAlgoritmo, Aperture, etc.)
    - Normativas: P.A.P.A., Citas SIA (4 Grupos DNINFOA), Bolsa de créditos
    - Redirecciones a SGS Minas, SIA y contacto directo con la Representación.
    Tono: Amiga de la juventud, empática, clara, sin rodeos y sin exceso de emojis. */
@@ -401,7 +401,7 @@ Puedes explorar todas las materias clasificadas por su color y tipología en la 
     // 3. Grupos de WhatsApp de estudio por materia
     // ------------------------------------------------------------------------
     const esConsultaWpp = /whatsapp|wpp|chat|chats|grupo de estudio|comunidad de estudio/.test(preguntaNorm);
-    const esConsultaSemillero = /semillero|semilleros|grupo estudiantil|grupos estudiantiles|atarraia|unalgoritmo|aperture|turing|uneural/.test(preguntaNorm);
+    const esConsultaSemillero = /semillero|semilleros|grupo estudiantil|grupos estudiantiles|unalgoritmo|aperture|turing|uneural/.test(preguntaNorm);
 
     if (esConsultaWpp && !esConsultaSemillero) {
       const materiaWpp = buscarAsignaturaPorTexto(preguntaNorm);
@@ -947,21 +947,11 @@ Si buscas un beneficio para algo en particular (por ejemplo *"convenio para curs
     // 12. Semilleros y Grupos de Investigación
     // ------------------------------------------------------------------------
     if (esConsultaSemillero) {
-      if (preguntaNorm.includes('atarraia')) {
-        return {
-          texto: `**AtarraIA · Semillero de Ciencias de la Computación:**
-Es un semillero de investigación enfocado en inteligencia artificial, modelos de aprendizaje automático y soluciones colaborativas en la Facultad de Minas.
-
-- WhatsApp oficial de AtarraIA: [Unirme al grupo de WhatsApp](https://chat.whatsapp.com/Dd8RnPsMGdg22x3H3s6vIa?mode=ems_copy_t)`,
-          chips: ['UNAlgoritmo', 'Aperture', 'Ver otros semilleros'],
-        };
-      }
-
       if (preguntaNorm.includes('unalgoritmo')) {
         return {
           texto: `**UNAlgoritmo · Programación Competitiva:**
 Grupo estudiantil dedicado a estructuras de datos, algoritmia y preparación para competencias de programación (ICPC, Maratón Nacional, MFP). Entrenan semanalmente en resolución de problemas en equipo.`,
-          chips: ['Semillero AtarraIA', 'Aperture', 'Turing Box'],
+          chips: ['Aperture', 'Turing Box', 'UNeural'],
         };
       }
 
@@ -969,21 +959,20 @@ Grupo estudiantil dedicado a estructuras de datos, algoritmia y preparación par
         return {
           texto: `**Aperture Systems Lab:**
 Semillero de investigación estudiantil enfocado en ciencia de datos, machine learning e inteligencia artificial aplicada con proyectos prácticos.`,
-          chips: ['Semillero AtarraIA', 'UNAlgoritmo', 'UNeural'],
+          chips: ['UNAlgoritmo', 'UNeural', 'Turing Box'],
         };
       }
 
       return {
         texto: `En Ingeniería de Sistemas contamos con semilleros y grupos estudiantiles muy activos:
 
-1. **AtarraIA:** Semillero de Ciencias de la Computación enfocado en Inteligencia Artificial.
-2. **UNAlgoritmo:** Programación competitiva y maratones algorítmicas (ICPC).
-3. **Aperture:** Ciencia de datos y machine learning colaborativo.
-4. **Turing Box:** Cultura tecnológica, desarrollo de proyectos y comunidad.
-5. **UNeural:** Redes neuronales y neurocomputación.
+1. **UNAlgoritmo:** Programación competitiva y maratones algorítmicas (ICPC).
+2. **Aperture:** Ciencia de datos y machine learning colaborativo.
+3. **Turing Box:** Cultura tecnológica, desarrollo de proyectos y comunidad.
+4. **UNeural:** Redes neuronales y neurocomputación.
 
 Puedes conocer más de ellos y sus redes en la sección [Grupos y Semilleros](index.html#grupos).`,
-        chips: ['Semillero AtarraIA', 'UNAlgoritmo', 'Aperture'],
+        chips: ['UNAlgoritmo', 'Aperture', 'Turing Box'],
       };
     }
 
@@ -1174,7 +1163,7 @@ Si necesitas material de estudio de la materia o parciales anteriores, los encue
 3. **Demanda global y versatilidad:**
    Es una carrera con proyección internacional, excelentes salarios y amplias oportunidades de trabajo remoto para empresas de todo el mundo o creación de tus propias startups tech.
 4. **Ecosistema activo en Minas:**
-   Contamos con semilleros de investigación líderes como **AtarraIA** (ciencias de la computación e IA), **UNAlgoritmo** (programación competitiva), **Aperture**, **Turing Box** y **UNeural**, además de convenios tecnológicos exclusivos (Kiro AWS, JetBrains, GitHub Pack).
+   Contamos con semilleros de investigación líderes como **UNAlgoritmo** (programación competitiva), **Aperture**, **Turing Box** y **UNeural**, además de convenios tecnológicos exclusivos (Kiro AWS, JetBrains, GitHub Pack).
 5. **Flexibilidad curricular:**
    Cuentas con 32 créditos de libre elección y 22 optativos para armar tu propio perfil profesional a tu gusto.`,
         chips: ['Ver Malla Curricular', 'Semilleros y grupos', 'Ver todos los convenios', 'Optativas de Sistemas'],
