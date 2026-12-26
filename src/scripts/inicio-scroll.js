@@ -1,6 +1,6 @@
 /* Scroll de Inicio: cada tramo responde al desplazamiento para que bajar se sienta como recorrer una terminal viva.
    - Barra de progreso de lectura bajo la navegación.
-   - La portada se aleja suavemente al bajar (parallax).
+   - La portada se atenúa suavemente al bajar.
    - Los títulos «se decodifican» al entrar, como texto llegando por consola.
    - Tarjetas, ficha técnica y acreditación aparecen en cascada a medida que llegan (el contenido se carga por JS).
    - Las cifras cuentan desde cero y los banderines de los grupos se mecen con la velocidad del scroll.
@@ -17,12 +17,10 @@ barra.setAttribute('aria-hidden', 'true');
 document.body.append(barra);
 gsap.to(barra, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
 
-/* 2. Portada: el contenido sube y se atenúa; el fondo va más lento */
+/* 2. Portada: el contenido se atenúa al bajar (sin moverse, para no dejar huecos) */
 const portada = document.querySelector('.portada');
 if (portada) {
-  gsap.timeline({ scrollTrigger: { trigger: portada, start: 'top top', end: 'bottom top', scrub: 0.6 } })
-    .to(portada.querySelector('.portada__contenido'), { yPercent: innerWidth > 720 ? -14 : 0, autoAlpha: 0.25, ease: 'none' }, 0)   // en celular no sube: dejaba un hueco debajo
-    .fromTo(portada, { backgroundPositionY: '50%' }, { backgroundPositionY: '62%', ease: 'none' }, 0);
+  gsap.to(portada.querySelector('.portada__contenido'), { autoAlpha: 0.25, ease: 'none', scrollTrigger: { trigger: portada, start: 'center top', end: 'bottom top', scrub: 0.6 } });
 }
 
 /* 3. Títulos que se decodifican */

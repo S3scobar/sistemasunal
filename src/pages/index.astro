@@ -39,18 +39,124 @@ const filas = [
   scripts={["js/comun.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
   movimiento={true}
 >
-<!-- PORTADA -->
-  <section class="portada foto foto--entrada">
-    <div class="contenedor portada__contenido">
-      <p class="portada__lugar">Facultad de Minas · UNAL Medellín</p>
+<!-- PORTADA: la foto llega como una lluvia de 0 y 1 -->
+  <section class="portada">
+    <div class="portada__foto" id="portada-foto">
+      <img src="img/semana/visita.webp" alt="Estudiantes de Sistemas en una visita a la empresa Perficient" width="1067" height="600" fetchpriority="high">
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <script is:inline>
+      // Va aquí mismo para tapar la foto antes de que se pinte. Sin JavaScript o con menos movimiento, se ve normal.
+      (() => {
+        const caja = document.getElementById('portada-foto');
+        const foto = caja.querySelector('img');
+        const lienzo = caja.querySelector('canvas');
+        const g = lienzo.getContext('2d');
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+        let cuadro = 0, turno = 0, ancho = 0;
 
+        const terminar = () => {
+          turno += 1;
+          ancho = 0;
+          cancelAnimationFrame(cuadro);
+          caja.classList.remove('lloviendo');
+          lienzo.width = lienzo.height = 0;
+        };
+
+        const llover = async () => {
+          terminar();
+          if (!g || quieto.matches) return;
+          const mio = turno;
+          caja.classList.add('lloviendo');
+          try { await foto.decode(); } catch { if (mio === turno) terminar(); return; }
+          if (mio !== turno) return;
+
+          const W = ancho = caja.clientWidth, H = caja.clientHeight;
+          const dpr = Math.min(2, devicePixelRatio || 1);
+          const capa = (c = document.createElement('canvas')) => {
+            c.width = W * dpr; c.height = H * dpr;
+            const x = c.getContext('2d');
+            x.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return [c, x];
+          };
+          capa(lienzo);
+
+          // La foto recortada igual que la muestra el <img>, y una copia azulada para teñir los dígitos
+          const [llena, fx] = capa();
+          const [px, py] = getComputedStyle(foto).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+          const escala = Math.max(W / foto.naturalWidth, H / foto.naturalHeight);
+          const w = foto.naturalWidth * escala, h = foto.naturalHeight * escala;
+          fx.drawImage(foto, (W - w) * px, (H - h) * py, w, h);
+          const [tinta, tx] = capa();
+          tx.drawImage(llena, 0, 0, W, H);
+          tx.globalCompositeOperation = 'lighter';
+          tx.fillStyle = 'rgba(40, 130, 255, .34)';
+          tx.fillRect(0, 0, W, H);
+          const [digitos, dx] = capa();
+          const [hecho, hx] = capa();   // lo ya revelado se pinta una sola vez
+
+          const tam = W > 720 ? 14 : 12, cw = tam * 0.68, ch = tam * 1.02;
+          const letra = `700 ${tam}px ${getComputedStyle(caja).getPropertyValue('--mono') || 'monospace'}`;
+          const bit = () => (Math.random() < 0.5 ? '0' : '1');
+          let celdas = [];
+          for (let x = 0; x < W; x += cw) {
+            const espera = Math.random() * 1.3, caida = 0.8 + Math.random() * 0.7;   // todo termina antes de 5 s
+            for (let y = 0; y < H; y += ch) celdas.push({ x, y, llega: espera + (y / H) * caida, b: bit() });
+          }
+
+          let inicio = 0;
+          const paso = (ahora) => {
+            inicio ||= ahora;
+            const t = (ahora - inicio) / 1000;
+            const cabezas = [];
+            dx.globalCompositeOperation = 'source-over';
+            dx.clearRect(0, 0, W, H);
+            dx.font = letra;
+            dx.textBaseline = 'top';
+            celdas = celdas.filter((c) => {
+              const e = t - c.llega;
+              if (e > 1.3) {
+                const cortoW = Math.min(cw + 0.6, W - c.x), cortoH = Math.min(ch + 0.6, H - c.y);
+                hx.drawImage(llena, c.x * dpr, c.y * dpr, cortoW * dpr, cortoH * dpr, c.x, c.y, cortoW, cortoH);
+                return false;
+              }
+              if (e >= 0.07) {
+                if (Math.random() < 0.04) c.b = bit();
+                dx.fillText(c.b, c.x, c.y);
+              } else if (e >= 0) cabezas.push(c);
+              return true;
+            });
+            dx.globalCompositeOperation = 'source-in';
+            dx.drawImage(tinta, 0, 0, W, H);
+
+            g.fillStyle = '#061427';
+            g.fillRect(0, 0, W, H);
+            g.drawImage(hecho, 0, 0, W, H);
+            g.drawImage(digitos, 0, 0, W, H);
+            g.font = letra;
+            g.textBaseline = 'top';
+            g.fillStyle = '#d9f1ff';
+            for (const c of cabezas) g.fillText(c.b, c.x, c.y);
+
+            if (celdas.length) cuadro = requestAnimationFrame(paso);
+            else terminar();
+          };
+          cuadro = requestAnimationFrame(paso);
+        };
+
+        caja.addEventListener('click', llover);
+        addEventListener('resize', () => { if (ancho && caja.clientWidth !== ancho) terminar(); });
+        llover();
+      })();
+    </script>
+
+    <div class="contenedor portada__contenido">
       <h1 class="portada__titulo">
         <span class="portada__antetitulo">Ingeniería de</span>
         <span class="portada__nombre">Sistemas</span>
         <span class="portada__apellido">e Informática</span>
       </h1>
 
-      <p class="portada__prompt" aria-hidden="true"><span class="portada__prompt-ruta">~/sistemas</span> <span class="portada__prompt-signo">$</span> ./descifrar<span class="cursor"></span></p>
       <ul class="portada__cifras" id="portada-cifras" aria-label="Datos clave del programa" set:html={html['#portada-cifras']} />
       <script is:inline>
         // Los datos entran como un hash que se va descifrando; tocarlos lo repite

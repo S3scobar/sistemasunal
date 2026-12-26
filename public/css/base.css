@@ -257,6 +257,9 @@ a, button, summary, label, input, select { -webkit-tap-highlight-color: transpar
 .transito__portada i:nth-child(1) { width: min(60%, 300px); height: 14px; }
 .transito__portada i:nth-child(2) { width: min(90%, 520px); height: 110px; }
 .transito__portada i:nth-child(3) { width: min(80%, 440px); height: 18px; }
+.transito[data-tipo="inicio"] .transito__portada { padding-top: 0; }
+.transito[data-tipo="inicio"] .transito__portada i:nth-child(1) { width: auto; height: auto; justify-self: stretch; margin: 0 -16px; aspect-ratio: 10 / 7; border-radius: 0; }
+@media (min-width: 721px) { .transito[data-tipo="inicio"] .transito__portada i:nth-child(1) { justify-self: center; width: min(1080px, 100%); margin: 0; aspect-ratio: 2 / 1; } }
 .transito__cuerpo { display: grid; gap: 18px; width: min(1180px, 100% - 32px); margin: 40px auto 0; }
 .transito__cuerpo i { height: 120px; border-radius: 22px; }
 .transito__cuerpo i:first-child { width: 46%; height: 30px; }
