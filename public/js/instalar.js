@@ -11,7 +11,7 @@
 
   // Service worker: hace que el navegador reconozca la web como app y permite ver lo último guardado sin internet
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { updateViaCache: 'all' }).catch(() => {}));
   }
 
   const botones = document.querySelectorAll('[data-instalar]');
@@ -26,6 +26,9 @@
     const revisar = async () => {
       if (document.hidden || aviso.firstChild) return;
       try {
+        // Máximo una consulta cada 10 minutos, aunque se cambie de app o de pestaña muchas veces
+        if (Date.now() - Number(localStorage.getItem('version_revisada')) < 10 * 60 * 1000) return;
+        localStorage.setItem('version_revisada', Date.now());
         const { v } = await (await fetch('/version.json', { cache: 'no-store' })).json();
         if (!v || v === actual || aviso.firstChild) return;
         aviso.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>';

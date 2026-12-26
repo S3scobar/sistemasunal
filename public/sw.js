@@ -1,29 +1,49 @@
 /* Service worker del portal · Sistemas UNAL Medellín
-   Estrategia: lo que se pidió hace menos de 5 minutos sale de la copia guardada (cambiar de pestaña es inmediato);
-   lo demás va primero a la red y, si no hay internet, se usa la última copia. Al recargar la página se pide todo de nuevo.
+   Objetivo: pedirle a Vercel lo mínimo. Lo que ya se descargó sale de la copia guardada en el dispositivo (Cache Storage):
+   - Páginas, código y datos: hasta que se publique una versión nueva. Eso se pregunta a /version.json (una sola
+     petición diminuta) máximo cada 10 minutos, al entrar a una página no guardada o al recargar.
+   - Imágenes: 7 días. Si reemplazas una foto y quieres que se vea de una, cámbiale el nombre.
    No toca nada de otros dominios (Supabase, fuentes, etc.). */
-const CACHE = 'sistemasunal-v4';
-const RECIENTE = 5 * 60 * 1000;
-let recargadoEn = 0;
+const PAGINAS = 'sistemasunal-paginas';
+const IMAGENES = 'sistemasunal-imagenes';
+const INTERVALO = 10 * 60 * 1000;
+const DIAS_IMAGEN = 7 * 24 * 60 * 60 * 1000;
+const ESTADO = '/__version';
+let revisando = null;
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (evento) => {
   evento.waitUntil(
     caches.keys()
-      .then((claves) => Promise.all(claves.filter((c) => c !== CACHE).map((c) => caches.delete(c))))
+      .then((claves) => Promise.all(claves.filter((c) => c !== PAGINAS && c !== IMAGENES).map((c) => caches.delete(c))))
       .then(() => self.clients.claim())
   );
 });
 
 // Guarda la respuesta con la hora de este dispositivo (la del servidor puede no coincidir)
-async function guardar(peticion, respuesta) {
+async function guardar(nombre, peticion, respuesta) {
   const cabeceras = new Headers(respuesta.headers);
   cabeceras.delete('content-encoding');
   cabeceras.delete('content-length');
   cabeceras.set('x-guardada', Date.now());
   const cuerpo = await respuesta.blob();
-  await (await caches.open(CACHE)).put(peticion, new Response(cuerpo, { status: respuesta.status, headers: cabeceras }));
+  await (await caches.open(nombre)).put(peticion, new Response(cuerpo, { status: respuesta.status, headers: cabeceras }));
+}
+
+const leerEstado = async () => (await caches.match(ESTADO, { cacheName: PAGINAS }))?.json();
+
+// Si hay un despliegue nuevo, las páginas guardadas antes quedan como «viejas»: se vuelven a pedir,
+// pero no se borran, para que sin internet se sigan viendo
+function revisarVersion(forzar) {
+  revisando ||= (async () => {
+    const estado = await leerEstado();
+    if (!forzar && estado && Date.now() - estado.hora < INTERVALO) return;
+    const { v } = await (await fetch('/version.json', { cache: 'no-store', signal: AbortSignal.timeout?.(3000) })).json();
+    const desde = estado && estado.v !== v ? Date.now() : estado?.desde || 0;
+    await (await caches.open(PAGINAS)).put(ESTADO, new Response(JSON.stringify({ v, desde, hora: Date.now() })));
+  })().catch(() => {}).finally(() => { revisando = null; });   // sin internet: se sigue con la copia
+  return revisando;
 }
 
 self.addEventListener('fetch', (evento) => {
@@ -31,16 +51,26 @@ self.addEventListener('fetch', (evento) => {
   if (peticion.method !== 'GET') return;
   const url = new URL(peticion.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/version.json') return;
-
-  if (peticion.mode === 'navigate' && ['reload', 'no-cache'].includes(peticion.cache)) recargadoEn = Date.now();
+  const imagen = url.pathname.startsWith('/img/');
+  const conHuella = url.pathname.startsWith('/_astro/');   // el nombre cambia si cambia el contenido
+  const nombre = imagen ? IMAGENES : PAGINAS;
 
   evento.respondWith((async () => {
-    const guardada = await caches.match(peticion);
-    const hora = Number(guardada?.headers.get('x-guardada'));
-    if (hora > recargadoEn && Date.now() - hora < RECIENTE) return guardada;
+    if (peticion.mode === 'navigate') {
+      const recarga = ['reload', 'no-cache'].includes(peticion.cache);
+      await revisarVersion(recarga || !(await caches.match(peticion, { cacheName: PAGINAS })));
+    }
+    const guardada = await caches.match(peticion, { cacheName: nombre });
+    if (guardada) {
+      const hora = Number(guardada.headers.get('x-guardada'));
+      const vigente = imagen ? Date.now() - hora < DIAS_IMAGEN : conHuella || hora > ((await leerEstado())?.desde || 0);
+      if (vigente) return guardada;
+    }
     try {
-      const respuesta = await fetch(peticion);
-      if (respuesta.status === 200 && respuesta.type === 'basic') evento.waitUntil(guardar(peticion, respuesta.clone()).catch(() => {}));
+      // Lo de /_astro/ lleva huella en el nombre y las imágenes duran 7 días: sirve la copia del navegador.
+      // Lo demás se confirma con el servidor para no mezclar versiones (si no cambió, responde 304 sin contenido).
+      const respuesta = await fetch(peticion, imagen || conHuella ? undefined : { cache: 'no-cache' });
+      if (respuesta.status === 200 && respuesta.type === 'basic') evento.waitUntil(guardar(nombre, peticion, respuesta.clone()).catch(() => {}));
       return respuesta;
     } catch (error) {
       const copia = guardada || await caches.match(peticion, { ignoreSearch: true });
