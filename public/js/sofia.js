@@ -156,7 +156,7 @@
         return await window.cargarDatos(ruta);
       } catch (_) {}
     }
-    const respuesta = await fetch(ruta === 'intercampus' ? 'https://ingenieria-de-minas-y-metalurgia.github.io/Minas/data/intercampus.json' : `data/${ruta}.json`);
+    const respuesta = await fetch(`data/${ruta}.json`);
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
     return await respuesta.json();
   }
