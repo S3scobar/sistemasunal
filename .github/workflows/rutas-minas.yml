@@ -1,14 +1,15 @@
-# Las rutas del intercampus se editan en Minas-medellin. Esta tarea revisa cada hora si cambiaron y guarda aquí la copia,
+# Las rutas del intercampus se editan en Minas-medellin. Esta tarea revisa cada semana si cambiaron y guarda aquí la copia,
 # para que las visitas a esta web no le pidan nada a la de Minas. Para traerlas ya: Actions > Rutas de Minas > Run workflow.
 name: Rutas de Minas
 
 on:
   schedule:
-    - cron: '51 * * * *'
+    - cron: '51 11 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: rutas-minas
@@ -37,3 +38,4 @@ jobs:
           git commit -q -m "chore: actualizar las rutas de Minas Medellín"
           git pull -q --rebase
           git push -q
+          GH_TOKEN="${{ github.token }}" gh issue create --title "Las rutas de Minas Medellín cambiaron" --body "@S3scobar la copia de esta web se actualizó sola en el commit $(git rev-parse HEAD)."
