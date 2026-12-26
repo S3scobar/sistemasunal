@@ -8,6 +8,7 @@ const html = await prerender('malla', ['#leyenda', '#malla-rejilla', '#pestanas'
 <Base
   titulo={"Malla curricular · Ingeniería de Sistemas e Informática UNAL Medellín"}
   pagina={"malla"}
+  fuentes={"&family=Caveat:wght@600"}
   descripcion={"Malla curricular interactiva de Ingeniería de Sistemas e Informática (UNAL Sede Medellín): prerrequisitos, créditos y componente de cada asignatura."}
   css={["css/base.css", "css/cabecera.css", "css/sistemas.css", "css/malla.css", "css/sofia.css"]}
   scripts={["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "js/config.js", "js/supabase-config.js", "js/avance-lector.js", "js/comun.js", "js/malla.js", "js/presencia.js", "js/instalar.js", {"src": "js/sofia.js", "defer": true}]}
@@ -20,11 +21,41 @@ const html = await prerender('malla', ['#leyenda', '#malla-rejilla', '#pestanas'
     <section class="seccion malla" id="malla" aria-labelledby="malla-titulo">
       <div class="contenedor contenedor--ancho">
 
-        <!-- APARTADO UNIDAD COMPARTIDA / DRIVE DE SISTEMAS -->
+        <!-- DRIVE DE SISTEMAS: carpeta con apuntes -->
         <aside class="malla-drive" aria-label="Recursos académicos y Unidad Compartida de Sistemas">
-          <div class="malla-drive__contenido">
-            <div class="malla-drive__icono-wrap" aria-hidden="true">
-              <svg class="malla-drive__logo" viewBox="0 0 87.3 78" width="34" height="30" aria-hidden="true">
+          <a class="carpeta" href="https://drive.google.com/drive/folders/0AEk8YJGqI3OvUk9PVA?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Abrir la Unidad Compartida de Sistemas en Drive: parciales, talleres y diapositivas">
+            <div class="carpeta__pestana"></div>
+            <div class="carpeta__fondo"></div>
+
+            <div aria-hidden="true">
+              <div class="carpeta__hoja carpeta__hoja--parciales">
+                <span class="carpeta__cinta"></span>
+                <span class="carpeta__rotulo">Parciales</span>
+                <svg class="carpeta__casillas" viewBox="0 0 16 81" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 7h12v12H2zM2 34h12v12H2zM2 61h12v12H2z"/>
+                  <path d="m5 13 3 3 6-8M5 40l3 3 6-8"/>
+                </svg>
+                <span class="carpeta__mano carpeta__mano--tareas">leer<br>repasar<br>dormir</span>
+              </div>
+              <div class="carpeta__hoja carpeta__hoja--talleres">
+                <span class="carpeta__rotulo">Talleres</span>
+                <span class="carpeta__mano carpeta__mano--codigo">O(n log n)<br>for i in n:<br>&nbsp;sumar(i)<br>¡listo!</span>
+              </div>
+              <div class="carpeta__hoja carpeta__hoja--diapositivas">
+                <span class="carpeta__rotulo">Diapositivas</span>
+                <svg class="carpeta__diagrama" viewBox="0 0 100 86" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="24" y="2" width="48" height="20" rx="10"/>
+                  <path d="M48 22v12M48 58v10H22v6M48 68h26v6M48 34l20 12-20 12-20-12z"/>
+                  <rect x="6" y="74" width="32" height="11" rx="3"/>
+                  <rect x="58" y="74" width="32" height="11" rx="3"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="carpeta__tapa">
+              <div class="carpeta__nombre">
+                <span class="carpeta__icono" aria-hidden="true">
+                <svg class="malla-drive__logo" viewBox="0 0 87.3 78" aria-hidden="true">
                 <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
                 <path d="M43.65 25 29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44C.4 50 0 51.55 0 53.1h27.5z" fill="#00ac47"/>
                 <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 10.15z" fill="#ea4335"/>
@@ -32,50 +63,20 @@ const html = await prerender('malla', ['#leyenda', '#malla-rejilla', '#pestanas'
                 <path d="M59.8 53.1H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
                 <path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l16.15 28.1H87.3c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
               </svg>
-            </div>
-
-            <div class="malla-drive__cuerpo">
-              <div class="malla-drive__texto">
-                <div class="malla-drive__encabezado">
-                  <span class="malla-drive__tag">Recursos Académicos</span>
-                  <h3 class="malla-drive__titulo">Unidad Compartida de Sistemas</h3>
-                </div>
-                <p class="malla-drive__desc">Accede al Drive comunitario con talleres, parciales anteriores, diapositivas y material de apoyo de las materias de la carrera.</p>
+                </span>
+                <h3 class="carpeta__titulo">Drive de Sistemas</h3>
               </div>
-
-              <div class="malla-drive__fila-acciones">
-                <a class="malla-drive__btn-principal" href="https://drive.google.com/drive/folders/0AEk8YJGqI3OvUk9PVA?hl=es" target="_blank" rel="noopener noreferrer">
-                  <span>Ir a la Unidad Compartida de Sistemas</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                    <polyline points="15 3 21 3 21 9"/>
-                    <line x1="10" y1="14" x2="21" y2="3"/>
-                  </svg>
-                </a>
-
-                <div class="malla-drive__acceso-secundario">
-                  <span class="malla-drive__acceso-pregunta">¿No tienes acceso?</span>
-                  <a class="malla-drive__acceso-enlace" href="https://docs.google.com/spreadsheets/d/1ixIitudn7GLZ9z99Vl9hFM9cmgE48aZV85Zkgqe_ARc" target="_blank" rel="noopener noreferrer">
-                    <span>Solicita acceso aquí</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                      <polyline points="15 3 21 3 21 9"/>
-                      <line x1="10" y1="14" x2="21" y2="3"/>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              <div class="malla-drive__nota">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/>
-                  <line x1="12" y1="16" x2="12" y2="12"/>
-                  <line x1="12" y1="8" x2="12.01" y2="8"/>
-                </svg>
-                <span>Recuerda entrar y solicitar acceso siempre con tu correo institucional <strong>@unal.edu.co</strong>.</span>
+              <div class="carpeta__abrir">
+                <span>Toca para abrir</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </div>
             </div>
-          </div>
+          </a>
+
+          <p class="malla-drive__acceso">
+            <span>Con tu correo @unal.edu.co</span>
+            <a href="https://docs.google.com/spreadsheets/d/1ixIitudn7GLZ9z99Vl9hFM9cmgE48aZV85Zkgqe_ARc" target="_blank" rel="noopener noreferrer">Pedir acceso</a>
+          </p>
         </aside>
 
         <!-- BARRA DE SESIÓN Y AVANCE PERSONALIZADO EN LA MALLA -->
