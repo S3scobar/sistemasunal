@@ -1,0 +1,39 @@
+# Las rutas del intercampus se editan en Minas-medellin. Esta tarea revisa cada hora si cambiaron y guarda aquí la copia,
+# para que las visitas a esta web no le pidan nada a la de Minas. Para traerlas ya: Actions > Rutas de Minas > Run workflow.
+name: Rutas de Minas
+
+on:
+  schedule:
+    - cron: '51 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rutas-minas
+  cancel-in-progress: false
+
+jobs:
+  traer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la copia
+        env:
+          ORIGEN: https://raw.githubusercontent.com/S3scobar/Minas-medellin/compartido
+        run: |
+          for f in rutas-minas.html intercampus.json; do curl -fsSL --retry 3 "$ORIGEN/$f" -o "$RUNNER_TEMP/$f"; done
+          grep -q 'id="rutas"' "$RUNNER_TEMP/rutas-minas.html" && grep -q '</html>' "$RUNNER_TEMP/rutas-minas.html"
+          jq -e '.rutas | length > 0' "$RUNNER_TEMP/intercampus.json" >/dev/null
+          cp "$RUNNER_TEMP/rutas-minas.html" public/rutas-minas.html
+          cp "$RUNNER_TEMP/intercampus.json" public/data/intercampus.json
+      - name: Guardar si cambió
+        run: |
+          git add public/rutas-minas.html public/data/intercampus.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "chore: actualizar las rutas de Minas Medellín"
+          git pull -q --rebase
+          git push -q

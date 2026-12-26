@@ -156,7 +156,7 @@
         return await window.cargarDatos(ruta);
       } catch (_) {}
     }
-    const respuesta = await (ruta === 'intercampus' ? fetch('https://minas-medellin.vercel.app/datos/intercampus.json').then((r) => (r.ok ? r : Promise.reject(r))).catch(() => fetch('data/intercampus.json')) : fetch(`data/${ruta}.json`));
+    const respuesta = await fetch(`data/${ruta}.json`);
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
     return await respuesta.json();
   }
