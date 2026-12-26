@@ -816,3 +816,4 @@ body:has(.toast-autor:not(.is-hiding)) .sofia-globo-bienvenida { display: none; 
   .inst__c { padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { .inst[open] { transition: none; } }
+.inst__equipos[hidden] { display: none; }

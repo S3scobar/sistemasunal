@@ -8,6 +8,7 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
+  "related_applications": [{ "platform": "webapp", "url": "https://sistemasunal.vercel.app/manifest.webmanifest" }],
   "background_color": "#122a46",
   "theme_color": "#122a46",
   "icons": [
