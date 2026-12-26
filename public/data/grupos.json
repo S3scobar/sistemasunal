@@ -4,7 +4,7 @@
     "nombre": "Turing Box",
     "tipo": "Grupo estudiantil",
     "color": "linear-gradient(90deg, #1f6bff, #7c4dff 50%, #e5348f)",
-    "logo": "img/grupo-turing-box.svg",
+    "logo": "img/grupo-turing-box.png",
     "enlace": "https://turing-box-md.vercel.app/"
   },
   {
