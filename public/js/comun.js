@@ -109,7 +109,7 @@ const memoriaDatos = new Map();
 
 function cargarDatos(ruta) {
   if (!memoriaDatos.has(ruta)) {
-    const peticion = fetch(`data/${ruta}.json`).then((respuesta) => {
+    const peticion = (ruta === 'intercampus' ? fetch('https://minas-medellin.vercel.app/datos/intercampus.json').then((r) => (r.ok ? r : Promise.reject(r))).catch(() => fetch('data/intercampus.json')) : fetch(`data/${ruta}.json`)).then((respuesta) => {
       if (!respuesta.ok) throw new Error(`No se pudo cargar data/${ruta}.json (${respuesta.status})`);
       return respuesta.json();
     });
@@ -127,7 +127,7 @@ const RUTAS_EDITABLES = /^(malla\/asignaturas|info|convenios\/[a-z0-9-]+)$/;
 const memoriaOriginales = new Map();
 function cargarDatosOriginales(ruta) {
   if (!memoriaOriginales.has(ruta)) {
-    memoriaOriginales.set(ruta, fetch(`data/${ruta}.json`).then((r) => {
+    memoriaOriginales.set(ruta, (ruta === 'intercampus' ? fetch('https://minas-medellin.vercel.app/datos/intercampus.json').then((r) => (r.ok ? r : Promise.reject(r))).catch(() => fetch('data/intercampus.json')) : fetch(`data/${ruta}.json`)).then((r) => {
       if (!r.ok) throw new Error(`No se pudo cargar data/${ruta}.json (${r.status})`);
       return r.json();
     }));

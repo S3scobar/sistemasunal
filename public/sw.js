@@ -2,7 +2,7 @@
    Estrategia: lo que se pidió hace menos de 5 minutos sale de la copia guardada (cambiar de pestaña es inmediato);
    lo demás va primero a la red y, si no hay internet, se usa la última copia. Al recargar la página se pide todo de nuevo.
    No toca nada de otros dominios (Supabase, fuentes, etc.). */
-const CACHE = 'sistemasunal-v2';
+const CACHE = 'sistemasunal-v4';
 const RECIENTE = 5 * 60 * 1000;
 let recargadoEn = 0;
 
