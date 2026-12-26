@@ -30,7 +30,7 @@ self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
   if (peticion.method !== 'GET') return;
   const url = new URL(peticion.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/version.json') return;
 
   if (peticion.mode === 'navigate' && ['reload', 'no-cache'].includes(peticion.cache)) recargadoEn = Date.now();
 

@@ -9,6 +9,7 @@
    ============================================================================== */
 import Barra from '../components/Barra.astro';
 import Movimiento from '../components/Movimiento.astro';
+import { VERSION } from '../lib/version.js';
 import '../styles/mejoras.css';
 
 interface Script { src: string; type?: string; defer?: boolean }
@@ -41,6 +42,7 @@ const FUENTES = `https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=B
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Santiago Escobar Arias">
+  <meta name="version" content={VERSION}>
   <meta name="developer" content="Santiago Escobar Arias · Representante de Sistemas · saescobara@unal.edu.co">
   <meta name="signature" content="SEA-SIS-UNAL-2026-AUTH-F45123">
   <meta name="copyright" content="Santiago Escobar Arias · Facultad de Minas · UNAL Sede Medellín · Todos los derechos reservados">

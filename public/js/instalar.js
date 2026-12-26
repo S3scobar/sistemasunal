@@ -15,7 +15,30 @@
   }
 
   const botones = document.querySelectorAll('[data-instalar]');
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) return;
+  // App instalada: no hay nada que instalar, pero sí avisar cuando se publica una versión nueva (la app puede quedar abierta días)
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    const actual = document.querySelector('meta[name="version"]')?.content;
+    if (!actual) return;
+    const aviso = document.createElement('div');
+    aviso.className = 'version-nueva';
+    aviso.setAttribute('role', 'status');
+    document.body.appendChild(aviso);
+    const revisar = async () => {
+      if (document.hidden || aviso.firstChild) return;
+      try {
+        const { v } = await (await fetch('/version.json', { cache: 'no-store' })).json();
+        if (!v || v === actual || aviso.firstChild) return;
+        aviso.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>';
+        aviso.querySelector('button').addEventListener('click', async () => {
+          try { await Promise.all((await caches.keys()).map((c) => caches.delete(c))); } catch { /* sin caché: basta recargar */ }
+          location.reload();
+        });
+      } catch { /* sin internet: se revisa al volver */ }
+    };
+    document.addEventListener('visibilitychange', revisar);
+    window.addEventListener('load', revisar);
+    return;
+  }
 
   const ua = navigator.userAgent || '';
   const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // el iPad se hace pasar por Mac
